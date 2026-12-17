@@ -1,0 +1,476 @@
+CRITICAL - 2025-12-30 12:57:00 --> ErrorException: date_default_timezone_set(): Timezone ID 'UTC-4' is invalid
+[Method: GET, Route: /]
+in SYSTEMPATH\CodeIgniter.php on line 192.
+ 1 [internal function]: CodeIgniter\Debug\Exceptions->errorHandler(8, 'date_default_timezone_set(): Timezone ID \'UTC-4\' is invalid', 'C:\\xampp\\htdocs\\www\\system\\CodeIgniter.php', 192)
+ 2 SYSTEMPATH\CodeIgniter.php(192): date_default_timezone_set('UTC-4')
+ 3 SYSTEMPATH\Boot.php(350): CodeIgniter\CodeIgniter->initialize()
+ 4 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::initializeCodeIgniter()
+ 5 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 12:57:18 --> ErrorException: date_default_timezone_set(): Timezone ID 'UTC-4' is invalid
+[Method: GET, Route: /]
+in SYSTEMPATH\CodeIgniter.php on line 192.
+ 1 [internal function]: CodeIgniter\Debug\Exceptions->errorHandler(8, 'date_default_timezone_set(): Timezone ID \'UTC-4\' is invalid', 'C:\\xampp\\htdocs\\www\\system\\CodeIgniter.php', 192)
+ 2 SYSTEMPATH\CodeIgniter.php(192): date_default_timezone_set('UTC-4')
+ 3 SYSTEMPATH\Boot.php(350): CodeIgniter\CodeIgniter->initialize()
+ 4 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::initializeCodeIgniter()
+ 5 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 12:59:53 --> ErrorException: date_default_timezone_set(): Timezone ID 'UTC-4' is invalid
+[Method: GET, Route: /]
+in SYSTEMPATH\CodeIgniter.php on line 192.
+ 1 [internal function]: CodeIgniter\Debug\Exceptions->errorHandler(8, 'date_default_timezone_set(): Timezone ID \'UTC-4\' is invalid', 'C:\\xampp\\htdocs\\www\\system\\CodeIgniter.php', 192)
+ 2 SYSTEMPATH\CodeIgniter.php(192): date_default_timezone_set('UTC-4')
+ 3 SYSTEMPATH\Boot.php(350): CodeIgniter\CodeIgniter->initialize()
+ 4 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::initializeCodeIgniter()
+ 5 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 12:59:57 --> ErrorException: date_default_timezone_set(): Timezone ID 'UTC-4' is invalid
+[Method: GET, Route: /]
+in SYSTEMPATH\CodeIgniter.php on line 192.
+ 1 [internal function]: CodeIgniter\Debug\Exceptions->errorHandler(8, 'date_default_timezone_set(): Timezone ID \'UTC-4\' is invalid', 'C:\\xampp\\htdocs\\www\\system\\CodeIgniter.php', 192)
+ 2 SYSTEMPATH\CodeIgniter.php(192): date_default_timezone_set('UTC-4')
+ 3 SYSTEMPATH\Boot.php(350): CodeIgniter\CodeIgniter->initialize()
+ 4 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::initializeCodeIgniter()
+ 5 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 13:00:21 --> ErrorException: date_default_timezone_set(): Timezone ID 'UTC-4' is invalid
+[Method: GET, Route: /]
+in SYSTEMPATH\CodeIgniter.php on line 192.
+ 1 [internal function]: CodeIgniter\Debug\Exceptions->errorHandler(8, 'date_default_timezone_set(): Timezone ID \'UTC-4\' is invalid', 'C:\\xampp\\htdocs\\www\\system\\CodeIgniter.php', 192)
+ 2 SYSTEMPATH\CodeIgniter.php(192): date_default_timezone_set('UTC-4')
+ 3 SYSTEMPATH\Boot.php(350): CodeIgniter\CodeIgniter->initialize()
+ 4 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::initializeCodeIgniter()
+ 5 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 13:00:48 --> ErrorException: date_default_timezone_set(): Timezone ID 'UTC-4' is invalid
+[Method: GET, Route: /]
+in SYSTEMPATH\CodeIgniter.php on line 192.
+ 1 [internal function]: CodeIgniter\Debug\Exceptions->errorHandler(8, 'date_default_timezone_set(): Timezone ID \'UTC-4\' is invalid', 'C:\\xampp\\htdocs\\www\\system\\CodeIgniter.php', 192)
+ 2 SYSTEMPATH\CodeIgniter.php(192): date_default_timezone_set('UTC-4')
+ 3 SYSTEMPATH\Boot.php(350): CodeIgniter\CodeIgniter->initialize()
+ 4 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::initializeCodeIgniter()
+ 5 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 13:05:53 --> ErrorException: date_default_timezone_set(): Timezone ID 'UTC-4' is invalid
+[Method: GET, Route: /]
+in SYSTEMPATH\CodeIgniter.php on line 192.
+ 1 [internal function]: CodeIgniter\Debug\Exceptions->errorHandler(8, 'date_default_timezone_set(): Timezone ID \'UTC-4\' is invalid', 'C:\\xampp\\htdocs\\www\\system\\CodeIgniter.php', 192)
+ 2 SYSTEMPATH\CodeIgniter.php(192): date_default_timezone_set('UTC-4')
+ 3 SYSTEMPATH\Boot.php(350): CodeIgniter\CodeIgniter->initialize()
+ 4 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::initializeCodeIgniter()
+ 5 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 13:05:54 --> ErrorException: date_default_timezone_set(): Timezone ID 'UTC-4' is invalid
+[Method: GET, Route: /]
+in SYSTEMPATH\CodeIgniter.php on line 192.
+ 1 [internal function]: CodeIgniter\Debug\Exceptions->errorHandler(8, 'date_default_timezone_set(): Timezone ID \'UTC-4\' is invalid', 'C:\\xampp\\htdocs\\www\\system\\CodeIgniter.php', 192)
+ 2 SYSTEMPATH\CodeIgniter.php(192): date_default_timezone_set('UTC-4')
+ 3 SYSTEMPATH\Boot.php(350): CodeIgniter\CodeIgniter->initialize()
+ 4 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::initializeCodeIgniter()
+ 5 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 13:05:54 --> ErrorException: date_default_timezone_set(): Timezone ID 'UTC-4' is invalid
+[Method: GET, Route: /]
+in SYSTEMPATH\CodeIgniter.php on line 192.
+ 1 [internal function]: CodeIgniter\Debug\Exceptions->errorHandler(8, 'date_default_timezone_set(): Timezone ID \'UTC-4\' is invalid', 'C:\\xampp\\htdocs\\www\\system\\CodeIgniter.php', 192)
+ 2 SYSTEMPATH\CodeIgniter.php(192): date_default_timezone_set('UTC-4')
+ 3 SYSTEMPATH\Boot.php(350): CodeIgniter\CodeIgniter->initialize()
+ 4 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::initializeCodeIgniter()
+ 5 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 13:07:57 --> ErrorException: date_default_timezone_set(): Timezone ID 'UTC-4' is invalid
+[Method: GET, Route: /]
+in SYSTEMPATH\CodeIgniter.php on line 192.
+ 1 [internal function]: CodeIgniter\Debug\Exceptions->errorHandler(8, 'date_default_timezone_set(): Timezone ID \'UTC-4\' is invalid', 'C:\\xampp\\htdocs\\www\\system\\CodeIgniter.php', 192)
+ 2 SYSTEMPATH\CodeIgniter.php(192): date_default_timezone_set('UTC-4')
+ 3 SYSTEMPATH\Boot.php(350): CodeIgniter\CodeIgniter->initialize()
+ 4 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::initializeCodeIgniter()
+ 5 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 19:35:25 --> ParseError: syntax error, unexpected token "<", expecting end of file
+[Method: GET, Route: /]
+in APPPATH\Views\inicio.php on line 8.
+ 1 SYSTEMPATH\View\View.php(229): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 2 SYSTEMPATH\Common.php(1199): CodeIgniter\View\View->render('inicio', [], true)
+ 3 APPPATH\Controllers\getInicio.php(27): view('inicio', [...])
+ 4 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\getInicio->inicio()
+ 5 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\getInicio))
+ 6 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 7 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+ 8 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 9 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 19:35:55 --> ParseError: syntax error, unexpected token "<"
+[Method: GET, Route: /]
+in APPPATH\Views\inicio.php on line 8.
+ 1 SYSTEMPATH\View\View.php(229): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 2 SYSTEMPATH\Common.php(1199): CodeIgniter\View\View->render('inicio', [], true)
+ 3 APPPATH\Controllers\getInicio.php(27): view('inicio', [...])
+ 4 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\getInicio->inicio()
+ 5 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\getInicio))
+ 6 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 7 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+ 8 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 9 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 19:36:12 --> ParseError: syntax error, unexpected identifier "sdfosdfjosdfsdf", expecting "," or ";"
+[Method: GET, Route: /]
+in APPPATH\Views\inicio.php on line 8.
+ 1 SYSTEMPATH\View\View.php(229): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 2 SYSTEMPATH\Common.php(1199): CodeIgniter\View\View->render('inicio', [], true)
+ 3 APPPATH\Controllers\getInicio.php(27): view('inicio', [...])
+ 4 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\getInicio->inicio()
+ 5 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\getInicio))
+ 6 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 7 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+ 8 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 9 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 19:36:21 --> ParseError: syntax error, unexpected identifier "sdfosdfjosdfsdf", expecting "," or ";"
+[Method: GET, Route: /]
+in APPPATH\Views\inicio.php on line 8.
+ 1 SYSTEMPATH\View\View.php(229): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 2 SYSTEMPATH\Common.php(1199): CodeIgniter\View\View->render('inicio', [], true)
+ 3 APPPATH\Controllers\getInicio.php(27): view('inicio', [...])
+ 4 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\getInicio->inicio()
+ 5 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\getInicio))
+ 6 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 7 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+ 8 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 9 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 21:08:43 --> ErrorException: Undefined property: CodeIgniter\View\View::$session
+[Method: GET, Route: categoria_personas_mostrar]
+in APPPATH\Views\categoria_personas\mostrar.php on line 83.
+ 1 APPPATH\Views\categoria_personas\mostrar.php(83): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined property: CodeIgniter\\View\\View::$session', 'C:\\xampp\\htdocs\\www\\app\\Views\\categoria_personas\\mostrar.php', 83)
+ 2 SYSTEMPATH\View\View.php(226): include('C:\\xampp\\htdocs\\www\\app\\Views\\categoria_personas\\mostrar.php')
+ 3 SYSTEMPATH\View\View.php(229): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 4 SYSTEMPATH\Common.php(1199): CodeIgniter\View\View->render('categoria_personas/mostrar', [], true)
+ 5 APPPATH\Controllers\getCategoriaPersona.php(29): view('categoria_personas/mostrar', [...])
+ 6 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\getCategoriaPersona->tabla_categoria_personas_mostrar()
+ 7 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\getCategoriaPersona))
+ 8 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 21:09:51 --> ErrorException: Undefined property: CodeIgniter\View\View::$session
+[Method: GET, Route: categoria_personas_mostrar]
+in APPPATH\Views\categoria_personas\mostrar.php on line 4.
+ 1 APPPATH\Views\categoria_personas\mostrar.php(4): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined property: CodeIgniter\\View\\View::$session', 'C:\\xampp\\htdocs\\www\\app\\Views\\categoria_personas\\mostrar.php', 4)
+ 2 SYSTEMPATH\View\View.php(226): include('C:\\xampp\\htdocs\\www\\app\\Views\\categoria_personas\\mostrar.php')
+ 3 SYSTEMPATH\View\View.php(229): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 4 SYSTEMPATH\Common.php(1199): CodeIgniter\View\View->render('categoria_personas/mostrar', [], true)
+ 5 APPPATH\Controllers\getCategoriaPersona.php(29): view('categoria_personas/mostrar', [...])
+ 6 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\getCategoriaPersona->tabla_categoria_personas_mostrar()
+ 7 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\getCategoriaPersona))
+ 8 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 21:15:22 --> ParseError: syntax error, unexpected token "endif", expecting end of file
+[Method: GET, Route: categoria_personas_mostrar]
+in APPPATH\Views\categoria_personas\mostrar.php on line 92.
+ 1 SYSTEMPATH\View\View.php(229): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 2 SYSTEMPATH\Common.php(1199): CodeIgniter\View\View->render('categoria_personas/mostrar', [], true)
+ 3 APPPATH\Controllers\getCategoriaPersona.php(29): view('categoria_personas/mostrar', [...])
+ 4 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\getCategoriaPersona->tabla_categoria_personas_mostrar()
+ 5 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\getCategoriaPersona))
+ 6 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 7 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+ 8 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 9 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 21:15:40 --> ErrorException: Undefined property: CodeIgniter\View\View::$session
+[Method: GET, Route: categoria_personas_mostrar]
+in APPPATH\Views\categoria_personas\mostrar.php on line 87.
+ 1 APPPATH\Views\categoria_personas\mostrar.php(87): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined property: CodeIgniter\\View\\View::$session', 'C:\\xampp\\htdocs\\www\\app\\Views\\categoria_personas\\mostrar.php', 87)
+ 2 SYSTEMPATH\View\View.php(226): include('C:\\xampp\\htdocs\\www\\app\\Views\\categoria_personas\\mostrar.php')
+ 3 SYSTEMPATH\View\View.php(229): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 4 SYSTEMPATH\Common.php(1199): CodeIgniter\View\View->render('categoria_personas/mostrar', [], true)
+ 5 APPPATH\Controllers\getCategoriaPersona.php(29): view('categoria_personas/mostrar', [...])
+ 6 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\getCategoriaPersona->tabla_categoria_personas_mostrar()
+ 7 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\getCategoriaPersona))
+ 8 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 21:29:31 --> ErrorException: preg_match(): Compilation failed: unmatched closing parenthesis at offset 36
+[Method: GET, Route: categoria_personas_eliminar_confirm]
+in SYSTEMPATH\Router\Router.php on line 436.
+ 1 [internal function]: CodeIgniter\Debug\Exceptions->errorHandler(2, 'preg_match(): Compilation failed: unmatched closing parenthesis at offset 36', 'C:\\xampp\\htdocs\\www\\system\\Router\\Router.php', 436)
+ 2 SYSTEMPATH\Router\Router.php(436): preg_match('#^categoria_personas_eliminar_confirm)$#u', 'categoria_personas_eliminar_confirm', [])
+ 3 SYSTEMPATH\Router\Router.php(213): CodeIgniter\Router\Router->checkRoutes('categoria_personas_eliminar_confirm')
+ 4 SYSTEMPATH\CodeIgniter.php(832): CodeIgniter\Router\Router->handle('categoria_personas_eliminar_confirm')
+ 5 SYSTEMPATH\CodeIgniter.php(455): CodeIgniter\CodeIgniter->tryToRouteIt(Object(CodeIgniter\Router\RouteCollection))
+ 6 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 7 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+ 8 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 9 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 21:37:10 --> ErrorException: preg_match(): Compilation failed: unmatched closing parenthesis at offset 36
+[Method: GET, Route: categoria_personas_eliminar_confirm]
+in SYSTEMPATH\Router\Router.php on line 436.
+ 1 [internal function]: CodeIgniter\Debug\Exceptions->errorHandler(2, 'preg_match(): Compilation failed: unmatched closing parenthesis at offset 36', 'C:\\xampp\\htdocs\\www\\system\\Router\\Router.php', 436)
+ 2 SYSTEMPATH\Router\Router.php(436): preg_match('#^categoria_personas_eliminar_confirm)$#u', 'categoria_personas_eliminar_confirm', [])
+ 3 SYSTEMPATH\Router\Router.php(213): CodeIgniter\Router\Router->checkRoutes('categoria_personas_eliminar_confirm')
+ 4 SYSTEMPATH\CodeIgniter.php(832): CodeIgniter\Router\Router->handle('categoria_personas_eliminar_confirm')
+ 5 SYSTEMPATH\CodeIgniter.php(455): CodeIgniter\CodeIgniter->tryToRouteIt(Object(CodeIgniter\Router\RouteCollection))
+ 6 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 7 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+ 8 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 9 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 21:37:20 --> ErrorException: preg_match(): Compilation failed: unmatched closing parenthesis at offset 36
+[Method: GET, Route: categoria_personas_eliminar_confirm]
+in SYSTEMPATH\Router\Router.php on line 436.
+ 1 [internal function]: CodeIgniter\Debug\Exceptions->errorHandler(2, 'preg_match(): Compilation failed: unmatched closing parenthesis at offset 36', 'C:\\xampp\\htdocs\\www\\system\\Router\\Router.php', 436)
+ 2 SYSTEMPATH\Router\Router.php(436): preg_match('#^categoria_personas_eliminar_confirm)$#u', 'categoria_personas_eliminar_confirm', [])
+ 3 SYSTEMPATH\Router\Router.php(213): CodeIgniter\Router\Router->checkRoutes('categoria_personas_eliminar_confirm')
+ 4 SYSTEMPATH\CodeIgniter.php(832): CodeIgniter\Router\Router->handle('categoria_personas_eliminar_confirm')
+ 5 SYSTEMPATH\CodeIgniter.php(455): CodeIgniter\CodeIgniter->tryToRouteIt(Object(CodeIgniter\Router\RouteCollection))
+ 6 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 7 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+ 8 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 9 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 21:39:18 --> ErrorException: preg_match(): Compilation failed: unmatched closing parenthesis at offset 36
+[Method: GET, Route: categoria_personas_eliminar_confirm]
+in SYSTEMPATH\Router\Router.php on line 436.
+ 1 [internal function]: CodeIgniter\Debug\Exceptions->errorHandler(2, 'preg_match(): Compilation failed: unmatched closing parenthesis at offset 36', 'C:\\xampp\\htdocs\\www\\system\\Router\\Router.php', 436)
+ 2 SYSTEMPATH\Router\Router.php(436): preg_match('#^categoria_personas_eliminar_confirm)$#u', 'categoria_personas_eliminar_confirm', [])
+ 3 SYSTEMPATH\Router\Router.php(213): CodeIgniter\Router\Router->checkRoutes('categoria_personas_eliminar_confirm')
+ 4 SYSTEMPATH\CodeIgniter.php(832): CodeIgniter\Router\Router->handle('categoria_personas_eliminar_confirm')
+ 5 SYSTEMPATH\CodeIgniter.php(455): CodeIgniter\CodeIgniter->tryToRouteIt(Object(CodeIgniter\Router\RouteCollection))
+ 6 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 7 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+ 8 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 9 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 21:42:30 --> ErrorException: preg_match(): Compilation failed: unmatched closing parenthesis at offset 36
+[Method: GET, Route: categoria_personas_eliminar_confirm]
+in SYSTEMPATH\Router\Router.php on line 436.
+ 1 [internal function]: CodeIgniter\Debug\Exceptions->errorHandler(2, 'preg_match(): Compilation failed: unmatched closing parenthesis at offset 36', 'C:\\xampp\\htdocs\\www\\system\\Router\\Router.php', 436)
+ 2 SYSTEMPATH\Router\Router.php(436): preg_match('#^categoria_personas_eliminar_confirm)$#u', 'categoria_personas_eliminar_confirm', [])
+ 3 SYSTEMPATH\Router\Router.php(213): CodeIgniter\Router\Router->checkRoutes('categoria_personas_eliminar_confirm')
+ 4 SYSTEMPATH\CodeIgniter.php(832): CodeIgniter\Router\Router->handle('categoria_personas_eliminar_confirm')
+ 5 SYSTEMPATH\CodeIgniter.php(455): CodeIgniter\CodeIgniter->tryToRouteIt(Object(CodeIgniter\Router\RouteCollection))
+ 6 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 7 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+ 8 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 9 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 21:43:51 --> ErrorException: preg_match(): Compilation failed: unmatched closing parenthesis at offset 36
+[Method: GET, Route: categoria_personas_eliminar_confirm]
+in SYSTEMPATH\Router\Router.php on line 436.
+ 1 [internal function]: CodeIgniter\Debug\Exceptions->errorHandler(2, 'preg_match(): Compilation failed: unmatched closing parenthesis at offset 36', 'C:\\xampp\\htdocs\\www\\system\\Router\\Router.php', 436)
+ 2 SYSTEMPATH\Router\Router.php(436): preg_match('#^categoria_personas_eliminar_confirm)$#u', 'categoria_personas_eliminar_confirm', [])
+ 3 SYSTEMPATH\Router\Router.php(213): CodeIgniter\Router\Router->checkRoutes('categoria_personas_eliminar_confirm')
+ 4 SYSTEMPATH\CodeIgniter.php(832): CodeIgniter\Router\Router->handle('categoria_personas_eliminar_confirm')
+ 5 SYSTEMPATH\CodeIgniter.php(455): CodeIgniter\CodeIgniter->tryToRouteIt(Object(CodeIgniter\Router\RouteCollection))
+ 6 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 7 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+ 8 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 9 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 21:43:59 --> ErrorException: preg_match(): Compilation failed: unmatched closing parenthesis at offset 36
+[Method: GET, Route: categoria_personas_eliminar_confirm]
+in SYSTEMPATH\Router\Router.php on line 436.
+ 1 [internal function]: CodeIgniter\Debug\Exceptions->errorHandler(2, 'preg_match(): Compilation failed: unmatched closing parenthesis at offset 36', 'C:\\xampp\\htdocs\\www\\system\\Router\\Router.php', 436)
+ 2 SYSTEMPATH\Router\Router.php(436): preg_match('#^categoria_personas_eliminar_confirm)$#u', 'categoria_personas_eliminar_confirm', [])
+ 3 SYSTEMPATH\Router\Router.php(213): CodeIgniter\Router\Router->checkRoutes('categoria_personas_eliminar_confirm')
+ 4 SYSTEMPATH\CodeIgniter.php(832): CodeIgniter\Router\Router->handle('categoria_personas_eliminar_confirm')
+ 5 SYSTEMPATH\CodeIgniter.php(455): CodeIgniter\CodeIgniter->tryToRouteIt(Object(CodeIgniter\Router\RouteCollection))
+ 6 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 7 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+ 8 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 9 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 21:44:03 --> ErrorException: preg_match(): Compilation failed: unmatched closing parenthesis at offset 36
+[Method: GET, Route: categoria_personas_eliminar_confirm]
+in SYSTEMPATH\Router\Router.php on line 436.
+ 1 [internal function]: CodeIgniter\Debug\Exceptions->errorHandler(2, 'preg_match(): Compilation failed: unmatched closing parenthesis at offset 36', 'C:\\xampp\\htdocs\\www\\system\\Router\\Router.php', 436)
+ 2 SYSTEMPATH\Router\Router.php(436): preg_match('#^categoria_personas_eliminar_confirm)$#u', 'categoria_personas_eliminar_confirm', [])
+ 3 SYSTEMPATH\Router\Router.php(213): CodeIgniter\Router\Router->checkRoutes('categoria_personas_eliminar_confirm')
+ 4 SYSTEMPATH\CodeIgniter.php(832): CodeIgniter\Router\Router->handle('categoria_personas_eliminar_confirm')
+ 5 SYSTEMPATH\CodeIgniter.php(455): CodeIgniter\CodeIgniter->tryToRouteIt(Object(CodeIgniter\Router\RouteCollection))
+ 6 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 7 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+ 8 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 9 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 21:44:22 --> ErrorException: preg_match(): Compilation failed: unmatched closing parenthesis at offset 36
+[Method: GET, Route: categoria_personas_eliminar_confirm]
+in SYSTEMPATH\Router\Router.php on line 436.
+ 1 [internal function]: CodeIgniter\Debug\Exceptions->errorHandler(2, 'preg_match(): Compilation failed: unmatched closing parenthesis at offset 36', 'C:\\xampp\\htdocs\\www\\system\\Router\\Router.php', 436)
+ 2 SYSTEMPATH\Router\Router.php(436): preg_match('#^categoria_personas_eliminar_confirm)$#u', 'categoria_personas_eliminar_confirm', [])
+ 3 SYSTEMPATH\Router\Router.php(213): CodeIgniter\Router\Router->checkRoutes('categoria_personas_eliminar_confirm')
+ 4 SYSTEMPATH\CodeIgniter.php(832): CodeIgniter\Router\Router->handle('categoria_personas_eliminar_confirm')
+ 5 SYSTEMPATH\CodeIgniter.php(455): CodeIgniter\CodeIgniter->tryToRouteIt(Object(CodeIgniter\Router\RouteCollection))
+ 6 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 7 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+ 8 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 9 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 21:44:49 --> ErrorException: Undefined variable $categoria
+[Method: GET, Route: categoria_personas_eliminar_confirm]
+in APPPATH\Views\categoria_personas\eliminar.php on line 16.
+ 1 APPPATH\Views\categoria_personas\eliminar.php(16): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined variable $categoria', 'C:\\xampp\\htdocs\\www\\app\\Views\\categoria_personas\\eliminar.php', 16)
+ 2 SYSTEMPATH\View\View.php(226): include('C:\\xampp\\htdocs\\www\\app\\Views\\categoria_personas\\eliminar.php')
+ 3 SYSTEMPATH\View\View.php(229): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 4 SYSTEMPATH\Common.php(1199): CodeIgniter\View\View->render('categoria_personas/eliminar', [], true)
+ 5 APPPATH\Controllers\getCategoriaPersona.php(95): view('categoria_personas/eliminar', [...])
+ 6 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\getCategoriaPersona->tabla_categoria_personas_eliminar_confirm()
+ 7 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\getCategoriaPersona))
+ 8 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 21:45:49 --> ErrorException: Undefined variable $id
+[Method: GET, Route: categoria_personas_eliminar_confirm]
+in APPPATH\Views\categoria_personas\eliminar.php on line 16.
+ 1 APPPATH\Views\categoria_personas\eliminar.php(16): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined variable $id', 'C:\\xampp\\htdocs\\www\\app\\Views\\categoria_personas\\eliminar.php', 16)
+ 2 SYSTEMPATH\View\View.php(226): include('C:\\xampp\\htdocs\\www\\app\\Views\\categoria_personas\\eliminar.php')
+ 3 SYSTEMPATH\View\View.php(229): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 4 SYSTEMPATH\Common.php(1199): CodeIgniter\View\View->render('categoria_personas/eliminar', [], true)
+ 5 APPPATH\Controllers\getCategoriaPersona.php(95): view('categoria_personas/eliminar', [...])
+ 6 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\getCategoriaPersona->tabla_categoria_personas_eliminar_confirm()
+ 7 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\getCategoriaPersona))
+ 8 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 21:47:17 --> ErrorException: Undefined array key "idtipo_persona"
+[Method: GET, Route: categoria_personas_eliminar_confirm]
+in APPPATH\Views\categoria_personas\eliminar.php on line 16.
+ 1 APPPATH\Views\categoria_personas\eliminar.php(16): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined array key "idtipo_persona"', 'C:\\xampp\\htdocs\\www\\app\\Views\\categoria_personas\\eliminar.php', 16)
+ 2 SYSTEMPATH\View\View.php(226): include('C:\\xampp\\htdocs\\www\\app\\Views\\categoria_personas\\eliminar.php')
+ 3 SYSTEMPATH\View\View.php(229): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 4 SYSTEMPATH\Common.php(1199): CodeIgniter\View\View->render('categoria_personas/eliminar', [], true)
+ 5 APPPATH\Controllers\getCategoriaPersona.php(95): view('categoria_personas/eliminar', [...])
+ 6 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\getCategoriaPersona->tabla_categoria_personas_eliminar_confirm()
+ 7 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\getCategoriaPersona))
+ 8 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 21:47:36 --> ErrorException: Undefined array key "id"
+[Method: GET, Route: categoria_personas_eliminar_confirm]
+in APPPATH\Views\categoria_personas\eliminar.php on line 16.
+ 1 APPPATH\Views\categoria_personas\eliminar.php(16): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined array key "id"', 'C:\\xampp\\htdocs\\www\\app\\Views\\categoria_personas\\eliminar.php', 16)
+ 2 SYSTEMPATH\View\View.php(226): include('C:\\xampp\\htdocs\\www\\app\\Views\\categoria_personas\\eliminar.php')
+ 3 SYSTEMPATH\View\View.php(229): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 4 SYSTEMPATH\Common.php(1199): CodeIgniter\View\View->render('categoria_personas/eliminar', [], true)
+ 5 APPPATH\Controllers\getCategoriaPersona.php(95): view('categoria_personas/eliminar', [...])
+ 6 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\getCategoriaPersona->tabla_categoria_personas_eliminar_confirm()
+ 7 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\getCategoriaPersona))
+ 8 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 22:21:11 --> ParseError: syntax error, unexpected variable "$id", expecting "]"
+[Method: GET, Route: categoria_personas_mostrar]
+in APPPATH\Controllers\getCategoriaPersona.php on line 93.
+ 1 SYSTEMPATH\Autoloader\Autoloader.php(295): CodeIgniter\Autoloader\Autoloader->includeFile('C:\\xampp\\htdocs\\www\\app\\Controllers\\getCategoriaPersona.php')
+ 2 SYSTEMPATH\Autoloader\Autoloader.php(271): CodeIgniter\Autoloader\Autoloader->loadInNamespace('App\\Controllers\\getCategoriaPersona')
+ 3 [internal function]: CodeIgniter\Autoloader\Autoloader->loadClass('App\\Controllers\\getCategoriaPersona')
+ 4 SYSTEMPATH\CodeIgniter.php(885): class_exists('\\App\\Controllers\\getCategoriaPersona', true)
+ 5 SYSTEMPATH\CodeIgniter.php(494): CodeIgniter\CodeIgniter->startController()
+ 6 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 7 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+ 8 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 9 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 22:30:56 --> ErrorException: Undefined variable $fila
+[Method: GET, Route: categoria_personas_eliminar_confirm/1]
+in APPPATH\Views\categoria_personas\eliminar.php on line 34.
+ 1 APPPATH\Views\categoria_personas\eliminar.php(34): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined variable $fila', 'C:\\xampp\\htdocs\\www\\app\\Views\\categoria_personas\\eliminar.php', 34)
+ 2 SYSTEMPATH\View\View.php(226): include('C:\\xampp\\htdocs\\www\\app\\Views\\categoria_personas\\eliminar.php')
+ 3 SYSTEMPATH\View\View.php(229): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 4 SYSTEMPATH\Common.php(1199): CodeIgniter\View\View->render('categoria_personas/eliminar', [], true)
+ 5 APPPATH\Controllers\getCategoriaPersona.php(95): view('categoria_personas/eliminar', [...])
+ 6 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\getCategoriaPersona->tabla_categoria_personas_eliminar_confirm('1')
+ 7 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\getCategoriaPersona))
+ 8 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 22:33:22 --> ErrorException: Undefined variable $fila
+[Method: GET, Route: categoria_personas_eliminar_confirm/1]
+in APPPATH\Views\categoria_personas\eliminar.php on line 34.
+ 1 APPPATH\Views\categoria_personas\eliminar.php(34): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined variable $fila', 'C:\\xampp\\htdocs\\www\\app\\Views\\categoria_personas\\eliminar.php', 34)
+ 2 SYSTEMPATH\View\View.php(226): include('C:\\xampp\\htdocs\\www\\app\\Views\\categoria_personas\\eliminar.php')
+ 3 SYSTEMPATH\View\View.php(229): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 4 SYSTEMPATH\Common.php(1199): CodeIgniter\View\View->render('categoria_personas/eliminar', [], true)
+ 5 APPPATH\Controllers\getCategoriaPersona.php(95): view('categoria_personas/eliminar', [...])
+ 6 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\getCategoriaPersona->tabla_categoria_personas_eliminar_confirm('1')
+ 7 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\getCategoriaPersona))
+ 8 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 22:34:52 --> CodeIgniter\HTTP\Exceptions\BadRequestException: The URI you submitted has disallowed characters: "<"
+[Method: GET, Route: categoria_personas_eliminar_confirm/%3C]
+in SYSTEMPATH\Router\Router.php on line 741.
+ 1 SYSTEMPATH\Router\Router.php(207): CodeIgniter\Router\Router->checkDisallowedChars('categoria_personas_eliminar_confirm/<')
+ 2 SYSTEMPATH\CodeIgniter.php(832): CodeIgniter\Router\Router->handle('categoria_personas_eliminar_confirm/<')
+ 3 SYSTEMPATH\CodeIgniter.php(455): CodeIgniter\CodeIgniter->tryToRouteIt(Object(CodeIgniter\Router\RouteCollection))
+ 4 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 5 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+ 6 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 7 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 22:40:53 --> CodeIgniter\HTTP\Exceptions\BadRequestException: The URI you submitted has disallowed characters: "<"
+[Method: GET, Route: categoria_personas_eliminar_confirm/%3C]
+in SYSTEMPATH\Router\Router.php on line 741.
+ 1 SYSTEMPATH\Router\Router.php(207): CodeIgniter\Router\Router->checkDisallowedChars('categoria_personas_eliminar_confirm/<')
+ 2 SYSTEMPATH\CodeIgniter.php(832): CodeIgniter\Router\Router->handle('categoria_personas_eliminar_confirm/<')
+ 3 SYSTEMPATH\CodeIgniter.php(455): CodeIgniter\CodeIgniter->tryToRouteIt(Object(CodeIgniter\Router\RouteCollection))
+ 4 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 5 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+ 6 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 7 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 22:48:43 --> ErrorException: Undefined variable $id
+[Method: GET, Route: categoria_personas_eliminar_confirm/24]
+in APPPATH\Views\categoria_personas\eliminar.php on line 32.
+ 1 APPPATH\Views\categoria_personas\eliminar.php(32): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined variable $id', 'C:\\xampp\\htdocs\\www\\app\\Views\\categoria_personas\\eliminar.php', 32)
+ 2 SYSTEMPATH\View\View.php(226): include('C:\\xampp\\htdocs\\www\\app\\Views\\categoria_personas\\eliminar.php')
+ 3 SYSTEMPATH\View\View.php(229): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 4 SYSTEMPATH\Common.php(1199): CodeIgniter\View\View->render('categoria_personas/eliminar', [], true)
+ 5 APPPATH\Controllers\getCategoriaPersona.php(95): view('categoria_personas/eliminar', [...])
+ 6 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\getCategoriaPersona->tabla_categoria_personas_eliminar_confirm('24')
+ 7 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\getCategoriaPersona))
+ 8 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 22:50:45 --> ErrorException: Undefined variable $fila
+[Method: GET, Route: categoria_personas_eliminar_confirm/24]
+in APPPATH\Views\categoria_personas\eliminar.php on line 32.
+ 1 APPPATH\Views\categoria_personas\eliminar.php(32): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined variable $fila', 'C:\\xampp\\htdocs\\www\\app\\Views\\categoria_personas\\eliminar.php', 32)
+ 2 SYSTEMPATH\View\View.php(226): include('C:\\xampp\\htdocs\\www\\app\\Views\\categoria_personas\\eliminar.php')
+ 3 SYSTEMPATH\View\View.php(229): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 4 SYSTEMPATH\Common.php(1199): CodeIgniter\View\View->render('categoria_personas/eliminar', [], true)
+ 5 APPPATH\Controllers\getCategoriaPersona.php(95): view('categoria_personas/eliminar', [...])
+ 6 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\getCategoriaPersona->tabla_categoria_personas_eliminar_confirm('24')
+ 7 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\getCategoriaPersona))
+ 8 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 23:03:30 --> ErrorException: Array to string conversion
+[Method: GET, Route: categoria_personas_eliminar_confirm/25]
+in APPPATH\Views\categoria_personas\eliminar.php on line 34.
+ 1 APPPATH\Views\categoria_personas\eliminar.php(34): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Array to string conversion', 'C:\\xampp\\htdocs\\www\\app\\Views\\categoria_personas\\eliminar.php', 34)
+ 2 SYSTEMPATH\View\View.php(226): include('C:\\xampp\\htdocs\\www\\app\\Views\\categoria_personas\\eliminar.php')
+ 3 SYSTEMPATH\View\View.php(229): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 4 SYSTEMPATH\Common.php(1199): CodeIgniter\View\View->render('categoria_personas/eliminar', [], true)
+ 5 APPPATH\Controllers\getCategoriaPersona.php(98): view('categoria_personas/eliminar', [...])
+ 6 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\getCategoriaPersona->tabla_categoria_personas_eliminar_confirm('25')
+ 7 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\getCategoriaPersona))
+ 8 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 23:04:20 --> ErrorException: Array to string conversion
+[Method: GET, Route: categoria_personas_eliminar_confirm/25]
+in APPPATH\Views\categoria_personas\eliminar.php on line 34.
+ 1 APPPATH\Views\categoria_personas\eliminar.php(34): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Array to string conversion', 'C:\\xampp\\htdocs\\www\\app\\Views\\categoria_personas\\eliminar.php', 34)
+ 2 SYSTEMPATH\View\View.php(226): include('C:\\xampp\\htdocs\\www\\app\\Views\\categoria_personas\\eliminar.php')
+ 3 SYSTEMPATH\View\View.php(229): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 4 SYSTEMPATH\Common.php(1199): CodeIgniter\View\View->render('categoria_personas/eliminar', [], true)
+ 5 APPPATH\Controllers\getCategoriaPersona.php(98): view('categoria_personas/eliminar', [...])
+ 6 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\getCategoriaPersona->tabla_categoria_personas_eliminar_confirm('25')
+ 7 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\getCategoriaPersona))
+ 8 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-12-30 23:04:33 --> ErrorException: Array to string conversion
+[Method: GET, Route: categoria_personas_eliminar_confirm/25]
+in APPPATH\Views\categoria_personas\eliminar.php on line 34.
+ 1 APPPATH\Views\categoria_personas\eliminar.php(34): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Array to string conversion', 'C:\\xampp\\htdocs\\www\\app\\Views\\categoria_personas\\eliminar.php', 34)
+ 2 SYSTEMPATH\View\View.php(226): include('C:\\xampp\\htdocs\\www\\app\\Views\\categoria_personas\\eliminar.php')
+ 3 SYSTEMPATH\View\View.php(229): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 4 SYSTEMPATH\Common.php(1199): CodeIgniter\View\View->render('categoria_personas/eliminar', [], true)
+ 5 APPPATH\Controllers\getCategoriaPersona.php(98): view('categoria_personas/eliminar', [...])
+ 6 SYSTEMPATH\CodeIgniter.php(933): App\Controllers\getCategoriaPersona->tabla_categoria_personas_eliminar_confirm('25')
+ 7 SYSTEMPATH\CodeIgniter.php(507): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\getCategoriaPersona))
+ 8 SYSTEMPATH\CodeIgniter.php(354): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(363): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
