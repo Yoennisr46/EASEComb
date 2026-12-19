@@ -174,7 +174,9 @@ class getVehiculo extends Controller
             'activo'           => (int) ($this->request->getPost('activo') ?? 1),
         ];
 
-        $vehiculoModel->update($id, $datosUpdate);
+        if (!$vehiculoModel->update($id, $datosUpdate)) {
+            return redirect()->back()->withInput()->with('errors', $vehiculoModel->errors());
+        }
 
         (new auditoriaModel())->registrar(
             (int) session('id'),
