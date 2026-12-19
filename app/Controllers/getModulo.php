@@ -112,6 +112,10 @@ class getModulo extends BaseController
             $c=$this->config($mod); $title=$c['title']; $pk=$c['pk']; $actions=true;
             $db=\Config\Database::connect();
             $query=$db->table($c['table']);
+            if ($mod==='usuario') {
+                $query=$db->table('usuario u')->select('u.id_usuario,u.nombre_usuario,u.id_rol,r.nombre_rol,u.id_ueb,ue.nombre_ueb,u.activo')
+                    ->join('rol r','r.id_rol=u.id_rol')->join('ueb ue','ue.id_ueb=u.id_ueb','left');
+            }
             if ($mod==='tarjeta' && $this->request->getGet('estado')) $query->where('estado',$this->request->getGet('estado'));
             if ($mod==='viaje' && $this->request->getGet('estado')==='abiertos') $query->where('fecha_llegada',null);
             $rows=$query->orderBy($pk,'DESC')->get()->getResultArray();
@@ -234,7 +238,9 @@ class getModulo extends BaseController
             $newId=$id??$db->insertID();
         }
         if(!$ok) return redirect()->back()->withInput()->with('error','No se pudo guardar el registro. Verifique los datos y las relaciones.');
-        (new auditoriaModel())->registrar((int)session('id'),$id?'UPDATE':'INSERT',$table,['id'=>$newId,'antes'=>$before,'datos'=>$data]);
+        $auditBefore=$before; $auditData=$data;
+        if($mod==='usuario') { if(is_array($auditBefore)) unset($auditBefore['contrasena']); unset($auditData['contrasena']); }
+        (new auditoriaModel())->registrar((int)session('id'),$id?'UPDATE':'INSERT',$table,['id'=>$newId,'antes'=>$auditBefore,'datos'=>$auditData]);
         return redirect()->to($mod.'_mostrar')->with('mensaje','Registro '.($id?'actualizado':'creado').' correctamente.');
     }
 
@@ -350,7 +356,8 @@ class getModulo extends BaseController
         $data=['nombre_usuario'=>trim((string)$this->request->getPost('nombre_usuario'))];
         if($password!=='') $data['contrasena']=$model->hashear($password);
         if(!$model->update($id,$data)) return redirect()->back()->withInput()->with('errors',$model->errors());
-        (new auditoriaModel())->registrar((int)session('id'),'UPDATE','usuario',['id'=>$id,'perfil'=>true,'antes'=>['nombre_usuario'=>$antes['nombre_usuario']],'despues'=>$data]);
+        $auditData=$data; unset($auditData['contrasena']);
+        (new auditoriaModel())->registrar((int)session('id'),'UPDATE','usuario',['id'=>$id,'perfil'=>true,'antes'=>['nombre_usuario'=>$antes['nombre_usuario']],'despues'=>$auditData]);
         if($id===(int)session('id')) session()->set(['usuario'=>$data['nombre_usuario'],'name'=>$data['nombre_usuario']]);
         return redirect()->to('perfil_mostrar/'.$id)->with('mensaje','Perfil actualizado correctamente.');
     }
