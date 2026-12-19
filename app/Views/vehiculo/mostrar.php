@@ -69,6 +69,8 @@
         <div class="col-12">
           <div class="card">
             <div class="card-body">
+              <?php if (session('mensaje')): ?><div class="alert alert-success"><?= esc(session('mensaje')) ?></div><?php endif; ?>
+              <?php if (session('error')): ?><div class="alert alert-danger"><?= esc(session('error')) ?></div><?php endif; ?>
 
               <!-- Botón FUERA de la tabla (corrige bug del original) -->
               <a href="<?= site_url('vehiculo_insertar') ?>" class="btn btn-primary mb-3">
@@ -131,12 +133,9 @@
                            href="<?= base_url('vehiculo_editar/' . $fila['id_vehiculo']) ?>">
                           <i class="fas fa-edit"></i> Editar
                         </a>
-                        <?php if ($fila['activo']): ?>
-                          <a class="btn btn-outline-danger btn-sm"
-                             href="<?= base_url('vehiculo_eliminar_confirm/' . $fila['id_vehiculo']) ?>">
-                            <i class="fas fa-ban"></i> Desactivar
+                        <a class="btn btn-outline-danger btn-sm" href="<?= site_url('vehiculo_eliminar_confirm/' . $fila['id_vehiculo']) ?>">
+                            <i class="fas fa-trash"></i> Eliminar
                           </a>
-                        <?php endif; ?>
                       </td>
                     </tr>
                   <?php endforeach; ?>
