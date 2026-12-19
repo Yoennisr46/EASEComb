@@ -334,7 +334,7 @@ class getModulo extends BaseController
     {
         $q=trim((string)$this->request->getGet('q'));
         if(mb_strlen($q)<2) return $this->response->setJSON(['results'=>[]]);
-        $db=\\Config\\Database::connect();
+        $db=\Config\Database::connect();
         $like='%'.$q.'%'; $results=[];
         $rows=$db->table('vehiculo')->select('id_vehiculo,chapa,marca,modelo')->groupStart()->like('chapa',$q)->orLike('marca',$q)->orLike('modelo',$q)->groupEnd()->limit(5)->get()->getResultArray();
         foreach($rows as $r) $results[]=['title'=>$r['chapa'],'detail'=>'Vehículo · '.trim(($r['marca']??'').' '.($r['modelo']??'')),'url'=>base_url('vehiculo_editar/'.$r['id_vehiculo'])];
