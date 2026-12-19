@@ -62,9 +62,6 @@ class getVehiculo extends Controller
             'tipo_vehiculo'    => 'permit_empty|max_length[50]',
             'marca'            => 'permit_empty|max_length[50]',
             'modelo'           => 'permit_empty|max_length[50]',
-            'tipo_vehiculo'    => 'permit_empty|max_length[50]',
-            'marca'            => 'permit_empty|max_length[50]',
-            'modelo'           => 'permit_empty|max_length[50]',
             'anno'             => 'permit_empty|integer|greater_than[1900]|less_than_equal_to[2100]',
             'capacidad_t'      => 'permit_empty|decimal|greater_than[0]',
         ];
