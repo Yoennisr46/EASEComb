@@ -1,0 +1,240 @@
+<?php
+namespace App\Controllers;
+
+use App\Models\uebModel;
+use App\Models\tarjetaModel;
+use App\Models\viajeModel;
+use App\Models\movimientoCombustibleModel;
+use App\Models\precioCombustibleModel;
+use App\Models\usuarioModel;
+use App\Models\cierreMensualModel;
+use App\Models\auditoriaModel;
+
+class getModulo extends BaseController
+{
+    private array $cfg = [
+        'ueb' => ['table'=>'ueb','pk'=>'id_ueb','title'=>'Unidades Empresariales de Base','fields'=>[
+            'nombre_ueb'=>['Nombre de la UEB','text',true,100],
+            'codigo_reeup'=>['Código REEUP','text',false,30],
+            'activo'=>['Activa','select',true,1,['1'=>'Sí','0'=>'No']],
+        ]],
+        'tarjeta' => ['table'=>'tarjeta','pk'=>'id_tarjeta','title'=>'Tarjetas magnéticas','fields'=>[
+            'numero_tarjeta'=>['Número de tarjeta','text',true,30],
+            'id_vehiculo'=>['Vehículo','select',true,11,'vehiculos'],
+            'id_ueb'=>['UEB','select',true,11,'uebs'],
+            'estado'=>['Estado','select',true,20,['ACTIVA'=>'Activa','INACTIVA'=>'Inactiva','EXTRAVIADA'=>'Extraviada']],
+        ]],
+        'viaje' => ['table'=>'viaje','pk'=>'id_viaje','title'=>'Viajes','fields'=>[
+            'id_vehiculo'=>['Vehículo','select',true,11,'vehiculos'],
+            'id_chofer'=>['Chofer','select',false,11,'choferes'],
+            'id_ueb'=>['UEB','select',true,11,'uebs'],
+            'fecha_salida'=>['Fecha y hora de salida','datetime-local',true,30],
+            'fecha_llegada'=>['Fecha y hora de llegada','datetime-local',false,30],
+            'origen'=>['Origen','text',true,150],
+            'destino'=>['Destino','text',true,150],
+            'municipio_origen'=>['Municipio de origen','text',false,100],
+            'municipio_destino'=>['Municipio de destino','text',false,100],
+            'carga_transportada_t'=>['Carga transportada (t)','number',false,20],
+            'kilometros_recorridos'=>['Kilómetros recorridos','number',false,20],
+            'observaciones'=>['Observaciones','textarea',false,1000],
+        ]],
+        'precio' => ['table'=>'precio_combustible','pk'=>'id_precio','title'=>'Precios de combustible','fields'=>[
+            'tipo_combustible'=>['Combustible','select',true,20,['Diesel'=>'Diésel','Gasolina'=>'Gasolina']],
+            'precio_litro'=>['Precio por litro (CUP)','number',true,20],
+            'fecha_vigencia'=>['Fecha de vigencia','date',true,10],
+        ]],
+        'usuario' => ['table'=>'usuario','pk'=>'id_usuario','title'=>'Usuarios','fields'=>[
+            'nombre_usuario'=>['Nombre de usuario','text',true,50],
+            'contrasena'=>['Contraseña (dejar vacía para conservarla)','password',false,255],
+            'id_rol'=>['Rol','select',true,11,'roles'],
+            'id_ueb'=>['UEB','select',false,11,'uebs'],
+            'activo'=>['Activo','select',true,1,['1'=>'Sí','0'=>'No']],
+        ]],
+    ];
+
+    private function layout(): array
+    {
+        $h=['head_data_tables'=>view('head_data_tables')];
+        $s=['scripts_data_tables'=>view('scripts_data_tables'),'scripts_data_tables_function'=>view('scripts_data_tables_function')];
+        return ['head'=>view('1_head',$h),'body'=>view('2_body'),'topmenu'=>view('3_topmenu'),
+            'left_menu'=>view('4_left_menu'),'control_sidebar'=>view('control_sidebar'),
+            'footer'=>view('footer'),'fin'=>view('fin'),'scripts'=>view('scripts',$s)];
+    }
+
+    private function config(string $mod): array
+    {
+        if (!isset($this->cfg[$mod])) throw new \CodeIgniter\Exceptions\PageNotFoundException('Módulo no encontrado');
+        return $this->cfg[$mod];
+    }
+
+    private function options(string $source): array
+    {
+        $db=\Config\Database::connect();
+        return match($source) {
+            'vehiculos' => array_column($db->table('vehiculo')->select("id_vehiculo, CONCAT(chapa,' - ',marca,' ',modelo) AS etiqueta")->where('activo',1)->orderBy('chapa')->get()->getResultArray(),'etiqueta','id_vehiculo'),
+            'uebs' => array_column($db->table('ueb')->select('id_ueb,nombre_ueb')->where('activo',1)->orderBy('nombre_ueb')->get()->getResultArray(),'nombre_ueb','id_ueb'),
+            'choferes' => array_column($db->table('chofer')->select('id_chofer,nombre_completo')->where('activo',1)->orderBy('nombre_completo')->get()->getResultArray(),'nombre_completo','id_chofer'),
+            'roles' => array_column($db->table('rol')->select('id_rol,nombre_rol')->orderBy('nivel_permiso','DESC')->get()->getResultArray(),'nombre_rol','id_rol'),
+            default => [],
+        };
+    }
+
+    public function mostrar(string $mod)
+    {
+        if ($mod==='auditoria') {
+            $rows=(new auditoriaModel())->getRecientes(300);
+            $title='Auditoría del sistema'; $pk='id_log'; $actions=false;
+        } elseif ($mod==='movimiento') {
+            $rows=(new movimientoCombustibleModel())->select('movimiento_combustible.*, tarjeta.numero_tarjeta, vehiculo.chapa, tipo_movimiento.nombre AS tipo_nombre')
+                ->join('tarjeta','tarjeta.id_tarjeta=movimiento_combustible.id_tarjeta')
+                ->join('vehiculo','vehiculo.id_vehiculo=tarjeta.id_vehiculo')
+                ->join('tipo_movimiento','tipo_movimiento.id_tipo_movimiento=movimiento_combustible.id_tipo_movimiento')
+                ->orderBy('fecha_hora','DESC')->findAll();
+            $title='Movimientos de combustible'; $pk='id_movimiento'; $actions=true;
+        } elseif ($mod==='cierre') {
+            $rows=(new cierreMensualModel())->select('cierre_mensual.*, ueb.nombre_ueb, usuario.nombre_usuario')
+                ->join('ueb','ueb.id_ueb=cierre_mensual.id_ueb')->join('usuario','usuario.id_usuario=cierre_mensual.id_usuario_cierra')
+                ->orderBy('periodo','DESC')->findAll();
+            $title='Cierres mensuales'; $pk='id_cierre'; $actions=true;
+        } else {
+            $c=$this->config($mod); $title=$c['title']; $pk=$c['pk']; $actions=true;
+            $db=\Config\Database::connect();
+            $rows=$db->table($c['table'])->orderBy($pk,'DESC')->get()->getResultArray();
+            if ($mod==='tarjeta') foreach($rows as &$r) {
+                $r['vehiculo']=$db->table('vehiculo')->select('chapa')->where('id_vehiculo',$r['id_vehiculo'])->get()->getRow('chapa');
+                $r['ueb']=$db->table('ueb')->select('nombre_ueb')->where('id_ueb',$r['id_ueb'])->get()->getRow('nombre_ueb');
+            }
+        }
+        $d=$this->layout(); $d+=['mod'=>$mod,'titulo'=>$title,'rows'=>$rows,'pk'=>$pk,'actions'=>$actions];
+        return view('modulo/listado',$d);
+    }
+
+    public function nuevo(string $mod)
+    {
+        $c=$this->config($mod); $d=$this->layout();
+        $d+=['mod'=>$mod,'titulo'=>$c['title'],'config'=>$c,'registro'=>[],'options'=>[],'modo'=>'crear'];
+        foreach($c['fields'] as $f) if(is_string($f[4]??null)) $d['options'][$f[4]]=$this->options($f[4]);
+        return view('modulo/formulario',$d);
+    }
+
+    public function guardar(string $mod)
+    {
+        return $this->persistir($mod,null);
+    }
+
+    public function editar(string $mod,int $id)
+    {
+        $c=$this->config($mod); $row=\Config\Database::connect()->table($c['table'])->where($c['pk'],$id)->get()->getRowArray();
+        if(!$row) return redirect()->to($mod.'_mostrar')->with('error','El registro no existe.');
+        $d=$this->layout(); $d+=['mod'=>$mod,'titulo'=>$c['title'],'config'=>$c,'registro'=>$row,'options'=>[],'modo'=>'editar'];
+        foreach($c['fields'] as $f) if(is_string($f[4]??null)) $d['options'][$f[4]]=$this->options($f[4]);
+        return view('modulo/formulario',$d);
+    }
+
+    public function actualizar(string $mod,int $id)
+    {
+        return $this->persistir($mod,$id);
+    }
+
+    private function persistir(string $mod,?int $id)
+    {
+        $c=$this->config($mod); $data=[];
+        foreach($c['fields'] as $key=>$f) {
+            $v=$this->request->getPost($key);
+            if($key==='contrasena' && $id && trim((string)$v)==='') continue;
+            if($key==='fecha_salida'||$key==='fecha_llegada') $v=$v ? str_replace('T',' ',$v).(strlen((string)$v)===16?':00':'') : null;
+            if($v==='') $v=null;
+            $data[$key]=$v;
+        }
+        $rules=[];
+        foreach($c['fields'] as $key=>$f) {
+            $r=($f[2]?'required':'permit_empty').'|max_length['.$f[3].']';
+            if(($f[1]??'')==='number') $r=($f[2]?'required':'permit_empty').'|decimal|greater_than_equal_to[0]';
+            if($key==='id_vehiculo'||$key==='id_ueb'||$key==='id_chofer'||$key==='id_rol') $r=($f[2]?'required':'permit_empty').'|integer';
+            if($key==='fecha_vigencia') $r='required|valid_date[Y-m-d]';
+            if($key==='nombre_usuario') $r='required|min_length[3]|max_length[50]';
+            $rules[$key]=$r;
+        }
+        if(!$this->validate($rules)) return redirect()->back()->withInput()->with('errors',$this->validator->getErrors());
+        $db=\Config\Database::connect(); $table=$c['table']; $pk=$c['pk'];
+        if($mod==='usuario') {
+            if(isset($data['contrasena'])) $data['contrasena']=(new usuarioModel())->hashear((string)$data['contrasena']);
+            if($id && !isset($data['contrasena'])) unset($data['contrasena']);
+        }
+        $unique=['tarjeta'=>['numero_tarjeta'],'precio'=>['tipo_combustible','fecha_vigencia'],'usuario'=>['nombre_usuario'],'ueb'=>['codigo_reeup']];
+        foreach($unique[$mod]??[] as $col) if(!empty($data[$col])) {
+            $q=$db->table($table)->where($col,$data[$col]); if($id)$q->where($pk.' !=',$id);
+            if($q->countAllResults()>0) return redirect()->back()->withInput()->with('errors',[$col=>'El valor ya está registrado.']);
+        }
+        if($mod==='tarjeta') { $veh=$db->table('vehiculo')->where('id_vehiculo',$data['id_vehiculo'])->get()->getRowArray(); if(!$veh || (int)$veh['id_ueb']!==(int)$data['id_ueb']) return redirect()->back()->withInput()->with('errors',['id_ueb'=>'La UEB debe coincidir con la asignada al vehículo.']); }
+        if($mod==='viaje' && !empty($data['fecha_llegada']) && strtotime($data['fecha_llegada'])<strtotime($data['fecha_salida'])) return redirect()->back()->withInput()->with('errors',['fecha_llegada'=>'La llegada no puede ser anterior a la salida.']);
+        $before=$id?$db->table($table)->where($pk,$id)->get()->getRowArray():null;
+        $ok=$id?$db->table($table)->where($pk,$id)->update($data):$db->table($table)->insert($data);
+        if(!$ok) return redirect()->back()->withInput()->with('error','No se pudo guardar el registro. Verifique los datos y las relaciones.');
+        $newId=$id??$db->insertID();
+        (new auditoriaModel())->registrar((int)session('id'),$id?'UPDATE':'INSERT',$table,['id'=>$newId,'antes'=>$before,'datos'=>$data]);
+        return redirect()->to($mod.'_mostrar')->with('mensaje','Registro '.($id?'actualizado':'creado').' correctamente.');
+    }
+
+    public function eliminar(string $mod,int $id)
+    {
+        $c=$this->config($mod); $db=\Config\Database::connect(); $pk=$c['pk']; $row=$db->table($c['table'])->where($pk,$id)->get()->getRowArray();
+        if(!$row) return redirect()->to($mod.'_mostrar')->with('error','El registro no existe.');
+        $checks=[
+            'ueb'=>['vehiculo'=>'id_ueb','chofer'=>'id_ueb','tarjeta'=>'id_ueb','usuario'=>'id_ueb','viaje'=>'id_ueb','cierre_mensual'=>'id_ueb'],
+            'tarjeta'=>['movimiento_combustible'=>'id_tarjeta'],
+            'viaje'=>[],
+            'precio'=>[],
+            'usuario'=>['auditoria'=>'id_usuario','movimiento_combustible'=>'id_usuario_registra','cierre_mensual'=>'id_usuario_cierra'],
+        ];
+        foreach($checks[$mod]??[] as $t=>$col) if($db->table($t)->where($col,$id)->countAllResults()>0)
+            return redirect()->to($mod.'_mostrar')->with('error','No se puede eliminar: existen registros relacionados. Se conserva la integridad histórica.');
+        if($mod==='movimiento') {
+            $m=(new movimientoCombustibleModel())->find($id);
+            if($m && $m['estado']==='APROBADO') return redirect()->to('movimiento_mostrar')->with('error','No se elimina un movimiento aprobado porque ya afectó los saldos.');
+            (new movimientoCombustibleModel())->delete($id);
+        } else $db->table($c['table'])->where($pk,$id)->delete();
+        (new auditoriaModel())->registrar((int)session('id'),'DELETE',$c['table'],['id'=>$id,'antes'=>$row]);
+        return redirect()->to($mod.'_mostrar')->with('mensaje','Registro eliminado correctamente.');
+    }
+
+    public function pendientes()
+    {
+        $d=$this->layout(); $d+=['mod'=>'movimiento','titulo'=>'Movimientos pendientes','rows'=>(new movimientoCombustibleModel())->getPendientes(),'pk'=>'id_movimiento','actions'=>true];
+        return view('modulo/listado',$d);
+    }
+
+    public function aprobar(int $id)
+    {
+        try { (new movimientoCombustibleModel())->aprobar($id,(int)session('id')); (new auditoriaModel())->registrar((int)session('id'),'APPROVE','movimiento_combustible',['id'=>$id]); return redirect()->to('movimiento_pendientes')->with('mensaje','Movimiento aprobado y saldo actualizado.'); }
+        catch(\Throwable $e) { return redirect()->back()->with('error',$e->getMessage()); }
+    }
+
+    public function rechazar(int $id)
+    {
+        $motivo=trim((string)$this->request->getPost('motivo'));
+        try { (new movimientoCombustibleModel())->rechazar($id,(int)session('id'),$motivo); (new auditoriaModel())->registrar((int)session('id'),'REJECT','movimiento_combustible',['id'=>$id,'motivo'=>$motivo]); return redirect()->to('movimiento_pendientes')->with('mensaje','Movimiento rechazado.'); }
+        catch(\Throwable $e) { return redirect()->back()->with('error',$e->getMessage()); }
+    }
+
+    public function reporte()
+    {
+        $mes=(int)($this->request->getGet('mes')?:date('n')); $anio=(int)($this->request->getGet('anio')?:date('Y'));
+        $rows=(new movimientoCombustibleModel())->getConsumoMensual($mes,$anio);
+        $d=$this->layout(); $d+=['titulo'=>'Reporte SIEN 0009-08','mes'=>$mes,'anio'=>$anio,'resumen'=>$rows,'bc3'=>(new viajeModel())->getParaBC3($mes,$anio),'bc4'=>(new viajeModel())->getParaBC4($mes,$anio)];
+        return view('modulo/reporte',$d);
+    }
+
+    public function rendimiento()
+    {
+        $id=(int)$this->request->getGet('id_vehiculo'); $desde=$this->request->getGet('desde')?:date('Y-m-01'); $hasta=$this->request->getGet('hasta')?:date('Y-m-d');
+        $d=$this->layout(); $d+=['titulo'=>'Rendimiento por vehículo','vehiculos'=>(new \App\Models\vehiculoModel())->getActivos(),'resultado'=>$id?(new movimientoCombustibleModel())->getRendimientoPorVehiculo($id,$desde,$hasta):null,'idVehiculo'=>$id,'desde'=>$desde,'hasta'=>$hasta];
+        return view('modulo/rendimiento',$d);
+    }
+
+    public function cierreGuardar()
+    {
+        try { $id=(int)$this->request->getPost('id_ueb'); $periodo=(string)$this->request->getPost('periodo'); $r=(new cierreMensualModel())->cerrar($id,$periodo,(int)session('id'),$this->request->getPost('observaciones')); if(!$r['ok']) return redirect()->back()->withInput()->with('error',$r['mensaje']); (new auditoriaModel())->registrar((int)session('id'),'CLOSE','cierre_mensual',['id'=>$r['id_cierre']]); return redirect()->to('cierre_mostrar')->with('mensaje',$r['mensaje']); }
+        catch(\Throwable $e) { return redirect()->back()->with('error',$e->getMessage()); }
+    }
+}
