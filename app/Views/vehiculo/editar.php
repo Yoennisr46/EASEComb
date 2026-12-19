@@ -88,6 +88,7 @@
                         </option>
                       <?php endforeach; ?>
                     </select>
+                    <small class="text-danger"><?= esc(session('errors.estado_tecnico') ?? '') ?></small>
                   </div>
                   <div class="form-group col-md-6">
                     <label for="tipo_combustible">Tipo de combustible *</label>
@@ -99,6 +100,7 @@
                         </option>
                       <?php endforeach; ?>
                     </select>
+                    <small class="text-danger"><?= esc(session('errors.tipo_combustible') ?? '') ?></small>
                   </div>
                 </div>
 
