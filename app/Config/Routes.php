@@ -26,9 +26,9 @@ $routes->get('logout',         'getAutenticar::logout');
 // VEHÍCULOS (BC-1)
 // ============================================================
 $routes->get('vehiculo_mostrar',                'getVehiculo::tabla_vehiculos_mostrar',             ['filter' => 'auth']);
-$routes->get('vehiculo_insertar',               'getVehiculo::tabla_vehiculos_insertar',            ['filter' => 'auth:80,90,100']);
+$routes->get('vehiculo_insertar',               'getVehiculo::tabla_vehiculos_insertar',            ['filter' => 'auth:70,80,90,100']);
 $routes->post('vehiculo_guardar',               'getVehiculo::tabla_vehiculos_guardar',             ['filter' => ['auth:80,90,100','csrf']]);
-$routes->get('vehiculo_editar/(:num)',          'getVehiculo::tabla_vehiculo_editar/$1',            ['filter' => 'auth:80,90,100']);
+$routes->get('vehiculo_editar/(:num)',          'getVehiculo::tabla_vehiculo_editar/$1',            ['filter' => 'auth:70,80,90,100']);
 $routes->post('vehiculo_actualizar/(:num)',     'getVehiculo::tabla_vehiculo_actualizar/$1',        ['filter' => ['auth:80,90,100','csrf']]);
 $routes->get('vehiculo_eliminar_confirm/(:num)', 'getVehiculo::tabla_vehiculo_eliminar_confirm/$1', ['filter' => 'auth:90,100']);
 $routes->post('vehiculo_eliminar/(:num)',       'getVehiculo::tabla_vehiculo_eliminar/$1',          ['filter' => ['auth:90,100','csrf']]);
