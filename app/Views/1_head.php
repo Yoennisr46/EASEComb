@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="<?php echo base_url('misc/dist/css/bootstrap.min.css')?>">
   <link rel="stylesheet" href="<?php echo base_url('misc/dist/css/custom.css')?>">
   <link rel="stylesheet" href="<?php echo base_url('misc/dist/css/bootstrap-icons.css')?>">
-  <link rel="icon" href="<?php echo base_url('misc/dist/img/favicons/favicon.ico')?>">
+  <link rel="icon" type="image/x-icon" href="<?= base_url('favicon.ico') ?>">">
   <link rel="stylesheet" href="<?php echo base_url('misc/dist/bootstrap-icons/font/bootstrap-icons.css') ?>">
   <!-- SweetAlert2 -->
   <link rel="stylesheet" href="<?php echo base_url('misc/plugins/sweetalert2-theme-bootstrap-4/bootstrap-4.min.css')?>">
