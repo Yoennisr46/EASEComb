@@ -141,7 +141,9 @@ class getChofer extends Controller
             'activo'             => (int) ($this->request->getPost('activo') ?? 1),
         ];
 
-        $choferModel->update($id, $datosUpdate);
+        if (!$choferModel->update($id, $datosUpdate)) {
+            return redirect()->back()->withInput()->with('errors', $choferModel->errors());
+        }
 
         (new auditoriaModel())->registrar(
             (int) session('id'),
