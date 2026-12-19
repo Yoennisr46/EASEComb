@@ -280,7 +280,8 @@ class getModulo extends BaseController
             if($m && $m['estado']==='APROBADO') return redirect()->to('movimiento_mostrar')->with('error','No se elimina un movimiento aprobado porque ya afectó los saldos.');
             (new movimientoCombustibleModel())->delete($id);
         } else $db->table($c['table'])->where($pk,$id)->delete();
-        (new auditoriaModel())->registrar((int)session('id'),'DELETE',$c['table'],['id'=>$id,'antes'=>$row]);
+        $auditRow=$row; if($mod==='usuario') unset($auditRow['contrasena']);
+        (new auditoriaModel())->registrar((int)session('id'),'DELETE',$c['table'],['id'=>$id,'antes'=>$auditRow]);
         return redirect()->to($mod.'_mostrar')->with('mensaje','Registro eliminado correctamente.');
     }
 
