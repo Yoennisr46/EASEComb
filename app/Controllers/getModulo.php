@@ -344,7 +344,7 @@ class getModulo extends BaseController
         foreach($rows as $r) $results[]=['title'=>$r['nombre_completo'],'detail'=>'Chofer · CI '.$r['carnet_identidad'],'url'=>base_url('chofer_editar/'.$r['id_chofer'])];
         if((int)session('rol')>=80) {
             $rows=$db->table('ueb')->select('id_ueb,nombre_ueb')->like('nombre_ueb',$q)->limit(5)->get()->getResultArray();
-            foreach($rows as $r) $results[]=['title'=>$r['nombre_ueb'],'detail'=>'UEB','url'=>base_url('ueb_editar/'.$r['id_ueb'])];
+            foreach($rows as $r) $results[]=['title'=>$r['nombre_ueb'],'detail'=>'UEB','url'=>base_url(((int)session('rol')>=90?'ueb_editar/'.$r['id_ueb']:'ueb_mostrar'))];
         }
         if((string)session('rol')==='100') {
             $rows=$db->table('usuario')->select('id_usuario,nombre_usuario')->like('nombre_usuario',$q)->limit(5)->get()->getResultArray();
