@@ -128,13 +128,7 @@
                     </select>
                     <p class="text-danger mb-0"><?= session('errors.id_ueb') ?></p>
                   </div>
-                  <div class="form-group col-md-6">
-                    <label for="activo">Estado del registro</label>
-                    <select name="activo" id="activo" class="form-control">
-                      <option value="1" <?= old('activo', '1') === '1' ? 'selected' : '' ?>>Activo</option>
-                      <option value="0" <?= old('activo') === '0' ? 'selected' : '' ?>>Inactivo</option>
-                    </select>
-                  </div>
+                  
                 </div>
 
                 <div class="alert alert-info mt-3">
