@@ -4,7 +4,7 @@
 <head>
     <link rel="stylesheet" href="<?= base_url('dist/css/bootstrap.min.css') ?>">
     <link rel="stylesheet" href="<?= base_url('dist/css/custom.css') ?>">
-    <link rel="icon" href="<?= base_url('favicon.ico') ?>">
+    <link rel="icon" href="<?= base_url('img/logo-ease.jpg') ?>">
     <link rel="stylesheet" href="<?= base_url('plugins/fontawesome-free/css/all.min.css') ?>">
     <link rel="stylesheet" href="<?= base_url('plugins/sweetalert2-theme-bootstrap-4/bootstrap-4.min.css') ?>">
     <link rel="stylesheet" href="<?= base_url('dist/css/adminlte.min.css') ?>">
@@ -46,8 +46,8 @@
         <div class="container">
             <div class="container text-center">
                 <div class="text-center form-floating">
-                    <img src="<?= base_url('favicon.ico') ?>"
-                         style="height:100px; width:100px;" alt="EASE">
+                    <img src="<?= base_url('img/logo-ease.jpg') ?>"
+                         style="max-height:90px;max-width:260px;width:100%;height:auto;object-fit:contain;background:#fff;border-radius:6px;padding:5px;" alt="EASE">
                 </div>
                 <h2 class="form-floating text-center">EASE Combustible</h2>
                 <p class="text-light mb-4"><small>Control del consumo de combustibles</small></p>
@@ -64,7 +64,6 @@
                 <div class="form-floating mb-2 input-group">
                     <i class="input-group-text fas fa-lock bg-transparent text-light"></i>
                     <input type="password" name="password" id="pass" required
-                           value="<?= old('password') ?>"
                            class="form-control bg-transparent input-style margin-top-3"
                            placeholder="Contraseña" autocomplete="OFF">
                     <label for="pass" style="margin-left:2rem;">Contraseña</label>

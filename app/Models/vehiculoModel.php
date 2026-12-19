@@ -31,7 +31,7 @@ class vehiculoModel extends Model
     protected $useTimestamps = false;
 
     protected $validationRules = [
-        'chapa'            => 'required|alpha_numeric|max_length[15]|is_unique[vehiculo.chapa,id_vehiculo,{id_vehiculo}]',
+        'chapa'            => 'required|alpha_numeric|max_length[15]',
         'tipo_combustible' => 'required|in_list[Diesel,Gasolina]',
         'norma_consumo'    => 'required|decimal|greater_than[0]',
         'unidad_norma'     => 'permit_empty|in_list[L/100km,L/h]',

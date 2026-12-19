@@ -1,6 +1,8 @@
 <?= $head ?>
 <?= $body ?>
 <?= $topmenu ?>
+<?= $left_menu ?>
+<?= $control_sidebar ?>
 <div class="content-wrapper">
   <section class="content-header"><div class="container-fluid"><h1><?= esc($titulo) ?></h1></div></section>
   <section class="content"><div class="container-fluid">
@@ -40,4 +42,4 @@
     </div></div>
   </div></section>
 </div>
-<?= $footer ?><?= $control_sidebar ?><?= $scripts ?><?= $fin ?>
+<?= $footer ?><?= $scripts ?><?= $fin ?>

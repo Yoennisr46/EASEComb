@@ -148,7 +148,7 @@ class getVehiculo extends Controller
         }
 
         $validacion = [
-            'chapa'            => "required|alpha_numeric|max_length[15]|is_unique[vehiculo.chapa,id_vehiculo,{$id}]",
+            'chapa'            => 'required|alpha_numeric|max_length[15]',
             'tipo_combustible' => 'required|in_list[Diesel,Gasolina]',
             'norma_consumo'    => 'required|decimal|greater_than[0]',
             'unidad_norma'     => 'required|in_list[L/100km,L/h]',
@@ -161,6 +161,11 @@ class getVehiculo extends Controller
             'capacidad_t'      => 'permit_empty|decimal|greater_than[0]',
         ];
 
+        $chapaNueva = strtoupper(trim((string)$this->request->getPost('chapa')));
+        if ($chapaNueva !== strtoupper((string)$vehiculo['chapa'])) {
+            $validacion['chapa'] .= '|is_unique[vehiculo.chapa]';
+        }
+
         if (!$this->validate($validacion)) {
             return redirect()->back()
                              ->withInput()
@@ -168,7 +173,7 @@ class getVehiculo extends Controller
         }
 
         $datosUpdate = [
-            'chapa'            => strtoupper(trim((string) $this->request->getPost('chapa'))),
+            'chapa'            => $chapaNueva,
             'tipo_vehiculo'    => $this->request->getPost('tipo_vehiculo') ?: null,
             'capacidad_t'      => $this->request->getPost('capacidad_t') ?: null,
             'marca'             => $this->request->getPost('marca') ?: null,

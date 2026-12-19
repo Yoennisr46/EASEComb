@@ -61,7 +61,7 @@ class getAutenticar extends Controller
             'usuario'       => $usuario['nombre_usuario'],
             'name'          => $usuario['nombre_usuario'],
             'apellido'      => '',
-            'foto'          => 'muestra.png',
+            'foto'          => (($fotos = glob(FCPATH . 'img/personas/usuario_' . (int)$usuario['id_usuario'] . '.*')) ? basename($fotos[0]) : 'muestra.png'),
             'id_ueb'        => $usuario['id_ueb'],
             'nombre_ueb'    => $usuario['nombre_ueb'] ?? null,
             'id_rol'        => (int) $usuario['id_rol'],
