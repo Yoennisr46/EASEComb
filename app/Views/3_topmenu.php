@@ -18,7 +18,7 @@
   </ul>
 
   <!-- Buscador global -->
-  <form class="form-inline ml-3" onsubmit="return false;">
+  <form class="form-inline ml-3" id="formBusquedaGlobal" autocomplete="off">
     <div class="input-group input-group-sm">
       <input id="busquedaGlobal" class="form-control form-control-navbar"
              type="search" placeholder="Chapa, tarjeta, chofer..." aria-label="Buscar">
