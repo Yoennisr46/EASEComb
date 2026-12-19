@@ -1,4 +1,4 @@
-<?= $head ?><?= $body ?><?= $topmenu ?>
+<?= $head ?><?= $body ?><?= $topmenu ?><?= $left_menu ?><?= $control_sidebar ?>
 <div class="content-wrapper"><section class="content-header"><div class="container-fluid"><h1><?= esc($titulo) ?></h1></div></section>
 <section class="content"><div class="container-fluid"><div class="card"><div class="card-body">
 <?php if(session()->getFlashdata('error')): ?><div class="alert alert-danger"><?= esc(session()->getFlashdata('error')) ?></div><?php endif ?>
@@ -8,4 +8,4 @@
 <div class="form-group"><label>Observaciones</label><textarea class="form-control" name="observaciones" maxlength="1000"></textarea></div>
 <p class="text-muted">El cierre se bloqueará si existen movimientos pendientes o viajes abiertos del periodo.</p>
 <button class="btn btn-primary">Cerrar periodo</button> <a class="btn btn-secondary" href="<?= base_url('cierre_mostrar') ?>">Cancelar</a>
-</form></div></div></div></section></div><?= $footer ?><?= $control_sidebar ?><?= $scripts ?><?= $fin ?>
+</form></div></div></div></section></div><?= $footer ?><?= $scripts ?><?= $fin ?>
