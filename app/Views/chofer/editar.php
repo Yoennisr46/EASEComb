@@ -75,15 +75,7 @@
                   </div>
                 </div>
 
-                <div class="row mt-3">
-                  <div class="form-group col-md-6">
-                    <label for="activo">Estado</label>
-                    <select name="activo" id="activo" class="form-control">
-                      <option value="1" <?= old('activo', $chofer['activo']) == 1 ? 'selected' : '' ?>>Activo</option>
-                      <option value="0" <?= old('activo', $chofer['activo']) == 0 ? 'selected' : '' ?>>Inactivo</option>
-                    </select>
-                  </div>
-                </div>
+                
 
               </div>
               <div class="card-footer">
