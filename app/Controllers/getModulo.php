@@ -157,7 +157,7 @@ class getModulo extends BaseController
         foreach($c['fields'] as $key=>$f) {
             $v=$this->request->getPost($key);
             if($key==='contrasena' && $id && trim((string)$v)==='') continue;
-            if($key==='fecha_salida'||$key==='fecha_llegada') $v=$v ? str_replace('T',' ',$v).(strlen((string)$v)===16?':00':'') : null;
+            if($key==='fecha_salida'||$key==='fecha_llegada'||$key==='fecha_hora') $v=$v ? str_replace('T',' ',$v).(strlen((string)$v)===16?':00':'') : null;
             if($v==='') $v=null;
             $data[$key]=$v;
         }
@@ -165,7 +165,9 @@ class getModulo extends BaseController
         foreach($c['fields'] as $key=>$f) {
             $r=($f[2]?'required':'permit_empty').'|max_length['.$f[3].']';
             if(($f[1]??'')==='number') $r=($f[2]?'required':'permit_empty').'|decimal|greater_than_equal_to[0]';
-            if($key==='litros') $r='required|decimal|greater_than[0]';
+            if($key==='litros'||$key==='precio_litro') $r='required|decimal|greater_than[0]';
+            if($key==='numero_viajes') $r='permit_empty|integer|greater_than_equal_to[0]';
+            if($key==='nombre_ueb'||$key==='origen'||$key==='destino') $r='required|min_length[2]|max_length['.$f[3].']';
             if($key==='id_vehiculo'||$key==='id_ueb'||$key==='id_chofer'||$key==='id_rol'||$key==='id_tarjeta'||$key==='id_tipo_movimiento'||$key==='id_tarjeta_destino') $r=($f[2]?'required':'permit_empty').'|integer';
             if($key==='fecha_vigencia') $r='required|valid_date[Y-m-d]';
             if($key==='fecha_salida'||$key==='fecha_llegada'||$key==='fecha_hora') $r=($f[2]?'required':'permit_empty').'|valid_date[Y-m-d H:i:s]';
@@ -225,7 +227,7 @@ class getModulo extends BaseController
         $before=$id?$db->table($table)->where($pk,$id)->get()->getRowArray():null;
         if($mod==='viaje' && !$id) {
             try { $newId=(new viajeModel())->registrar($data); }
-            catch(\\Throwable $e) { return redirect()->back()->withInput()->with('error',$e->getMessage()); }
+            catch(\Throwable $e) { return redirect()->back()->withInput()->with('error',$e->getMessage()); }
             $ok=(bool)$newId;
         } else {
             $ok=$id?$db->table($table)->where($pk,$id)->update($data):$db->table($table)->insert($data);
