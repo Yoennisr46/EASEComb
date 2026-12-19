@@ -26,6 +26,8 @@
             <?php elseif($mod==='movimiento' && ($row['estado']??'')==='PENDIENTE'): ?>
               <form class="d-inline" method="post" action="<?= base_url('movimiento_aprobar/'.(int)$row[$pk]) ?>"><?= csrf_field() ?><button class="btn btn-sm btn-success">Aprobar</button></form>
               <form class="d-inline" method="post" action="<?= base_url('movimiento_rechazar/'.(int)$row[$pk]) ?>"><?= csrf_field() ?><input name="motivo" placeholder="Motivo obligatorio" required class="form-control form-control-sm d-inline" style="width:160px"><button class="btn btn-sm btn-danger">Rechazar</button></form>
+            <?php elseif($mod==='movimiento' && in_array(($row['estado']??''),['PENDIENTE','RECHAZADO'],true)): ?>
+              <form class="d-inline" method="post" action="<?= base_url('movimiento_eliminar/'.(int)$row[$pk]) ?>" onsubmit="return confirm('¿Eliminar este movimiento no aprobado?')"><?= csrf_field() ?><button class="btn btn-sm btn-danger">Eliminar</button></form>
             <?php elseif($mod==='cierre'): ?><a class="btn btn-sm btn-info" href="<?= base_url('reporte_mostrar?mes='.date('n',strtotime($row['periodo'])).'&anio='.date('Y',strtotime($row['periodo']))) ?>">Ver reporte</a><?php endif ?>
           </td><?php endif ?>
         </tr><?php endforeach ?>
