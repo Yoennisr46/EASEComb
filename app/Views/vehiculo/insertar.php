@@ -40,17 +40,17 @@
                   <div class="form-group col-md-4">
                     <label for="chapa">Chapa *</label>
                     <input type="text" name="chapa" id="chapa" class="form-control"
-                           value="<?= old('chapa') ?>" placeholder="Ej: B001547" maxlength="15">
+                           value="<?= old('chapa') ?>" placeholder="Ej: B001547" maxlength="15" pattern="[A-Za-z0-9]{1,15}" required title="Use solo letras y números">
                     <p class="text-danger mb-0"><?= session('errors.chapa') ?></p>
                   </div>
                   <div class="form-group col-md-4">
                     <label for="tipo_vehiculo">Tipo de vehículo</label>
                     <input type="text" name="tipo_vehiculo" id="tipo_vehiculo" class="form-control"
-                           value="<?= old('tipo_vehiculo') ?>" placeholder="Ej: C/Volteo, C/Plataforma">
+                           value="<?= old('tipo_vehiculo') ?>" placeholder="Ej: C/Volteo, C/Plataforma" maxlength="50">
                   </div>
                   <div class="form-group col-md-4">
                     <label for="capacidad_t">Capacidad (t)</label>
-                    <input type="number" step="0.01" min="0" name="capacidad_t" id="capacidad_t"
+                    <input type="number" step="0.01" min="0.01" name="capacidad_t" id="capacidad_t"
                            class="form-control" value="<?= old('capacidad_t') ?>" placeholder="Ej: 3.5">
                     <p class="text-danger mb-0"><?= session('errors.capacidad_t') ?></p>
                   </div>
@@ -60,12 +60,12 @@
                   <div class="form-group col-md-4">
                     <label for="marca">Marca</label>
                     <input type="text" name="marca" id="marca" class="form-control"
-                           value="<?= old('marca') ?>" placeholder="Ej: ZIL, GAZ, LIAZ">
+                           value="<?= old('marca') ?>" placeholder="Ej: ZIL, GAZ, LIAZ" maxlength="50">
                   </div>
                   <div class="form-group col-md-4">
                     <label for="modelo">Modelo</label>
                     <input type="text" name="modelo" id="modelo" class="form-control"
-                           value="<?= old('modelo') ?>" placeholder="Ej: ZIL-130">
+                           value="<?= old('modelo') ?>" placeholder="Ej: ZIL-130" maxlength="50">
                   </div>
                   <div class="form-group col-md-4">
                     <label for="anno">Año</label>
@@ -101,7 +101,7 @@
                   <div class="form-group col-md-6">
                     <label for="norma_consumo">Norma de consumo *</label>
                     <input type="number" step="0.01" min="0.01" name="norma_consumo" id="norma_consumo"
-                           class="form-control" value="<?= old('norma_consumo') ?>" placeholder="Ej: 3.8">
+                           class="form-control" value="<?= old('norma_consumo') ?>" placeholder="Ej: 3.8" required>
                     <p class="text-danger mb-0"><?= session('errors.norma_consumo') ?></p>
                   </div>
                   <div class="form-group col-md-6">
