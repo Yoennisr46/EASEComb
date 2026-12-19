@@ -7,7 +7,7 @@
 <?= csrf_field() ?>
 <?php foreach($config['fields'] as $name=>$field): $value=old($name,$registro[$name]??''); ?>
 <div class="form-group"><label for="<?= esc($name) ?>"><?= esc($field[0]) ?><?= $field[2]?' *':'' ?></label>
-<?php if($field[1]==='select'): $opts=is_array($field[4]??null)?$field[4']:($options[$field[4]]??[]); ?>
+<?php if($field[1]==='select'): $opts=is_array($field[4]??null)?$field[4]:($options[$field[4]]??[]); ?>
 <select class="form-control" id="<?= esc($name) ?>" name="<?= esc($name) ?>" <?= $field[2]?'required':'' ?>><option value="">-- Seleccione --</option><?php foreach($opts as $k=>$v): ?><option value="<?= esc((string)$k) ?>" <?= (string)$value===(string)$k?'selected':'' ?>><?= esc($v) ?></option><?php endforeach ?></select>
 <?php elseif($field[1]==='textarea'): ?><textarea class="form-control" id="<?= esc($name) ?>" name="<?= esc($name) ?>" maxlength="<?= (int)$field[3] ?>"><?= esc((string)$value) ?></textarea>
 <?php else: ?><input class="form-control" id="<?= esc($name) ?>" name="<?= esc($name) ?>" type="<?= esc($field[1]) ?>" value="<?= esc((string)$value) ?>" maxlength="<?= (int)$field[3] ?>" <?= $field[2]?'required':'' ?> <?= $field[1]==='number'?'min="0" step="0.01"':'' ?>><?php endif ?>
