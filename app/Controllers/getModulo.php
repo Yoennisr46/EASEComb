@@ -339,11 +339,13 @@ class getModulo extends BaseController
         $rows=$db->table('vehiculo')->select('id_vehiculo,chapa,marca,modelo')->groupStart()->like('chapa',$q)->orLike('marca',$q)->orLike('modelo',$q)->groupEnd()->limit(5)->get()->getResultArray();
         foreach($rows as $r) $results[]=['title'=>$r['chapa'],'detail'=>'Vehículo · '.trim(($r['marca']??'').' '.($r['modelo']??'')),'url'=>base_url('vehiculo_editar/'.$r['id_vehiculo'])];
         $rows=$db->table('tarjeta')->select('id_tarjeta,numero_tarjeta,estado')->like('numero_tarjeta',$q)->limit(5)->get()->getResultArray();
-        foreach($rows as $r) $results[]=['title'=>$r['numero_tarjeta'],'detail'=>'Tarjeta magnética · '.$r['estado'],'url'=>base_url('tarjeta_editar/'.$r['id_tarjeta'])];
+        foreach($rows as $r) $results[]=['title'=>$r['numero_tarjeta'],'detail'=>'Tarjeta magnética · '.$r['estado'],'url'=>base_url(((int)session('rol')>=80?'tarjeta_editar/'.$r['id_tarjeta']:'tarjeta_mostrar'))];
         $rows=$db->table('chofer')->select('id_chofer,nombre_completo,carnet_identidad')->groupStart()->like('nombre_completo',$q)->orLike('carnet_identidad',$q)->groupEnd()->limit(5)->get()->getResultArray();
         foreach($rows as $r) $results[]=['title'=>$r['nombre_completo'],'detail'=>'Chofer · CI '.$r['carnet_identidad'],'url'=>base_url('chofer_editar/'.$r['id_chofer'])];
-        $rows=$db->table('ueb')->select('id_ueb,nombre_ueb')->like('nombre_ueb',$q)->limit(5)->get()->getResultArray();
-        foreach($rows as $r) $results[]=['title'=>$r['nombre_ueb'],'detail'=>'UEB','url'=>base_url('ueb_editar/'.$r['id_ueb'])];
+        if((int)session('rol')>=80) {
+            $rows=$db->table('ueb')->select('id_ueb,nombre_ueb')->like('nombre_ueb',$q)->limit(5)->get()->getResultArray();
+            foreach($rows as $r) $results[]=['title'=>$r['nombre_ueb'],'detail'=>'UEB','url'=>base_url('ueb_editar/'.$r['id_ueb'])];
+        }
         if((string)session('rol')==='100') {
             $rows=$db->table('usuario')->select('id_usuario,nombre_usuario')->like('nombre_usuario',$q)->limit(5)->get()->getResultArray();
             foreach($rows as $r) $results[]=['title'=>$r['nombre_usuario'],'detail'=>'Usuario','url'=>base_url('perfil_mostrar/'.$r['id_usuario'])];
