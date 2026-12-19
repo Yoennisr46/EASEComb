@@ -16,7 +16,7 @@ class getAutenticar extends Controller
     {
         // Si ya está autenticado, redirigir al dashboard
         if (session('authenticated')) {
-            return redirect()->to('/');
+            return redirect()->to(base_url());
         }
         return view('autenticar/mostrar');
     }
@@ -122,7 +122,7 @@ class getAutenticar extends Controller
         ]);
         session()->regenerate();
 
-        return redirect()->to('login')
+        return redirect()->to(base_url('login'))
                          ->with('mensaje', 'Sesión cerrada correctamente.');
     }
 
