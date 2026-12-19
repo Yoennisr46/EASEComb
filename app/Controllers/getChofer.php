@@ -43,7 +43,7 @@ class getChofer extends Controller
     {
         $validacion = [
             'nombre_completo'    => 'required|min_length[3]|max_length[150]',
-            'carnet_identidad'   => 'required|max_length[20]|is_unique[chofer.carnet_identidad]',
+            'carnet_identidad'   => 'required|regex_match[/^[0-9]{11}$/]|is_unique[chofer.carnet_identidad]',
             'licencia_conduccion'=> 'permit_empty|max_length[30]',
             'id_ueb'             => 'permit_empty|integer|is_not_unique[ueb.id_ueb]',
             'activo'             => 'permit_empty|in_list[0,1]',
@@ -121,7 +121,7 @@ class getChofer extends Controller
 
         $validacion = [
             'nombre_completo'    => 'required|min_length[3]|max_length[150]',
-            'carnet_identidad'   => "required|max_length[20]|is_unique[chofer.carnet_identidad,id_chofer,{$id}]",
+            'carnet_identidad'   => "required|regex_match[/^[0-9]{11}$/]|is_unique[chofer.carnet_identidad,id_chofer,{$id}]",
             'licencia_conduccion'=> 'permit_empty|max_length[30]',
             'id_ueb'             => 'permit_empty|integer|is_not_unique[ueb.id_ueb]',
             'activo'             => 'permit_empty|in_list[0,1]',
@@ -187,40 +187,33 @@ class getChofer extends Controller
     }
 
     // ============================================================
-    // BAJA LÓGICA
-    // ============================================================
+    // ELIMINACIÓN FÍSICA (se bloquea si existen referencias históricas)
     public function tabla_chofer_eliminar($id = null)
     {
         $choferModel = new choferModel();
-        $chofer      = $choferModel->find($id);
-
+        $chofer = $choferModel->find($id);
         if (!$chofer) {
-            return redirect()->to('chofer_mostrar')
-                             ->with('error', 'El chofer no existe.');
+            return redirect()->to('chofer_mostrar')->with('error', 'El chofer no existe.');
         }
 
-        // Validar dependencias
-        $db = \Config\Database::connect();
-        $viajesAbiertos = $db->table('viaje')
-                             ->where('id_chofer', $id)
-                             ->where('fecha_llegada', null)
-                             ->countAllResults();
-        if ($viajesAbiertos > 0) {
-            return redirect()->to('chofer_mostrar')
-                ->with('error', "No se puede desactivar: el chofer tiene {$viajesAbiertos} viaje(s) en curso.");
+        $db = \\Config\\Database::connect();
+        $viajes = $db->table('viaje')->where('id_chofer', $id)->countAllResults();
+        $movimientos = $db->table('movimiento_combustible')->where('id_chofer', $id)->countAllResults();
+
+        if ($viajes > 0 || $movimientos > 0) {
+            return redirect()->to('chofer_mostrar')->with('error',
+                "No se puede eliminar: el chofer conserva {$viajes} viaje(s) y {$movimientos} movimiento(s) asociados. Se preserva el historial.");
         }
 
-        $choferModel->update($id, ['activo' => 0]);
+        if (!$choferModel->delete($id)) {
+            return redirect()->to('chofer_mostrar')->with('error', 'No fue posible eliminar el chofer.');
+        }
 
-        (new auditoriaModel())->registrar(
-            (int) session('id'),
-            'DESACTIVAR',
-            'chofer',
-            ['id' => $id, 'carnet' => $chofer['carnet_identidad']]
-        );
+        (new auditoriaModel())->registrar((int) session('id'), 'DELETE', 'chofer', [
+            'id' => $id, 'carnet' => $chofer['carnet_identidad'],
+        ]);
 
-        return redirect()->to('chofer_mostrar')
-                         ->with('mensaje', 'Chofer desactivado correctamente.');
+        return redirect()->to('chofer_mostrar')->with('mensaje', 'Chofer eliminado correctamente.');
     }
 
     // ============================================================
