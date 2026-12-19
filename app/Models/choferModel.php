@@ -10,7 +10,7 @@ class choferModel extends Model
     protected $primaryKey       = 'id_chofer';
     protected $useAutoIncrement = true;
     protected $returnType       = 'array';
-    protected $useSoftDeletes   = false;   // Se usa baja lógica con 'activo'
+    protected $useSoftDeletes   = false;   // Eliminación física controlada por viajes y movimientos históricos
     protected $protectFields    = true;
 
     protected $allowedFields = [
