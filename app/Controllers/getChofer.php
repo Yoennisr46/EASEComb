@@ -45,9 +45,7 @@ class getChofer extends Controller
             'nombre_completo'    => 'required|min_length[3]|max_length[150]',
             'carnet_identidad'   => 'required|regex_match[/^[0-9]{11}$/]|is_unique[chofer.carnet_identidad]',
             'licencia_conduccion'=> 'permit_empty|max_length[30]',
-            'id_ueb'             => 'permit_empty|integer|is_not_unique[ueb.id_ueb]',
-            'activo'             => 'permit_empty|in_list[0,1]',
-        ];
+            'id_ueb'             => 'permit_empty|integer|is_not_unique[ueb.id_ueb]',        ];
 
         if (!$this->validate($validacion)) {
             return redirect()->back()
@@ -60,7 +58,7 @@ class getChofer extends Controller
             'carnet_identidad'   => $this->request->getPost('carnet_identidad'),
             'licencia_conduccion'=> $this->request->getPost('licencia_conduccion') ?: null,
             'id_ueb'             => $this->request->getPost('id_ueb') ?: null,
-            'activo'             => (int) ($this->request->getPost('activo') ?? 1),
+            'activo'             => 1,
         ];
 
         $choferModel = new choferModel();
@@ -123,9 +121,7 @@ class getChofer extends Controller
             'nombre_completo'    => 'required|min_length[3]|max_length[150]',
             'carnet_identidad'   => "required|regex_match[/^[0-9]{11}$/]|is_unique[chofer.carnet_identidad,id_chofer,{$id}]",
             'licencia_conduccion'=> 'permit_empty|max_length[30]',
-            'id_ueb'             => 'permit_empty|integer|is_not_unique[ueb.id_ueb]',
-            'activo'             => 'permit_empty|in_list[0,1]',
-        ];
+            'id_ueb'             => 'permit_empty|integer|is_not_unique[ueb.id_ueb]',        ];
 
         if (!$this->validate($validacion)) {
             return redirect()->back()
@@ -138,10 +134,7 @@ class getChofer extends Controller
             'carnet_identidad'   => $this->request->getPost('carnet_identidad'),
             'licencia_conduccion'=> $this->request->getPost('licencia_conduccion') ?: null,
             'id_ueb'             => $this->request->getPost('id_ueb') ?: null,
-            'activo'             => (int) ($this->request->getPost('activo') ?? 1),
-        ];
-
-        if (!$choferModel->update($id, $datosUpdate)) {
+            'activo'             => (int) ($tdate($id, $datosUpdate)) {
             return redirect()->back()->withInput()->with('errors', $choferModel->errors());
         }
 
