@@ -182,6 +182,8 @@ class getModulo extends BaseController
             $rules[$key]=$r;
         }
         if(!$this->validate($rules)) return redirect()->back()->withInput()->with('errors',$this->validator->getErrors());
+        if($mod==='usuario' && !empty($data['contrasena']) && $data['contrasena']!==$this->request->getPost('confirmar_contrasena'))
+            return redirect()->back()->withInput()->with('errors',['confirmar_contrasena'=>'Las contraseñas no coinciden.']);
         $db=\Config\Database::connect(); $table=$c['table']; $pk=$c['pk'];
         if($mod==='movimiento') {
             if ($id !== null) return redirect()->to('movimiento_mostrar')->with('error','Los movimientos no se editan después de registrarse; registre una operación correctiva autorizada.');
