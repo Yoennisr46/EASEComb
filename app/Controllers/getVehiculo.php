@@ -156,18 +156,20 @@ class getVehiculo extends Controller
         }
 
         $datosUpdate = [
-            'chapa'            => $this->request->getPost('chapa'),
+            'chapa'            => strtoupper(trim((string) $this->request->getPost('chapa'))),
             'tipo_vehiculo'    => $this->request->getPost('tipo_vehiculo') ?: null,
-            'capacidad_t'      => $this->request->getPost('capacidad_t')   ?: null,
-            'marca'            => $this->request->getPost('marca')         ?: null,
-            'modelo'           => $this->request->getPost('modelo')        ?: null,
-            'anno'             => $this->request->getPost('anno')          ?: null,
-            'estado_tecnico'   => $this->request->getPost('estado_tecnico'),
-            'tipo_combustible' => $this->request->getPost('tipo_combustible'),
-            'norma_consumo'    => $this->request->getPost('norma_consumo'),
-            'unidad_norma'     => $this->request->getPost('unidad_norma'),
-            'id_ueb'           => (int) $this->request->getPost('id_ueb'),
-            'activo'           => (int) ($t->update($id, $datosUpdate)) {
+            'capacidad_t'      => $this->request->getPost('capacidad_t') ?: null,
+            'marca'             => $this->request->getPost('marca') ?: null,
+            'modelo'            => $this->request->getPost('modelo') ?: null,
+            'anno'              => $this->request->getPost('anno') ?: null,
+            'estado_tecnico'    => $this->request->getPost('estado_tecnico'),
+            'tipo_combustible'  => $this->request->getPost('tipo_combustible'),
+            'norma_consumo'     => $this->request->getPost('norma_consumo'),
+            'unidad_norma'      => $this->request->getPost('unidad_norma'),
+            'id_ueb'            => (int) $this->request->getPost('id_ueb'),
+        ];
+
+        if (!$vehiculoModel->update($id, $datosUpdate)) {
             return redirect()->back()->withInput()->with('errors', $vehiculoModel->errors());
         }
 
