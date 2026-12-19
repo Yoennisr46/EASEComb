@@ -101,7 +101,7 @@ class uebModel extends Model
      */
     public function eliminarSeguro(int $idUeb): array
     {
-        $db = \\Config\\Database::connect();
+        $db = \Config\Database::connect();
         $tablas = [
             'vehiculo' => 'vehículos',
             'chofer' => 'choferes',
