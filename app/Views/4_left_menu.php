@@ -174,6 +174,12 @@
                   <p>Usuarios y roles</p>
                 </a>
               </li>
+              <li class="nav-item">
+                <a href="<?= base_url('rol_mostrar') ?>" class="nav-link">
+                  <i class="nav-icon fas fa-angle-right"></i>
+                  <p>Administrar roles</p>
+                </a>
+              </li>
             </ul>
           </li>
         <?php endif; ?>
