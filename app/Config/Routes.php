@@ -13,6 +13,7 @@ use CodeIgniter\Router\RouteCollection;
 // ============================================================
 $routes->get('/',       'getInicio::inicio', ['filter' => 'auth']);
 $routes->get('inicio',  'getInicio::inicio', ['filter' => 'auth']);
+$routes->get('buscar', 'getModulo::buscar', ['filter' => 'auth']);
 
 // ============================================================
 // AUTENTICACIÓN
