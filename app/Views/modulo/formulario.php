@@ -1,4 +1,4 @@
-<?= $head ?><?= $body ?><?= $topmenu ?>
+<?= $head ?><?= $body ?><?= $topmenu ?><?= $left_menu ?><?= $control_sidebar ?>
 <div class="content-wrapper"><section class="content-header"><div class="container-fluid"><h1><?= esc($modo==='crear'?'Nuevo: ':'Editar: ') ?><?= esc($titulo) ?></h1></div></section>
 <section class="content"><div class="container-fluid"><div class="card"><div class="card-body">
 <?php if(session()->getFlashdata('errors')): ?><div class="alert alert-danger"><ul><?php foreach(session()->getFlashdata('errors') as $e): ?><li><?= esc($e) ?></li><?php endforeach ?></ul></div><?php endif ?>
@@ -14,4 +14,4 @@
 </div><?php endforeach ?>
 <?php if($mod==='usuario'): ?><div class="form-group"><label for="confirmar_contrasena">Confirmar contraseña</label><input class="form-control" id="confirmar_contrasena" name="confirmar_contrasena" type="password" minlength="8" maxlength="255" <?= $modo==='crear'?'required':'' ?> autocomplete="new-password"></div><?php endif ?>
 <button class="btn btn-primary" type="submit">Guardar</button> <a class="btn btn-secondary" href="<?= base_url($mod.'_mostrar') ?>">Cancelar</a>
-</form></div></div></div></section></div><?= $footer ?><?= $control_sidebar ?><?= $scripts ?><?= $fin ?>
+</form></div></div></div></section></div><?= $footer ?><?= $scripts ?><?= $fin ?>
