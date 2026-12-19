@@ -24,6 +24,18 @@ class getModulo extends BaseController
             'id_ueb'=>['UEB','select',true,11,'uebs'],
             'estado'=>['Estado','select',true,20,['ACTIVA'=>'Activa','INACTIVA'=>'Inactiva','EXTRAVIADA'=>'Extraviada']],
         ]],
+        'movimiento' => ['table'=>'movimiento_combustible','pk'=>'id_movimiento','title'=>'Movimientos de combustible','fields'=>[
+            'fecha_hora'=>['Fecha y hora','datetime-local',true,30],
+            'id_tarjeta'=>['Tarjeta origen','select',true,11,'tarjetas'],
+            'id_tipo_movimiento'=>['Tipo de movimiento','select',true,11,'tipos'],
+            'id_chofer'=>['Chofer','select',false,11,'choferes'],
+            'id_tarjeta_destino'=>['Tarjeta destino (solo transferencias)','select',false,11,'tarjetas'],
+            'litros'=>['Litros','number',true,20],
+            'kilometros_recorridos'=>['Kilómetros recorridos','number',false,20],
+            'numero_viajes'=>['Número de viajes','number',false,10],
+            'carga_transportada_t'=>['Carga transportada (t)','number',false,20],
+            'observaciones'=>['Observaciones','textarea',false,1000],
+        ]],
         'viaje' => ['table'=>'viaje','pk'=>'id_viaje','title'=>'Viajes','fields'=>[
             'id_vehiculo'=>['Vehículo','select',true,11,'vehiculos'],
             'id_chofer'=>['Chofer','select',false,11,'choferes'],
@@ -74,6 +86,8 @@ class getModulo extends BaseController
             'vehiculos' => array_column($db->table('vehiculo')->select("id_vehiculo, CONCAT(chapa,' - ',marca,' ',modelo) AS etiqueta")->where('activo',1)->orderBy('chapa')->get()->getResultArray(),'etiqueta','id_vehiculo'),
             'uebs' => array_column($db->table('ueb')->select('id_ueb,nombre_ueb')->where('activo',1)->orderBy('nombre_ueb')->get()->getResultArray(),'nombre_ueb','id_ueb'),
             'choferes' => array_column($db->table('chofer')->select('id_chofer,nombre_completo')->where('activo',1)->orderBy('nombre_completo')->get()->getResultArray(),'nombre_completo','id_chofer'),
+            'tarjetas' => array_column($db->table('tarjeta')->select('id_tarjeta,numero_tarjeta')->where('estado','ACTIVA')->orderBy('numero_tarjeta')->get()->getResultArray(),'numero_tarjeta','id_tarjeta'),
+            'tipos' => array_column($db->table('tipo_movimiento')->select('id_tipo_movimiento,nombre')->orderBy('nombre')->get()->getResultArray(),'nombre','id_tipo_movimiento'),
             'roles' => array_column($db->table('rol')->select('id_rol,nombre_rol')->orderBy('nivel_permiso','DESC')->get()->getResultArray(),'nombre_rol','id_rol'),
             default => [],
         };
@@ -157,6 +171,21 @@ class getModulo extends BaseController
         }
         if(!$this->validate($rules)) return redirect()->back()->withInput()->with('errors',$this->validator->getErrors());
         $db=\Config\Database::connect(); $table=$c['table']; $pk=$c['pk'];
+        if($mod==='movimiento') {
+            if ($id !== null) return redirect()->to('movimiento_mostrar')->with('error','Los movimientos no se editan después de registrarse; registre una operación correctiva autorizada.');
+            $tarjeta=\Config\Database::connect()->table('tarjeta t')->select('v.tipo_combustible')
+                ->join('vehiculo v','v.id_vehiculo=t.id_vehiculo')->where('t.id_tarjeta',$data['id_tarjeta'])->get()->getRowArray();
+            if(!$tarjeta) return redirect()->back()->withInput()->with('errors',['id_tarjeta'=>'La tarjeta seleccionada no existe.']);
+            try {
+                $fecha=substr((string)$data['fecha_hora'],0,10);
+                $data['importe']=(new precioCombustibleModel())->calcularImporte((float)$data['litros'],$tarjeta['tipo_combustible'],$fecha);
+                $data['id_usuario_registra']=(int)session('id');
+                $newId=(new movimientoCombustibleModel())->registrar($data);
+                if(!$newId) return redirect()->back()->withInput()->with('error','No se pudo registrar el movimiento.');
+                (new auditoriaModel())->registrar((int)session('id'),'INSERT','movimiento_combustible',['id'=>$newId,'datos'=>$data]);
+                return redirect()->to('movimiento_mostrar')->with('mensaje','Movimiento registrado como PENDIENTE. El saldo no cambia hasta su aprobación.');
+            } catch (\Throwable $e) { return redirect()->back()->withInput()->with('error',$e->getMessage()); }
+        }
         if($mod==='usuario') {
             if(isset($data['contrasena'])) $data['contrasena']=(new usuarioModel())->hashear((string)$data['contrasena']);
             if($id && !isset($data['contrasena'])) unset($data['contrasena']);
@@ -230,6 +259,12 @@ class getModulo extends BaseController
         $id=(int)$this->request->getGet('id_vehiculo'); $desde=$this->request->getGet('desde')?:date('Y-m-01'); $hasta=$this->request->getGet('hasta')?:date('Y-m-d');
         $d=$this->layout(); $d+=['titulo'=>'Rendimiento por vehículo','vehiculos'=>(new \App\Models\vehiculoModel())->getActivos(),'resultado'=>$id?(new movimientoCombustibleModel())->getRendimientoPorVehiculo($id,$desde,$hasta):null,'idVehiculo'=>$id,'desde'=>$desde,'hasta'=>$hasta];
         return view('modulo/rendimiento',$d);
+    }
+
+    public function cierreNuevo()
+    {
+        $d=$this->layout(); $d+=['titulo'=>'Cerrar periodo mensual','uebs'=>(new uebModel())->getActivas()];
+        return view('modulo/cierre_formulario',$d);
     }
 
     public function cierreGuardar()
