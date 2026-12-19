@@ -60,9 +60,7 @@ class getVehiculo extends Controller
             'estado_tecnico'   => 'required|in_list[Bueno,Regular,Malo]',
             'id_ueb'           => 'required|integer|is_not_unique[ueb.id_ueb]',
             'anno'             => 'permit_empty|integer|greater_than[1900]|less_than_equal_to[2100]',
-            'capacidad_t'      => 'permit_empty|decimal|greater_than[0]',
-            'activo'           => 'permit_empty|in_list[0,1]',
-        ];
+            'capacidad_t'      => 'permit_empty|decimal|greater_than[0]',        ];
 
         if (!$this->validate($validacion)) {
             return redirect()->back()
@@ -82,7 +80,7 @@ class getVehiculo extends Controller
             'norma_consumo'    => $this->request->getPost('norma_consumo'),
             'unidad_norma'     => $this->request->getPost('unidad_norma'),
             'id_ueb'           => (int) $this->request->getPost('id_ueb'),
-            'activo'           => (int) ($this->request->getPost('activo') ?? 1),
+            'activo'             => 1,
         ];
 
         $vehiculoModel = new vehiculoModel();
@@ -149,9 +147,7 @@ class getVehiculo extends Controller
             'estado_tecnico'   => 'required|in_list[Bueno,Regular,Malo]',
             'id_ueb'           => 'required|integer|is_not_unique[ueb.id_ueb]',
             'anno'             => 'permit_empty|integer|greater_than[1900]|less_than_equal_to[2100]',
-            'capacidad_t'      => 'permit_empty|decimal|greater_than_equal_to[0]',
-            'activo'           => 'permit_empty|in_list[0,1]',
-        ];
+            'capacidad_t'      => 'permit_empty|decimal|greater_than_equal_to[0]',        ];
 
         if (!$this->validate($validacion)) {
             return redirect()->back()
@@ -171,10 +167,7 @@ class getVehiculo extends Controller
             'norma_consumo'    => $this->request->getPost('norma_consumo'),
             'unidad_norma'     => $this->request->getPost('unidad_norma'),
             'id_ueb'           => (int) $this->request->getPost('id_ueb'),
-            'activo'           => (int) ($this->request->getPost('activo') ?? 1),
-        ];
-
-        if (!$vehiculoModel->update($id, $datosUpdate)) {
+            'activo'           => (int) ($t->update($id, $datosUpdate)) {
             return redirect()->back()->withInput()->with('errors', $vehiculoModel->errors());
         }
 
