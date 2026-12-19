@@ -5,7 +5,7 @@
 <?php if(session()->getFlashdata('error')): ?><div class="alert alert-danger"><?= esc(session()->getFlashdata('error')) ?></div><?php endif ?>
 <form method="post" action="<?= base_url($mod.($modo==='crear'?'_guardar':'_actualizar/'.(int)$registro[$config['pk']])) ?>">
 <?= csrf_field() ?>
-<?php foreach($config['fields'] as $name=>$field): $value=old($name,$registro[$name]??''); ?>
+<?php foreach($config['fields'] as $name=>$field): $value=old($name,$registro[$name]??''); if($field[1]==='datetime-local' && $value) $value=str_replace(' ','T',substr((string)$value,0,16)); ?>
 <div class="form-group"><label for="<?= esc($name) ?>"><?= esc($field[0]) ?><?= $field[2]?' *':'' ?></label>
 <?php if($field[1]==='select'): $opts=is_array($field[4]??null)?$field[4]:($options[$field[4]]??[]); ?>
 <select class="form-control" id="<?= esc($name) ?>" name="<?= esc($name) ?>" <?= $field[2]?'required':'' ?>><option value="">-- Seleccione --</option><?php foreach($opts as $k=>$v): ?><option value="<?= esc((string)$k) ?>" <?= (string)$value===(string)$k?'selected':'' ?>><?= esc($v) ?></option><?php endforeach ?></select>
