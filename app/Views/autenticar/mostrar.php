@@ -4,8 +4,8 @@
 <head>
     <link rel="stylesheet" href="<?= base_url('dist/css/custom.css') ?>">
     <link rel="stylesheet" href="<?= base_url('dist/css/bootstrap.min.css') ?>">
-    <link rel="stylesheet" href="<?= base_url('dist/css/heroes.css') ?>">
-    <link rel="stylesheet" href="<?= base_url('misc/dist/bootstrap-icons/font/bootstrap-icons.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('dist/css/custom.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('plugins/fontawesome-free/css/all.min.css') ?>">
     <link rel="icon" href="<?= base_url('favicon.ico') ?>">
     <link rel="stylesheet" href="<?= base_url('plugins/fontawesome-free/css/all.min.css') ?>">
     <link rel="stylesheet" href="<?= base_url('plugins/sweetalert2-theme-bootstrap-4/bootstrap-4.min.css') ?>">
@@ -64,33 +64,33 @@
                 </div>
 
                 <div class="form-floating mb-2 input-group">
-                    <i class="input-group-text bi bi-lock bg-transparent text-light"></i>
+                    <i class="input-group-text fas fa-lock bg-transparent text-light"></i>
                     <input type="password" name="password" id="pass" required
                            value="<?= old('password') ?>"
                            class="form-control bg-transparent input-style margin-top-3"
                            placeholder="Contraseña" autocomplete="OFF">
                     <label for="pass" style="margin-left:2rem;">Contraseña</label>
                     <span class="input-group-text bg-transparent" onclick="Vista_form();">
-                        <i class="bi bi-eye text-light" id="ver"></i>
-                        <i class="bi bi-eye-slash text-light" id="ocultar" style="display:none;"></i>
+                        <i class="fas fa-eye text-light" id="ver"></i>
+                        <i class="fas fa-eye-slash text-light" id="ocultar" style="display:none;"></i>
                     </span>
                 </div>
 
                 <div class="text-center mt-3">
                     <button type="submit" name="login_btn"
-                            class="bi bi-door-open shadow mb-2 btn btn-lg btn-outline-light">
+                            class="fas fa-door-open shadow mb-2 btn btn-lg btn-outline-light">
                         Acceder
                     </button>
                 </div>
 
                 <div class="text-center mt-4">
                     <small class="text-light">
-                        <i class="bi bi-info-circle"></i>
+                        <i class="fas fa-info-circle"></i>
                         Sistema de control de combustible — EASE Guantánamo
                     </small>
                     <br>
                     <small class="text-light">
-                        <i class="bi bi-shield-lock"></i>
+                        <i class="fas fa-shield-alt"></i>
                         Acceso restringido a personal autorizado
                     </small>
                 </div>
@@ -100,8 +100,8 @@
 </form>
 
 <script src="<?= base_url('plugins/bootstrap/js/bootstrap.min.js') ?>"></script>
-<script src="<?= base_url('dist/js/custom.js') ?>"></script>
-<script src="<?= base_url('dist/js/scrollreveal.js') ?>"></script>
+<script src=""></script>
+<script src=""></script>
 <script src="<?= base_url('plugins/jquery/jquery.min.js') ?>"></script>
 <script src="<?= base_url('plugins/bootstrap/js/bootstrap.bundle.min.js') ?>"></script>
 <script src="<?= base_url('dist/js/adminlte.min.js') ?>"></script>
