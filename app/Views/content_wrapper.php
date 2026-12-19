@@ -522,7 +522,7 @@ if ($nombreCabecera === '') {
                 ['icon' => 'gas-pump',  'text' => 'Registrar Movimiento', 'url' => 'movimiento_insertar', 'color' => 'primary'],
                 ['icon' => 'credit-card', 'text' => 'Nueva Tarjeta',       'url' => 'tarjeta_insertar',    'color' => 'success'],
                 ['icon' => 'route',     'text' => 'Nuevo Viaje',           'url' => 'viaje_insertar',      'color' => 'info'],
-                ['icon' => 'calendar-check', 'text' => 'Cerrar Mes',       'url' => 'cierre_insertar',     'color' => 'warning'],
+                ['icon' => 'calendar-check', 'text' => 'Cerrar Mes',       'url' => 'cierre_nuevo',     'color' => 'warning'],
                 ['icon' => 'file-pdf',  'text' => 'Reporte 0009-08',       'url' => 'reporte_mostrar',     'color' => 'danger'],
               ];
               foreach ($acciones as $a) : ?>
