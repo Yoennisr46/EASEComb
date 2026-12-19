@@ -525,7 +525,7 @@ if ($nombreCabecera === '') {
                 ['icon' => 'calendar-check', 'text' => 'Cerrar Mes',       'url' => 'cierre_nuevo',     'color' => 'warning'],
                 ['icon' => 'file-pdf',  'text' => 'Reporte 0009-08',       'url' => 'reporte_mostrar',     'color' => 'danger'],
               ];
-              if (in_array((string)session('rol'), ['90','100'], true)) $acciones[] = ['icon' => 'calendar-check', 'text' => 'Cerrar Mes', 'url' => 'cierre_nuevo', 'color' => 'warning'];
+              if ((string)session('rol') === '90') $acciones[] = ['icon' => 'calendar-check', 'text' => 'Cerrar Mes', 'url' => 'cierre_nuevo', 'color' => 'warning'];
               foreach ($acciones as $a) : ?>
               <a href="<?= base_url($a['url']) ?>"
                  class="btn btn-app bg-<?= $a['color'] ?> m-2"
