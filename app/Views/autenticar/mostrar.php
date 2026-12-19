@@ -2,10 +2,8 @@
 <html lang="es">
 <meta http-equiv="content-type" content="text/html;charset=utf-8" />
 <head>
-    <link rel="stylesheet" href="<?= base_url('dist/css/custom.css') ?>">
     <link rel="stylesheet" href="<?= base_url('dist/css/bootstrap.min.css') ?>">
     <link rel="stylesheet" href="<?= base_url('dist/css/custom.css') ?>">
-    <link rel="stylesheet" href="<?= base_url('plugins/fontawesome-free/css/all.min.css') ?>">
     <link rel="icon" href="<?= base_url('favicon.ico') ?>">
     <link rel="stylesheet" href="<?= base_url('plugins/fontawesome-free/css/all.min.css') ?>">
     <link rel="stylesheet" href="<?= base_url('plugins/sweetalert2-theme-bootstrap-4/bootstrap-4.min.css') ?>">
