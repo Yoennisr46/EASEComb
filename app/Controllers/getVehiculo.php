@@ -59,8 +59,12 @@ class getVehiculo extends Controller
             'unidad_norma'     => 'required|in_list[L/100km,L/h]',
             'estado_tecnico'   => 'required|in_list[Bueno,Regular,Malo]',
             'id_ueb'           => 'required|integer|is_not_unique[ueb.id_ueb]',
+            'tipo_vehiculo'    => 'permit_empty|max_length[50]',
+            'marca'            => 'permit_empty|max_length[50]',
+            'modelo'           => 'permit_empty|max_length[50]',
             'anno'             => 'permit_empty|integer|greater_than[1900]|less_than_equal_to[2100]',
-            'capacidad_t'      => 'permit_empty|decimal|greater_than[0]',        ];
+            'capacidad_t'      => 'permit_empty|decimal|greater_than[0]',
+        ];
 
         if (!$this->validate($validacion)) {
             return redirect()->back()
@@ -69,7 +73,7 @@ class getVehiculo extends Controller
         }
 
         $datosInsert = [
-            'chapa'            => $this->request->getPost('chapa'),
+            'chapa'            => strtoupper(trim((string) $this->request->getPost('chapa'))),
             'tipo_vehiculo'    => $this->request->getPost('tipo_vehiculo') ?: null,
             'capacidad_t'      => $this->request->getPost('capacidad_t')   ?: null,
             'marca'            => $this->request->getPost('marca')         ?: null,
@@ -147,7 +151,8 @@ class getVehiculo extends Controller
             'estado_tecnico'   => 'required|in_list[Bueno,Regular,Malo]',
             'id_ueb'           => 'required|integer|is_not_unique[ueb.id_ueb]',
             'anno'             => 'permit_empty|integer|greater_than[1900]|less_than_equal_to[2100]',
-            'capacidad_t'      => 'permit_empty|decimal|greater_than_equal_to[0]',        ];
+            'capacidad_t'      => 'permit_empty|decimal|greater_than[0]',
+        ];
 
         if (!$this->validate($validacion)) {
             return redirect()->back()
