@@ -53,14 +53,14 @@ class getVehiculo extends Controller
     public function tabla_vehiculos_guardar()
     {
         $validacion = [
-            'chapa'            => 'required|max_length[15]|is_unique[vehiculo.chapa]',
+            'chapa'            => 'required|alpha_numeric|max_length[15]|is_unique[vehiculo.chapa]',
             'tipo_combustible' => 'required|in_list[Diesel,Gasolina]',
             'norma_consumo'    => 'required|decimal|greater_than[0]',
             'unidad_norma'     => 'required|in_list[L/100km,L/h]',
             'estado_tecnico'   => 'required|in_list[Bueno,Regular,Malo]',
             'id_ueb'           => 'required|integer|is_not_unique[ueb.id_ueb]',
             'anno'             => 'permit_empty|integer|greater_than[1900]|less_than_equal_to[2100]',
-            'capacidad_t'      => 'permit_empty|decimal|greater_than_equal_to[0]',
+            'capacidad_t'      => 'permit_empty|decimal|greater_than[0]',
             'activo'           => 'permit_empty|in_list[0,1]',
         ];
 
@@ -142,7 +142,7 @@ class getVehiculo extends Controller
         }
 
         $validacion = [
-            'chapa'            => "required|max_length[15]|is_unique[vehiculo.chapa,id_vehiculo,{$id}]",
+            'chapa'            => "required|alpha_numeric|max_length[15]|is_unique[vehiculo.chapa,id_vehiculo,{$id}]",
             'tipo_combustible' => 'required|in_list[Diesel,Gasolina]',
             'norma_consumo'    => 'required|decimal|greater_than[0]',
             'unidad_norma'     => 'required|in_list[L/100km,L/h]',
@@ -224,48 +224,33 @@ class getVehiculo extends Controller
     }
 
     // ============================================================
-    // BAJA LÓGICA (activo = 0)
-    // ============================================================
+    // ELIMINACIÓN FÍSICA: preservar tarjetas y viajes históricos
     public function tabla_vehiculo_eliminar($id = null)
     {
         $vehiculoModel = new vehiculoModel();
-        $vehiculo      = $vehiculoModel->find($id);
-
+        $vehiculo = $vehiculoModel->find($id);
         if (!$vehiculo) {
-            return redirect()->to('vehiculo_mostrar')
-                             ->with('error', 'El vehículo no existe.');
+            return redirect()->to('vehiculo_mostrar')->with('error', 'El vehículo no existe.');
         }
 
-        $db = \Config\Database::connect();
-        $tarjetasActivas = $db->table('tarjeta')
-                              ->where('id_vehiculo', $id)
-                              ->where('estado', 'ACTIVA')
-                              ->countAllResults();
-        if ($tarjetasActivas > 0) {
-            return redirect()->to('vehiculo_mostrar')
-                ->with('error', "No se puede desactivar: el vehículo tiene {$tarjetasActivas} tarjeta(s) ACTIVA(s) asignada(s).");
+        $db = \\Config\\Database::connect();
+        $tarjetas = $db->table('tarjeta')->where('id_vehiculo', $id)->countAllResults();
+        $viajes = $db->table('viaje')->where('id_vehiculo', $id)->countAllResults();
+
+        if ($tarjetas > 0 || $viajes > 0) {
+            return redirect()->to('vehiculo_mostrar')->with('error',
+                "No se puede eliminar: el vehículo tiene {$tarjetas} tarjeta(s) y {$viajes} viaje(s) asociados. Se preserva el historial.");
         }
 
-        $viajesAbiertos = $db->table('viaje')
-                             ->where('id_vehiculo', $id)
-                             ->where('fecha_llegada', null)
-                             ->countAllResults();
-        if ($viajesAbiertos > 0) {
-            return redirect()->to('vehiculo_mostrar')
-                ->with('error', "No se puede desactivar: el vehículo tiene {$viajesAbiertos} viaje(s) en curso.");
+        if (!$vehiculoModel->delete($id)) {
+            return redirect()->to('vehiculo_mostrar')->with('error', 'No fue posible eliminar el vehículo.');
         }
 
-        $vehiculoModel->update($id, ['activo' => 0]);
+        (new auditoriaModel())->registrar((int) session('id'), 'DELETE', 'vehiculo', [
+            'id' => $id, 'chapa' => $vehiculo['chapa'],
+        ]);
 
-        (new auditoriaModel())->registrar(
-            (int) session('id'),
-            'DESACTIVAR',
-            'vehiculo',
-            ['id' => $id, 'chapa' => $vehiculo['chapa']]
-        );
-
-        return redirect()->to('vehiculo_mostrar')
-                         ->with('mensaje', 'Vehículo desactivado correctamente (conservado para reportes históricos).');
+        return redirect()->to('vehiculo_mostrar')->with('mensaje', 'Vehículo eliminado correctamente.');
     }
 
     // ============================================================
