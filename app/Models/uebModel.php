@@ -91,13 +91,7 @@ class uebModel extends Model
     }
 
     /**
-     * Devuelve un array asociativo con las dependencias activas de la UEB.
-     * Se usa antes de desactivar para no dejar registros huérfanos.
-     * Ejemplo de retorno:
-     *   ['vehiculos' => 3, 'choferes' => 2, 'tarjetas' => 4, 'usuarios' => 1]
-     */
-    /**
-     * Elimina físicamente la UEB solo si no existen referencias en tablas dependientes.
+     * Elimina físicamente la UEB solo si no existen referencias dependientes.
      */
     public function eliminarSeguro(int $idUeb): array
     {
