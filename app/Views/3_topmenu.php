@@ -18,16 +18,13 @@
   </ul>
 
   <!-- Buscador global -->
-  <form class="form-inline ml-3" id="formBusquedaGlobal" autocomplete="off">
+  <form class="form-inline ml-3 position-relative" id="formBusquedaGlobal" autocomplete="off">
     <div class="input-group input-group-sm">
-      <input id="busquedaGlobal" class="form-control form-control-navbar"
-             type="search" placeholder="Chapa, tarjeta, chofer..." aria-label="Buscar">
-      <div class="input-group-append">
-        <button class="btn btn-navbar" type="button">
-          <i class="fas fa-search"></i>
-        </button>
-      </div>
+      <input id="busquedaGlobal" class="form-control form-control-navbar" type="search"
+             placeholder="Chapa, tarjeta, chofer..." aria-label="Buscar" autocomplete="off">
+      <div class="input-group-append"><button class="btn btn-navbar" type="submit"><i class="fas fa-search"></i></button></div>
     </div>
+    <div id="resultadosBusqueda" class="dropdown-menu p-0" style="display:none;position:absolute;top:100%;left:0;min-width:320px;max-height:360px;overflow:auto;z-index:1100;"></div>
   </form>
 
   <!-- Right navbar links -->
@@ -92,4 +89,23 @@
     </li>
   </ul>
 </nav>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+ const input=document.getElementById('busquedaGlobal'), box=document.getElementById('resultadosBusqueda'), form=document.getElementById('formBusquedaGlobal');
+ if(!input||!box||!form)return;
+ let timer=null, controller=null;
+ const endpoint=<?= json_encode(base_url('buscar')) ?>;
+ function hide(){box.style.display='none';box.innerHTML='';}
+ function render(items){
+  box.innerHTML='';
+  if(!items.length){const empty=document.createElement('span');empty.className='dropdown-item text-muted';empty.textContent='Sin resultados';box.appendChild(empty);}
+  items.forEach(item=>{const a=document.createElement('a');a.className='dropdown-item';a.href=item.url;const title=document.createElement('strong');title.textContent=item.title;const detail=document.createElement('small');detail.className='d-block text-muted';detail.textContent=item.detail;a.append(title,detail);box.appendChild(a);});
+  box.style.display='block';
+ }
+ input.addEventListener('input',()=>{clearTimeout(timer);const q=input.value.trim();if(q.length<2){hide();return;}timer=setTimeout(async()=>{if(controller)controller.abort();controller=new AbortController();try{const r=await fetch(endpoint+'?q='+encodeURIComponent(q),{headers:{'X-Requested-With':'XMLHttpRequest'},signal:controller.signal});if(!r.ok)throw new Error('search');const d=await r.json();render(d.results||[]);}catch(e){if(e.name!=='AbortError')hide();}},250);});
+ form.addEventListener('submit',e=>{e.preventDefault();const first=box.querySelector('a');if(first)location.href=first.href;});
+ document.addEventListener('click',e=>{if(!form.contains(e.target))hide();});
+ input.addEventListener('keydown',e=>{if(e.key==='Escape')hide();});
+});
+</script>
 <!-- /.navbar -->
