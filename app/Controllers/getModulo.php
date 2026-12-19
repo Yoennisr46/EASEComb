@@ -16,7 +16,6 @@ class getModulo extends BaseController
         'ueb' => ['table'=>'ueb','pk'=>'id_ueb','title'=>'Unidades Empresariales de Base','fields'=>[
             'nombre_ueb'=>['Nombre de la UEB','text',true,100],
             'codigo_reeup'=>['Código REEUP','text',false,30],
-            'activo'=>['Activa','select',true,1,['1'=>'Sí','0'=>'No']],
         ]],
         'tarjeta' => ['table'=>'tarjeta','pk'=>'id_tarjeta','title'=>'Tarjetas magnéticas','fields'=>[
             'numero_tarjeta'=>['Número de tarjeta','text',true,30],
@@ -60,7 +59,6 @@ class getModulo extends BaseController
             'contrasena'=>['Contraseña (dejar vacía para conservarla)','password',false,255],
             'id_rol'=>['Rol','select',true,11,'roles'],
             'id_ueb'=>['UEB','select',false,11,'uebs'],
-            'activo'=>['Activo','select',true,1,['1'=>'Sí','0'=>'No']],
         ]],
     ];
 
@@ -195,6 +193,7 @@ class getModulo extends BaseController
             $q=$db->table($table)->where($col,$data[$col]); if($id)$q->where($pk.' !=',$id);
             if($q->countAllResults()>0) return redirect()->back()->withInput()->with('errors',[$col=>'El valor ya está registrado.']);
         }
+        if($mod==='ueb' && !$id) $data['activo']=1;
         if($mod==='tarjeta') { $veh=$db->table('vehiculo')->where('id_vehiculo',$data['id_vehiculo'])->get()->getRowArray(); if(!$veh || (int)$veh['id_ueb']!==(int)$data['id_ueb']) return redirect()->back()->withInput()->with('errors',['id_ueb'=>'La UEB debe coincidir con la asignada al vehículo.']); }
         if($mod==='viaje' && !empty($data['fecha_llegada']) && strtotime($data['fecha_llegada'])<strtotime($data['fecha_salida'])) return redirect()->back()->withInput()->with('errors',['fecha_llegada'=>'La llegada no puede ser anterior a la salida.']);
         $before=$id?$db->table($table)->where($pk,$id)->get()->getRowArray():null;
@@ -218,6 +217,16 @@ class getModulo extends BaseController
         ];
         foreach($checks[$mod]??[] as $t=>$col) if($db->table($t)->where($col,$id)->countAllResults()>0)
             return redirect()->to($mod.'_mostrar')->with('error','No se puede eliminar: existen registros relacionados. Se conserva la integridad histórica.');
+        if($mod==='tarjeta' && $db->table('movimiento_combustible')->where('id_tarjeta_destino',$id)->countAllResults()>0)
+            return redirect()->to('tarjeta_mostrar')->with('error','No se puede eliminar: la tarjeta aparece como destino de transferencias históricas.');
+        if($mod==='usuario' && $db->table('movimiento_combustible')->where('id_usuario_aprueba',$id)->countAllResults()>0)
+            return redirect()->to('usuario_mostrar')->with('error','No se puede eliminar: el usuario figura como aprobador en movimientos históricos.');
+        if($mod==='precio') {
+            $p=$row;
+            $uso=$db->table('movimiento_combustible m')->join('tarjeta t','t.id_tarjeta=m.id_tarjeta')->join('vehiculo v','v.id_vehiculo=t.id_vehiculo')
+                ->where('v.tipo_combustible',$p['tipo_combustible'])->where('DATE(m.fecha_hora) >=',$p['fecha_vigencia'])->countAllResults();
+            if($uso>0) return redirect()->to('precio_mostrar')->with('error','No se elimina este precio: existen movimientos desde su fecha de vigencia que dependen del histórico tarifario.');
+        }
         if($mod==='movimiento') {
             $m=(new movimientoCombustibleModel())->find($id);
             if($m && $m['estado']==='APROBADO') return redirect()->to('movimiento_mostrar')->with('error','No se elimina un movimiento aprobado porque ya afectó los saldos.');
