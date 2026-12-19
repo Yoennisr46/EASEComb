@@ -10,7 +10,7 @@ class uebModel extends Model
     protected $primaryKey       = 'id_ueb';
     protected $useAutoIncrement = true;
     protected $returnType       = 'array';
-    protected $useSoftDeletes   = false;   // Baja lógica con 'activo'
+    protected $useSoftDeletes   = false;   // Eliminación física controlada por dependencias
     protected $protectFields    = true;
 
     protected $allowedFields = [
@@ -96,54 +96,29 @@ class uebModel extends Model
      * Ejemplo de retorno:
      *   ['vehiculos' => 3, 'choferes' => 2, 'tarjetas' => 4, 'usuarios' => 1]
      */
-    public function tieneDependencias(int $idUeb): array
-    {
-        $db = \Config\Database::connect();
-
-        return [
-            'vehiculos' => $db->table('vehiculo')
-                              ->where('id_ueb', $idUeb)
-                              ->where('activo', 1)
-                              ->countAllResults(),
-            'choferes'  => $db->table('chofer')
-                              ->where('id_ueb', $idUeb)
-                              ->where('activo', 1)
-                              ->countAllResults(),
-            'tarjetas'  => $db->table('tarjeta')
-                              ->where('id_ueb', $idUeb)
-                              ->where('estado', 'ACTIVA')
-                              ->countAllResults(),
-            'usuarios'  => $db->table('usuario')
-                              ->where('id_ueb', $idUeb)
-                              ->where('activo', 1)
-                              ->countAllResults(),
-        ];
-    }
-
     /**
-     * Desactivar la UEB solo si no tiene dependencias activas.
-     * Devuelve ['ok' => bool, 'mensaje' => string].
+     * Elimina físicamente la UEB solo si no existen referencias en tablas dependientes.
      */
-    public function desactivarSeguro(int $idUeb): array
+    public function eliminarSeguro(int $idUeb): array
     {
-        $deps = $this->tieneDependencias($idUeb);
-        $total = array_sum($deps);
-
-        if ($total > 0) {
-            $detalle = [];
-            if ($deps['vehiculos']) $detalle[] = "{$deps['vehiculos']} vehículo(s)";
-            if ($deps['choferes'])  $detalle[] = "{$deps['choferes']} chofer(es)";
-            if ($deps['tarjetas'])  $detalle[] = "{$deps['tarjetas']} tarjeta(s) activa(s)";
-            if ($deps['usuarios'])  $detalle[] = "{$deps['usuarios']} usuario(s)";
-
-            return [
-                'ok'      => false,
-                'mensaje' => 'No se puede desactivar la UEB: aún tiene '
-                             . implode(', ', $detalle) . ' asociados.',
-            ];
+        $db = \\Config\\Database::connect();
+        $tablas = [
+            'vehiculo' => 'vehículos',
+            'chofer' => 'choferes',
+            'tarjeta' => 'tarjetas',
+            'usuario' => 'usuarios',
+            'viaje' => 'viajes',
+            'cierre_mensual' => 'cierres mensuales',
+        ];
+        $dependencias = [];
+        foreach ($tablas as $tabla => $etiqueta) {
+            $total = $db->table($tabla)->where('id_ueb', $idUeb)->countAllResults();
+            if ($total > 0) $dependencias[] = $total . ' ' . $etiqueta;
         }
-
-        $this->update($idUeb, ['activo' => 0]);
-        return ['ok' => true, 'mensaje' => 'UEB desactivada correctamente.'];
+        if ($dependencias) {
+            return ['ok' => false, 'mensaje' => 'No se puede eliminar la UEB: tiene asociados ' . implode(', ', $dependencias) . '.'];
+        }
+        $ok = $this->delete($idUeb);
+        return ['ok' => (bool) $ok, 'mensaje' => $ok ? 'UEB eliminada correctamente.' : 'No fue posible eliminar la UEB.'];
     }
 }
