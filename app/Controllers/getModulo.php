@@ -301,6 +301,45 @@ class getModulo extends BaseController
         return view('modulo/cierre_formulario',$d);
     }
 
+    public function perfilMostrar(int $id)
+    {
+        if ($id !== (int)session('id') && (int)session('rol') !== 100) return redirect()->to('inicio')->with('error','No tiene permiso para consultar ese perfil.');
+        $usuario=(new usuarioModel())->select('usuario.id_usuario, usuario.nombre_usuario, usuario.id_ueb, rol.nombre_rol, ueb.nombre_ueb')
+            ->join('rol','rol.id_rol=usuario.id_rol')->join('ueb','ueb.id_ueb=usuario.id_ueb','left')->find($id);
+        if(!$usuario) return redirect()->to('inicio')->with('error','El usuario no existe.');
+        $d=$this->layout(); $d+=['titulo'=>'Mi perfil','usuarioPerfil'=>$usuario];
+        return view('modulo/perfil',$d);
+    }
+
+    public function perfilEditar(int $id)
+    {
+        if ($id !== (int)session('id') && (int)session('rol') !== 100) return redirect()->to('inicio')->with('error','No tiene permiso para editar ese perfil.');
+        $usuario=(new usuarioModel())->find($id);
+        if(!$usuario) return redirect()->to('inicio')->with('error','El usuario no existe.');
+        $d=$this->layout(); $d+=['titulo'=>'Editar perfil','usuarioPerfil'=>$usuario];
+        return view('modulo/perfil_formulario',$d);
+    }
+
+    public function perfilActualizar(int $id)
+    {
+        if ($id !== (int)session('id') && (int)session('rol') !== 100) return redirect()->to('inicio')->with('error','No tiene permiso para editar ese perfil.');
+        $model=new usuarioModel(); $antes=$model->find($id);
+        if(!$antes) return redirect()->to('inicio')->with('error','El usuario no existe.');
+        $rules=['nombre_usuario'=>"required|min_length[3]|max_length[50]|is_unique[usuario.nombre_usuario,id_usuario,{$id}]"];
+        $password=(string)$this->request->getPost('contrasena');
+        if($password!=='') {
+            $rules['contrasena']='min_length[8]|max_length[255]';
+            $rules['confirmar_contrasena']='required|matches[contrasena]';
+        }
+        if(!$this->validate($rules)) return redirect()->back()->withInput()->with('errors',$this->validator->getErrors());
+        $data=['nombre_usuario'=>trim((string)$this->request->getPost('nombre_usuario'))];
+        if($password!=='') $data['contrasena']=$model->hashear($password);
+        if(!$model->update($id,$data)) return redirect()->back()->withInput()->with('errors',$model->errors());
+        (new auditoriaModel())->registrar((int)session('id'),'UPDATE','usuario',['id'=>$id,'perfil'=>true,'antes'=>['nombre_usuario'=>$antes['nombre_usuario']],'despues'=>$data]);
+        if($id===(int)session('id')) session()->set(['usuario'=>$data['nombre_usuario'],'name'=>$data['nombre_usuario']]);
+        return redirect()->to('perfil_mostrar/'.$id)->with('mensaje','Perfil actualizado correctamente.');
+    }
+
     public function cierreGuardar()
     {
         try { $id=(int)$this->request->getPost('id_ueb'); $periodo=(string)$this->request->getPost('periodo'); $r=(new cierreMensualModel())->cerrar($id,$periodo,(int)session('id'),$this->request->getPost('observaciones')); if(!$r['ok']) return redirect()->back()->withInput()->with('error',$r['mensaje']); (new auditoriaModel())->registrar((int)session('id'),'CLOSE','cierre_mensual',['id'=>$r['id_cierre']]); return redirect()->to('cierre_mostrar')->with('mensaje',$r['mensaje']); }
