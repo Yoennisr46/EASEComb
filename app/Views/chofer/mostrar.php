@@ -28,6 +28,8 @@
         <div class="col-12">
           <div class="card">
             <div class="card-body">
+              <?php if (session('mensaje')): ?><div class="alert alert-success"><?= esc(session('mensaje')) ?></div><?php endif; ?>
+              <?php if (session('error')): ?><div class="alert alert-danger"><?= esc(session('error')) ?></div><?php endif; ?>
 
               <a href="<?= site_url('chofer_insertar') ?>" class="btn btn-primary mb-3">
                 <i class="fas fa-plus-circle mr-1"></i> Registrar chofer
@@ -63,12 +65,9 @@
                            href="<?= base_url('chofer_editar/' . $fila['id_chofer']) ?>">
                           <i class="fas fa-edit"></i> Editar
                         </a>
-                        <?php if ($fila['activo']): ?>
-                          <a class="btn btn-outline-danger btn-sm"
-                             href="<?= base_url('chofer_eliminar_confirm/' . $fila['id_chofer']) ?>">
-                            <i class="fas fa-ban"></i> Desactivar
-                          </a>
-                        <?php endif; ?>
+                        <a class="btn btn-outline-danger btn-sm" href="<?= site_url('chofer_eliminar_confirm/' . $fila['id_chofer']) ?>">
+                          <i class="fas fa-trash"></i> Eliminar
+                        </a>
                       </td>
                     </tr>
                   <?php endforeach; ?>
