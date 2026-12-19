@@ -7,3 +7,13 @@ html,body{min-height:100%;font-family:Arial,sans-serif}
 .login-page{background:#f4f6f9}
 .login-box{width:360px;max-width:95%}
 .brand-link .brand-image{max-height:34px}
+
+/* Login */
+.bg-container{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem;background:linear-gradient(135deg,#123b58,#1b6b63)}
+.bg-fixed{background-attachment:fixed}
+.form-container{width:430px;max-width:100%;padding:2rem;border-radius:1rem}
+.glass-fx{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25);box-shadow:0 12px 40px rgba(0,0,0,.2);backdrop-filter:blur(12px)}
+.input-style{color:#fff!important;border-color:rgba(255,255,255,.45)!important}
+.input-style::placeholder{color:rgba(255,255,255,.75)}
+.margin-top-3{margin-top:.75rem}
+.bg-container label,.bg-container .input-group-text{color:#fff}
