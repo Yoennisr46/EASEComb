@@ -73,15 +73,7 @@
                   </div>
                 </div>
 
-                <div class="row mt-3">
-                  <div class="form-group col-md-6">
-                    <label for="activo">Estado</label>
-                    <select name="activo" id="activo" class="form-control">
-                      <option value="1" <?= old('activo', '1') === '1' ? 'selected' : '' ?>>Activo</option>
-                      <option value="0" <?= old('activo') === '0' ? 'selected' : '' ?>>Inactivo</option>
-                    </select>
-                  </div>
-                </div>
+                
 
                 <div class="alert alert-info mt-4">
                   <h6><i class="fas fa-info-circle mr-1"></i> Información importante</h6>
