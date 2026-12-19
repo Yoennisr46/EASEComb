@@ -1,7 +1,7 @@
 <?= $head;?>
 <!-- Select2 -->
-  <link rel="stylesheet" href="<?php echo base_url('misc/dist/plugins/select2/css/select2.min.css')?>">
-  <link rel="stylesheet" href="<?php echo base_url('misc/dist/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css')?>">
+  <link rel="stylesheet" href="<?php echo base_url('plugins/select2/css/select2.min.css')?>">
+  <link rel="stylesheet" href="<?php echo base_url('plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css')?>">
 </head>
 <?= $body;?>
 <?= $topmenu;?>
@@ -155,7 +155,7 @@ echo $fin;
 echo $scripts;
 ?>
 <!-- Select2 -->
-<script src="<?php echo base_url('misc/dist/plugins/select2/js/select2.full.min.js')?>"></script>
+<script src="<?php echo base_url('plugins/select2/js/select2.full.min.js')?>"></script>
 <script>
 function togglePassword(fieldId) {
     const field = document.getElementById(fieldId);
