@@ -78,7 +78,7 @@ class getAutenticar extends Controller
             ['username' => $usuario['nombre_usuario']]
         );
 
-        return redirect()->to('/')
+        return redirect()->to(base_url())
                          ->with('mensaje', 'Sesión iniciada correctamente.');
     }
 
