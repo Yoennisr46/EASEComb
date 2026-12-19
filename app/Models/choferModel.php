@@ -29,7 +29,7 @@ class choferModel extends Model
     // ============================================================
     protected $validationRules = [
         'nombre_completo'    => 'required|min_length[3]|max_length[150]',
-        'carnet_identidad'   => 'required|max_length[20]|is_unique[chofer.carnet_identidad,id_chofer,{id_chofer}]',
+        'carnet_identidad'   => 'required|regex_match[/^[0-9]{11}$/]|is_unique[chofer.carnet_identidad,id_chofer,{id_chofer}]',
         'licencia_conduccion'=> 'permit_empty|max_length[30]',
         'id_ueb'             => 'permit_empty|integer|is_not_unique[ueb.id_ueb]',
         'activo'             => 'permit_empty|in_list[0,1]',
