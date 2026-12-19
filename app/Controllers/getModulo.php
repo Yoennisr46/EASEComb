@@ -111,7 +111,10 @@ class getModulo extends BaseController
         } else {
             $c=$this->config($mod); $title=$c['title']; $pk=$c['pk']; $actions=true;
             $db=\Config\Database::connect();
-            $rows=$db->table($c['table'])->orderBy($pk,'DESC')->get()->getResultArray();
+            $query=$db->table($c['table']);
+            if ($mod==='tarjeta' && $this->request->getGet('estado')) $query->where('estado',$this->request->getGet('estado'));
+            if ($mod==='viaje' && $this->request->getGet('estado')==='abiertos') $query->where('fecha_llegada',null);
+            $rows=$query->orderBy($pk,'DESC')->get()->getResultArray();
             if ($mod==='tarjeta') foreach($rows as &$r) {
                 $r['vehiculo']=$db->table('vehiculo')->select('chapa')->where('id_vehiculo',$r['id_vehiculo'])->get()->getRow('chapa');
                 $r['ueb']=$db->table('ueb')->select('nombre_ueb')->where('id_ueb',$r['id_ueb'])->get()->getRow('nombre_ueb');
