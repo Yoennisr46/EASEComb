@@ -379,14 +379,16 @@ class getModulo extends BaseController
         if ($id !== (int)session('id') && (int)session('rol') !== 100) return redirect()->to('inicio')->with('error','No tiene permiso para editar ese perfil.');
         $model=new usuarioModel(); $antes=$model->find($id);
         if(!$antes) return redirect()->to('inicio')->with('error','El usuario no existe.');
-        $rules=['nombre_usuario'=>"required|min_length[3]|max_length[50]|is_unique[usuario.nombre_usuario,id_usuario,{$id}]"];
+        $nombreNuevo=trim((string)$this->request->getPost('nombre_usuario'));
+        $rules=['nombre_usuario'=>'required|min_length[3]|max_length[50]'];
+        if($nombreNuevo!==$antes['nombre_usuario']) $rules['nombre_usuario'].='|is_unique[usuario.nombre_usuario]';
         $password=(string)$this->request->getPost('contrasena');
         if($password!=='') {
             $rules['contrasena']='min_length[8]|max_length[255]';
             $rules['confirmar_contrasena']='required|matches[contrasena]';
         }
         if(!$this->validate($rules)) return redirect()->back()->withInput()->with('errors',$this->validator->getErrors());
-        $data=['nombre_usuario'=>trim((string)$this->request->getPost('nombre_usuario'))];
+        $data=['nombre_usuario'=>$nombreNuevo];
         if($password!=='') $data['contrasena']=$model->hashear($password);
         $foto=$this->request->getFile('foto_perfil');
         if($foto && $foto->getError()!==UPLOAD_ERR_NO_FILE) {
