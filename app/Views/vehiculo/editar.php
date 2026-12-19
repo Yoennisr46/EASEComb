@@ -42,17 +42,17 @@
                   <div class="form-group col-md-4">
                     <label for="chapa">Chapa *</label>
                     <input type="text" name="chapa" id="chapa" class="form-control"
-                           value="<?= old('chapa', $vehiculo['chapa']) ?>" maxlength="15" required>
+                           value="<?= old('chapa', $vehiculo['chapa']) ?>" maxlength="15" pattern="[A-Za-z0-9]{1,15}" title="Use solo letras y números" required>
                     <p class="text-danger mb-0"><?= session('errors.chapa') ?></p>
                   </div>
                   <div class="form-group col-md-4">
                     <label for="tipo_vehiculo">Tipo de vehículo</label>
                     <input type="text" name="tipo_vehiculo" id="tipo_vehiculo" class="form-control"
-                           value="<?= old('tipo_vehiculo', $vehiculo['tipo_vehiculo']) ?>">
+                           value="<?= old('tipo_vehiculo', $vehiculo['tipo_vehiculo']) ?>" maxlength="50">
                   </div>
                   <div class="form-group col-md-4">
                     <label for="capacidad_t">Capacidad (t)</label>
-                    <input type="number" step="0.01" min="0" name="capacidad_t" id="capacidad_t"
+                    <input type="number" step="0.01" min="0.01" name="capacidad_t" id="capacidad_t"
                            class="form-control" value="<?= old('capacidad_t', $vehiculo['capacidad_t']) ?>">
                     <p class="text-danger mb-0"><?= session('errors.capacidad_t') ?></p>
                   </div>
@@ -62,12 +62,12 @@
                   <div class="form-group col-md-4">
                     <label for="marca">Marca</label>
                     <input type="text" name="marca" id="marca" class="form-control"
-                           value="<?= old('marca', $vehiculo['marca']) ?>">
+                           value="<?= old('marca', $vehiculo['marca']) ?>" maxlength="50">
                   </div>
                   <div class="form-group col-md-4">
                     <label for="modelo">Modelo</label>
                     <input type="text" name="modelo" id="modelo" class="form-control"
-                           value="<?= old('modelo', $vehiculo['modelo']) ?>">
+                           value="<?= old('modelo', $vehiculo['modelo']) ?>" maxlength="50">
                   </div>
                   <div class="form-group col-md-4">
                     <label for="anno">Año</label>
