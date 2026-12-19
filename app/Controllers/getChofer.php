@@ -160,30 +160,23 @@ class getChofer extends Controller
     public function tabla_chofer_eliminar_confirm($id = null)
     {
         $choferModel = new choferModel();
-        $chofer      = $choferModel->select('chofer.*, ueb.nombre_ueb')
-                                   ->join('ueb', 'ueb.id_ueb = chofer.id_ueb', 'left')
-                                   ->where('chofer.id_chofer', $id)
-                                   ->first();
+        $chofer = $choferModel->select('chofer.*, ueb.nombre_ueb')
+            ->join('ueb', 'ueb.id_ueb = chofer.id_ueb', 'left')
+            ->where('chofer.id_chofer', $id)->first();
 
         if (!$chofer) {
-            return redirect()->to('chofer_mostrar')
-                             ->with('error', 'El chofer no existe.');
+            return redirect()->to('chofer_mostrar')->with('error', 'El chofer no existe.');
         }
 
-        // Verificar si el chofer tiene viajes abiertos (sin fecha_llegada)
         $db = \Config\Database::connect();
-        $viajesAbiertos = $db->table('viaje')
-                             ->where('id_chofer', $id)
-                             ->where('fecha_llegada', null)
-                             ->countAllResults();
+        $viajesAbiertos = $db->table('viaje')->where('id_chofer', $id)->countAllResults();
+        $movimientosAsociados = $db->table('movimiento_combustible')->where('id_chofer', $id)->countAllResults();
 
         $datos = $this->cargarLayout();
-
-        $datos['id']             = $id;
-        $datos['chofer']         = $chofer;
+        $datos['id'] = $id;
+        $datos['chofer'] = $chofer;
         $datos['viajesAbiertos'] = $viajesAbiertos;
         $datos['movimientosAsociados'] = $movimientosAsociados;
-
         return view('chofer/eliminar', $datos);
     }
 
@@ -197,7 +190,7 @@ class getChofer extends Controller
             return redirect()->to('chofer_mostrar')->with('error', 'El chofer no existe.');
         }
 
-        $db = \\Config\\Database::connect();
+        $db = \Config\Database::connect();
         $viajes = $db->table('viaje')->where('id_chofer', $id)->countAllResults();
         $movimientos = $db->table('movimiento_combustible')->where('id_chofer', $id)->countAllResults();
 
