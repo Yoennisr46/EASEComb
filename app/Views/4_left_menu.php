@@ -2,7 +2,7 @@
 <aside class="main-sidebar sidebar-dark-primary elevation-4">
   <!-- Brand Logo -->
   <a href="<?= base_url() ?>" class="brand-link">
-    <img src="<?= base_url('misc/dist/img/favicons/favicon.ico') ?>"
+    <img src="<?= base_url('favicon.ico') ?>"
          alt="EASE" class="brand-image img-circle elevation-3" style="opacity:.85">
     <span class="brand-text font-weight-light">EASE Combustible</span>
   </a>
