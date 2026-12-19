@@ -182,6 +182,7 @@ class getChofer extends Controller
         $datos['id']             = $id;
         $datos['chofer']         = $chofer;
         $datos['viajesAbiertos'] = $viajesAbiertos;
+        $datos['movimientosAsociados'] = $movimientosAsociados;
 
         return view('chofer/eliminar', $datos);
     }
