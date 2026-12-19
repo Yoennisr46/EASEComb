@@ -45,7 +45,8 @@ class getChofer extends Controller
             'nombre_completo'    => 'required|min_length[3]|max_length[150]',
             'carnet_identidad'   => 'required|regex_match[/^[0-9]{11}$/]|is_unique[chofer.carnet_identidad]',
             'licencia_conduccion'=> 'permit_empty|max_length[30]',
-            'id_ueb'             => 'permit_empty|integer|is_not_unique[ueb.id_ueb]',        ];
+            'id_ueb'             => 'permit_empty|integer|is_not_unique[ueb.id_ueb]',
+        ];
 
         if (!$this->validate($validacion)) {
             return redirect()->back()
@@ -54,8 +55,8 @@ class getChofer extends Controller
         }
 
         $datosInsert = [
-            'nombre_completo'    => $this->request->getPost('nombre_completo'),
-            'carnet_identidad'   => $this->request->getPost('carnet_identidad'),
+            'nombre_completo'    => trim((string) $this->request->getPost('nombre_completo')),
+            'carnet_identidad'   => trim((string) $this->request->getPost('carnet_identidad')),
             'licencia_conduccion'=> $this->request->getPost('licencia_conduccion') ?: null,
             'id_ueb'             => $this->request->getPost('id_ueb') ?: null,
             'activo'             => 1,
@@ -121,7 +122,8 @@ class getChofer extends Controller
             'nombre_completo'    => 'required|min_length[3]|max_length[150]',
             'carnet_identidad'   => "required|regex_match[/^[0-9]{11}$/]|is_unique[chofer.carnet_identidad,id_chofer,{$id}]",
             'licencia_conduccion'=> 'permit_empty|max_length[30]',
-            'id_ueb'             => 'permit_empty|integer|is_not_unique[ueb.id_ueb]',        ];
+            'id_ueb'             => 'permit_empty|integer|is_not_unique[ueb.id_ueb]',
+        ];
 
         if (!$this->validate($validacion)) {
             return redirect()->back()
