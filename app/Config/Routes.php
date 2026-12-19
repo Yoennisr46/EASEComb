@@ -18,7 +18,7 @@ $routes->get('inicio',  'getInicio::inicio', ['filter' => 'auth']);
 // AUTENTICACIÓN
 // ============================================================
 $routes->get('login',          'getAutenticar::login');
-$routes->post('acceder',       'getAutenticar::acceder');
+$routes->post('acceder',       'getAutenticar::acceder', ['filter'=>'csrf']);
 $routes->get('logout_confirm', 'getAutenticar::logout_confirm', ['filter' => 'auth']);
 $routes->get('logout',         'getAutenticar::logout');
 
@@ -27,22 +27,22 @@ $routes->get('logout',         'getAutenticar::logout');
 // ============================================================
 $routes->get('vehiculo_mostrar',                'getVehiculo::tabla_vehiculos_mostrar',             ['filter' => 'auth']);
 $routes->get('vehiculo_insertar',               'getVehiculo::tabla_vehiculos_insertar',            ['filter' => 'auth:80,90,100']);
-$routes->post('vehiculo_guardar',               'getVehiculo::tabla_vehiculos_guardar',             ['filter' => 'auth:80,90,100']);
+$routes->post('vehiculo_guardar',               'getVehiculo::tabla_vehiculos_guardar',             ['filter' => ['auth:80,90,100','csrf']]);
 $routes->get('vehiculo_editar/(:num)',          'getVehiculo::tabla_vehiculo_editar/$1',            ['filter' => 'auth:80,90,100']);
-$routes->post('vehiculo_actualizar/(:num)',     'getVehiculo::tabla_vehiculo_actualizar/$1',        ['filter' => 'auth:80,90,100']);
+$routes->post('vehiculo_actualizar/(:num)',     'getVehiculo::tabla_vehiculo_actualizar/$1',        ['filter' => ['auth:80,90,100','csrf']]);
 $routes->get('vehiculo_eliminar_confirm/(:num)', 'getVehiculo::tabla_vehiculo_eliminar_confirm/$1', ['filter' => 'auth:90,100']);
-$routes->post('vehiculo_eliminar/(:num)',       'getVehiculo::tabla_vehiculo_eliminar/$1',          ['filter' => 'auth:90,100']);
+$routes->post('vehiculo_eliminar/(:num)',       'getVehiculo::tabla_vehiculo_eliminar/$1',          ['filter' => ['auth:90,100','csrf']]);
 
 // ============================================================
 // ROLES
 // ============================================================
 $routes->get('rol_mostrar', 'getRol::tabla_rol_mostrar', ['filter' => 'auth:100']);
 $routes->get('rol_insertar', 'getRol::tabla_rol_insertar', ['filter' => 'auth:100']);
-$routes->post('rol_guardar', 'getRol::tabla_rol_guardar', ['filter' => 'auth:100']);
+$routes->post('rol_guardar', 'getRol::tabla_rol_guardar', ['filter' => ['auth:100','csrf']]);
 $routes->get('rol_editar/(:num)', 'getRol::tabla_rol_editar/$1', ['filter' => 'auth:100']);
-$routes->post('rol_actualizar/(:num)', 'getRol::tabla_rol_actualizar/$1', ['filter' => 'auth:100']);
+$routes->post('rol_actualizar/(:num)', 'getRol::tabla_rol_actualizar/$1', ['filter' => ['auth:100','csrf']]);
 $routes->get('rol_eliminar_confirm/(:num)', 'getRol::tabla_rol_eliminar_confirm/$1', ['filter' => 'auth:100']);
-$routes->post('rol_eliminar/(:num)', 'getRol::tabla_rol_eliminar/$1', ['filter' => 'auth:100']);
+$routes->post('rol_eliminar/(:num)', 'getRol::tabla_rol_eliminar/$1', ['filter' => ['auth:100','csrf']]);
 
 // ============================================================
 // MÓDULOS COMPLETOS (controlador común con CRUD validado)
@@ -116,11 +116,11 @@ $routes->get('auditoria_mostrar', 'getModulo::mostrar/auditoria', ['filter'=>'au
 // ============================================================
 $routes->get('chofer_mostrar',              'getChofer::tabla_chofer_mostrar',             ['filter' => 'auth']);
 $routes->get('chofer_insertar',             'getChofer::tabla_chofer_insertar',            ['filter' => 'auth:70,80,90,100']);
-$routes->post('chofer_guardar',             'getChofer::tabla_chofer_guardar',             ['filter' => 'auth:70,80,90,100']);
+$routes->post('chofer_guardar',             'getChofer::tabla_chofer_guardar',             ['filter' => ['auth:70,80,90,100','csrf']]);
 $routes->get('chofer_editar/(:num)',        'getChofer::tabla_chofer_editar/$1',           ['filter' => 'auth:70,80,90,100']);
-$routes->post('chofer_actualizar/(:num)',   'getChofer::tabla_chofer_actualizar/$1',       ['filter' => 'auth:70,80,90,100']);
+$routes->post('chofer_actualizar/(:num)',   'getChofer::tabla_chofer_actualizar/$1',       ['filter' => ['auth:70,80,90,100','csrf']]);
 $routes->get('chofer_eliminar_confirm/(:num)', 'getChofer::tabla_chofer_eliminar_confirm/$1', ['filter' => 'auth:90,100']);
-$routes->post('chofer_eliminar/(:num)',     'getChofer::tabla_chofer_eliminar/$1',         ['filter' => 'auth:90,100']);
+$routes->post('chofer_eliminar/(:num)',     'getChofer::tabla_chofer_eliminar/$1',         ['filter' => ['auth:90,100','csrf']]);
 //
 // TARJETAS
 // $routes->get('tarjeta_mostrar', 'getTarjeta::tabla_tarjeta_mostrar', ['filter' => 'auth']);
