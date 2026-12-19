@@ -193,33 +193,23 @@ class getVehiculo extends Controller
     public function tabla_vehiculo_eliminar_confirm($id = null)
     {
         $vehiculoModel = new vehiculoModel();
-        $vehiculo      = $vehiculoModel->select('vehiculo.*, ueb.nombre_ueb')
-                                       ->join('ueb', 'ueb.id_ueb = vehiculo.id_ueb', 'left')
-                                       ->where('vehiculo.id_vehiculo', $id)
-                                       ->first();
+        $vehiculo = $vehiculoModel->select('vehiculo.*, ueb.nombre_ueb')
+            ->join('ueb', 'ueb.id_ueb = vehiculo.id_ueb', 'left')
+            ->where('vehiculo.id_vehiculo', $id)->first();
 
         if (!$vehiculo) {
-            return redirect()->to('vehiculo_mostrar')
-                             ->with('error', 'El vehículo no existe.');
+            return redirect()->to('vehiculo_mostrar')->with('error', 'El vehículo no existe.');
         }
 
         $db = \Config\Database::connect();
-        $tarjetasActivas = $db->table('tarjeta')
-                              ->where('id_vehiculo', $id)
-                              ->where('estado', 'ACTIVA')
-                              ->countAllResults();
-        $viajesAbiertos  = $db->table('viaje')
-                              ->where('id_vehiculo', $id)
-                              ->where('fecha_llegada', null)
-                              ->countAllResults();
+        $tarjetasActivas = $db->table('tarjeta')->where('id_vehiculo', $id)->countAllResults();
+        $viajesAbiertos = $db->table('viaje')->where('id_vehiculo', $id)->countAllResults();
 
         $datos = $this->cargarLayout();
-
-        $datos['id']              = $id;
-        $datos['vehiculo']        = $vehiculo;
+        $datos['id'] = $id;
+        $datos['vehiculo'] = $vehiculo;
         $datos['tarjetasActivas'] = $tarjetasActivas;
-        $datos['viajesAbiertos']  = $viajesAbiertos;
-
+        $datos['viajesAbiertos'] = $viajesAbiertos;
         return view('vehiculo/eliminar', $datos);
     }
 
@@ -233,7 +223,7 @@ class getVehiculo extends Controller
             return redirect()->to('vehiculo_mostrar')->with('error', 'El vehículo no existe.');
         }
 
-        $db = \\Config\\Database::connect();
+        $db = \Config\Database::connect();
         $tarjetas = $db->table('tarjeta')->where('id_vehiculo', $id)->countAllResults();
         $viajes = $db->table('viaje')->where('id_vehiculo', $id)->countAllResults();
 
