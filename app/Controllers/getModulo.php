@@ -162,9 +162,14 @@ class getModulo extends BaseController
         foreach($c['fields'] as $key=>$f) {
             $r=($f[2]?'required':'permit_empty').'|max_length['.$f[3].']';
             if(($f[1]??'')==='number') $r=($f[2]?'required':'permit_empty').'|decimal|greater_than_equal_to[0]';
-            if($key==='id_vehiculo'||$key==='id_ueb'||$key==='id_chofer'||$key==='id_rol') $r=($f[2]?'required':'permit_empty').'|integer';
+            if($key==='litros') $r='required|decimal|greater_than[0]';
+            if($key==='id_vehiculo'||$key==='id_ueb'||$key==='id_chofer'||$key==='id_rol'||$key==='id_tarjeta'||$key==='id_tipo_movimiento'||$key==='id_tarjeta_destino') $r=($f[2]?'required':'permit_empty').'|integer';
             if($key==='fecha_vigencia') $r='required|valid_date[Y-m-d]';
+            if($key==='fecha_salida'||$key==='fecha_llegada'||$key==='fecha_hora') $r=($f[2]?'required':'permit_empty').'|valid_date[Y-m-d H:i:s]';
             if($key==='nombre_usuario') $r='required|min_length[3]|max_length[50]';
+            if($key==='contrasena' && !$id) $r='required|min_length[8]|max_length[255]';
+            if($key==='contrasena' && $id) $r='permit_empty|min_length[8]|max_length[255]';
+            if($f[1]==='select' && is_array($f[4]??null)) $r.= '|in_list['.implode(',',array_keys($f[4])).']';
             $rules[$key]=$r;
         }
         if(!$this->validate($rules)) return redirect()->back()->withInput()->with('errors',$this->validator->getErrors());
@@ -215,6 +220,12 @@ class getModulo extends BaseController
             'precio'=>[],
             'usuario'=>['auditoria'=>'id_usuario','movimiento_combustible'=>'id_usuario_registra','cierre_mensual'=>'id_usuario_cierra'],
         ];
+        if($mod==='ueb') {
+            $result=(new uebModel())->eliminarSeguro($id);
+            if(!$result['ok']) return redirect()->to('ueb_mostrar')->with('error',$result['mensaje']);
+            (new auditoriaModel())->registrar((int)session('id'),'DELETE','ueb',['id'=>$id,'antes'=>$row]);
+            return redirect()->to('ueb_mostrar')->with('mensaje',$result['mensaje']);
+        }
         foreach($checks[$mod]??[] as $t=>$col) if($db->table($t)->where($col,$id)->countAllResults()>0)
             return redirect()->to($mod.'_mostrar')->with('error','No se puede eliminar: existen registros relacionados. Se conserva la integridad histórica.');
         if($mod==='tarjeta' && $db->table('movimiento_combustible')->where('id_tarjeta_destino',$id)->countAllResults()>0)
