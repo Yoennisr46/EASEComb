@@ -103,6 +103,11 @@ $routes->get('usuario_editar/(:num)', 'getModulo::editar/usuario/$1', ['filter'=
 $routes->post('usuario_actualizar/(:num)', 'getModulo::actualizar/usuario/$1', ['filter'=>['auth:100','csrf']]);
 $routes->post('usuario_eliminar/(:num)', 'getModulo::eliminar/usuario/$1', ['filter'=>['auth:100','csrf']]);
 
+// PERFIL DE USUARIO (basado en la tabla usuario vigente)
+$routes->get('perfil_mostrar/(:num)', 'getModulo::perfilMostrar/$1', ['filter'=>'auth']);
+$routes->get('perfil_editar/(:num)', 'getModulo::perfilEditar/$1', ['filter'=>'auth']);
+$routes->post('perfil_actualizar/(:num)', 'getModulo::perfilActualizar/$1', ['filter'=>['auth','csrf']]);
+
 // AUDITORÍA (solo lectura: los registros no se eliminan)
 $routes->get('auditoria_mostrar', 'getModulo::mostrar/auditoria', ['filter'=>'auth:100']);
 
