@@ -31,13 +31,16 @@ class vehiculoModel extends Model
     protected $useTimestamps = false;
 
     protected $validationRules = [
-        'chapa'            => 'required|max_length[15]|is_unique[vehiculo.chapa,id_vehiculo,{id_vehiculo}]',
+        'chapa'            => 'required|alpha_numeric|max_length[15]|is_unique[vehiculo.chapa,id_vehiculo,{id_vehiculo}]',
         'tipo_combustible' => 'required|in_list[Diesel,Gasolina]',
         'norma_consumo'    => 'required|decimal|greater_than[0]',
         'unidad_norma'     => 'permit_empty|in_list[L/100km,L/h]',
         'estado_tecnico'   => 'permit_empty|in_list[Bueno,Regular,Malo]',
         'id_ueb'           => 'required|integer|is_not_unique[ueb.id_ueb]',
         'anno'             => 'permit_empty|integer|greater_than[1900]|less_than_equal_to[2100]',
+        'tipo_vehiculo'    => 'permit_empty|max_length[50]',
+        'marca'            => 'permit_empty|max_length[50]',
+        'modelo'           => 'permit_empty|max_length[50]',
         'activo'           => 'permit_empty|in_list[0,1]',
     ];
 
