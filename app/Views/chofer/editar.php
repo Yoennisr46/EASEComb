@@ -48,7 +48,7 @@
                   <div class="form-group col-md-6">
                     <label for="carnet_identidad">Carnet de Identidad *</label>
                     <input type="text" name="carnet_identidad" id="carnet_identidad" class="form-control"
-                           value="<?= old('carnet_identidad', $chofer['carnet_identidad']) ?>" required maxlength="20">
+                           value="<?= old('carnet_identidad', $chofer['carnet_identidad']) ?>" required minlength="11" maxlength="11" pattern="[0-9]{11}" inputmode="numeric" title="Introduzca los 11 dígitos del carnet de identidad">
                     <p class="text-danger mb-0"><?= session('errors.carnet_identidad') ?></p>
                   </div>
                 </div>
