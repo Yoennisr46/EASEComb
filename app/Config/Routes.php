@@ -31,7 +31,7 @@ $routes->post('vehiculo_guardar',               'getVehiculo::tabla_vehiculos_gu
 $routes->get('vehiculo_editar/(:num)',          'getVehiculo::tabla_vehiculo_editar/$1',            ['filter' => 'auth:80,90,100']);
 $routes->post('vehiculo_actualizar/(:num)',     'getVehiculo::tabla_vehiculo_actualizar/$1',        ['filter' => 'auth:80,90,100']);
 $routes->get('vehiculo_eliminar_confirm/(:num)', 'getVehiculo::tabla_vehiculo_eliminar_confirm/$1', ['filter' => 'auth:90,100']);
-$routes->get('vehiculo_eliminar/(:num)',        'getVehiculo::tabla_vehiculo_eliminar/$1',          ['filter' => 'auth:90,100']);
+$routes->post('vehiculo_eliminar/(:num)',       'getVehiculo::tabla_vehiculo_eliminar/$1',          ['filter' => 'auth:90,100']);
 
 // ============================================================
 // ROLES
@@ -59,7 +59,7 @@ $routes->post('chofer_guardar',             'getChofer::tabla_chofer_guardar',  
 $routes->get('chofer_editar/(:num)',        'getChofer::tabla_chofer_editar/$1',           ['filter' => 'auth:70,80,90,100']);
 $routes->post('chofer_actualizar/(:num)',   'getChofer::tabla_chofer_actualizar/$1',       ['filter' => 'auth:70,80,90,100']);
 $routes->get('chofer_eliminar_confirm/(:num)', 'getChofer::tabla_chofer_eliminar_confirm/$1', ['filter' => 'auth:90,100']);
-$routes->get('chofer_eliminar/(:num)',      'getChofer::tabla_chofer_eliminar/$1',         ['filter' => 'auth:90,100']);
+$routes->post('chofer_eliminar/(:num)',     'getChofer::tabla_chofer_eliminar/$1',         ['filter' => 'auth:90,100']);
 //
 // TARJETAS
 // $routes->get('tarjeta_mostrar', 'getTarjeta::tabla_tarjeta_mostrar', ['filter' => 'auth']);
