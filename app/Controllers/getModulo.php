@@ -202,6 +202,12 @@ class getModulo extends BaseController
             if($q->countAllResults()>0) return redirect()->back()->withInput()->with('errors',[$col=>'El valor ya está registrado.']);
         }
         if($mod==='ueb' && !$id) $data['activo']=1;
+        $referencias=['id_vehiculo'=>'vehiculo','id_ueb'=>'ueb','id_chofer'=>'chofer','id_tarjeta'=>'tarjeta','id_tarjeta_destino'=>'tarjeta','id_tipo_movimiento'=>'tipo_movimiento','id_rol'=>'rol'];
+        $claves=['vehiculo'=>'id_vehiculo','ueb'=>'id_ueb','chofer'=>'id_chofer','tarjeta'=>'id_tarjeta','tipo_movimiento'=>'id_tipo_movimiento','rol'=>'id_rol'];
+        foreach($referencias as $campo=>$tabla) if(!empty($data[$campo])) {
+            if($db->table($tabla)->where($claves[$tabla],$data[$campo])->countAllResults()===0)
+                return redirect()->back()->withInput()->with('errors',[$campo=>'La referencia seleccionada no existe.']);
+        }
         if($mod==='tarjeta') {
             $veh=$db->table('vehiculo')->where('id_vehiculo',$data['id_vehiculo'])->get()->getRowArray();
             if(!$veh || (int)$veh['id_ueb']!==(int)$data['id_ueb']) return redirect()->back()->withInput()->with('errors',['id_ueb'=>'La UEB debe coincidir con la asignada al vehículo.']);
@@ -212,6 +218,10 @@ class getModulo extends BaseController
             }
         }
         if($mod==='viaje' && !empty($data['fecha_llegada']) && strtotime($data['fecha_llegada'])<strtotime($data['fecha_salida'])) return redirect()->back()->withInput()->with('errors',['fecha_llegada'=>'La llegada no puede ser anterior a la salida.']);
+        if($mod==='viaje' && $id && empty($data['fecha_llegada'])) {
+            $conflicto=$db->table('viaje')->where('id_vehiculo',$data['id_vehiculo'])->where('fecha_llegada',null)->where('id_viaje !=',$id)->countAllResults();
+            if($conflicto>0) return redirect()->back()->withInput()->with('errors',['id_vehiculo'=>'El vehículo ya tiene otro viaje abierto.']);
+        }
         $before=$id?$db->table($table)->where($pk,$id)->get()->getRowArray():null;
         if($mod==='viaje' && !$id) {
             try { $newId=(new viajeModel())->registrar($data); }
@@ -252,7 +262,7 @@ class getModulo extends BaseController
         if($mod==='precio') {
             $p=$row;
             $uso=$db->table('movimiento_combustible m')->join('tarjeta t','t.id_tarjeta=m.id_tarjeta')->join('vehiculo v','v.id_vehiculo=t.id_vehiculo')
-                ->where('v.tipo_combustible',$p['tipo_combustible'])->where('DATE(m.fecha_hora) >=',$p['fecha_vigencia'])->countAllResults();
+                ->where('v.tipo_combustible',$p['tipo_combustible'])->where('m.fecha_hora >=',$p['fecha_vigencia'].' 00:00:00')->countAllResults();
             if($uso>0) return redirect()->to('precio_mostrar')->with('error','No se elimina este precio: existen movimientos desde su fecha de vigencia que dependen del histórico tarifario.');
         }
         if($mod==='movimiento') {
