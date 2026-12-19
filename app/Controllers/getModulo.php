@@ -181,6 +181,7 @@ class getModulo extends BaseController
             if($f[1]==='select' && is_array($f[4]??null)) $r.= '|in_list['.implode(',',array_keys($f[4])).']';
             $rules[$key]=$r;
         }
+        if($mod==='tarjeta') $rules['numero_tarjeta']='required|max_length[30]|regex_match[/^[0-9]+$/]';
         if(!$this->validate($rules)) return redirect()->back()->withInput()->with('errors',$this->validator->getErrors());
         if($mod==='usuario' && !empty($data['contrasena']) && $data['contrasena']!==$this->request->getPost('confirmar_contrasena'))
             return redirect()->back()->withInput()->with('errors',['confirmar_contrasena'=>'Las contraseñas no coinciden.']);
