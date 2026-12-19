@@ -18,6 +18,10 @@ class getVehiculo extends Controller
 
         $vehiculoModel = new vehiculoModel();
         $listado       = $vehiculoModel->getConUeb();
+        $estadoFiltro = $this->request->getGet('estado');
+        if ($estadoFiltro && in_array($estadoFiltro, ['Bueno','Regular','Malo'], true)) {
+            $listado = array_values(array_filter($listado, static fn($v) => $v['estado_tecnico'] === $estadoFiltro));
+        }
 
         $datos['vehiculos'] = $listado;
 

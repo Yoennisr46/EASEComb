@@ -10,7 +10,7 @@ class precioCombustibleModel extends Model
     protected $primaryKey       = 'id_precio';
     protected $useAutoIncrement = true;
     protected $returnType       = 'array';
-    protected $useSoftDeletes   = false;   // No se borra: solo se registra nueva vigencia
+    protected $useSoftDeletes   = false;   // El histórico se conserva; la eliminación se bloquea si afecta movimientos registrados
     protected $protectFields    = true;
 
     protected $allowedFields = [
