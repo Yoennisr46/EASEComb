@@ -64,7 +64,6 @@
                 <div class="form-floating mb-2 input-group">
                     <i class="input-group-text fas fa-lock bg-transparent text-light"></i>
                     <input type="password" name="password" id="pass" required
-                           value="<?= old('password') ?>"
                            class="form-control bg-transparent input-style margin-top-3"
                            placeholder="Contraseña" autocomplete="OFF">
                     <label for="pass" style="margin-left:2rem;">Contraseña</label>
