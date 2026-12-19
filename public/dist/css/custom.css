@@ -1,0 +1,9 @@
+/* EASEComb local overrides */
+html,body{min-height:100%;font-family:Arial,sans-serif}
+.content-wrapper{min-height:calc(100vh - 57px)}
+.card{margin-bottom:1rem}
+.form-group label{font-weight:600}
+.table td,.table th{vertical-align:middle}
+.login-page{background:#f4f6f9}
+.login-box{width:360px;max-width:95%}
+.brand-link .brand-image{max-height:34px}
