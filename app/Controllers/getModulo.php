@@ -325,13 +325,39 @@ class getModulo extends BaseController
         return view('modulo/cierre_formulario',$d);
     }
 
+    /**
+     * Búsqueda global de vehículos, tarjetas, choferes, UEB y usuarios.
+     * Devuelve únicamente datos de presentación; nunca credenciales.
+     */
+    public function buscar()
+    {
+        $q=trim((string)$this->request->getGet('q'));
+        if(mb_strlen($q)<2) return $this->response->setJSON(['results'=>[]]);
+        $db=\\Config\\Database::connect();
+        $like='%'.$q.'%'; $results=[];
+        $rows=$db->table('vehiculo')->select('id_vehiculo,chapa,marca,modelo')->groupStart()->like('chapa',$q)->orLike('marca',$q)->orLike('modelo',$q)->groupEnd()->limit(5)->get()->getResultArray();
+        foreach($rows as $r) $results[]=['title'=>$r['chapa'],'detail'=>'Vehículo · '.trim(($r['marca']??'').' '.($r['modelo']??'')),'url'=>base_url('vehiculo_editar/'.$r['id_vehiculo'])];
+        $rows=$db->table('tarjeta')->select('id_tarjeta,numero_tarjeta,estado')->like('numero_tarjeta',$q)->limit(5)->get()->getResultArray();
+        foreach($rows as $r) $results[]=['title'=>$r['numero_tarjeta'],'detail'=>'Tarjeta magnética · '.$r['estado'],'url'=>base_url('tarjeta_editar/'.$r['id_tarjeta'])];
+        $rows=$db->table('chofer')->select('id_chofer,nombre_completo,carnet_identidad')->groupStart()->like('nombre_completo',$q)->orLike('carnet_identidad',$q)->groupEnd()->limit(5)->get()->getResultArray();
+        foreach($rows as $r) $results[]=['title'=>$r['nombre_completo'],'detail'=>'Chofer · CI '.$r['carnet_identidad'],'url'=>base_url('chofer_editar/'.$r['id_chofer'])];
+        $rows=$db->table('ueb')->select('id_ueb,nombre_ueb')->like('nombre_ueb',$q)->limit(5)->get()->getResultArray();
+        foreach($rows as $r) $results[]=['title'=>$r['nombre_ueb'],'detail'=>'UEB','url'=>base_url('ueb_editar/'.$r['id_ueb'])];
+        if((string)session('rol')==='100') {
+            $rows=$db->table('usuario')->select('id_usuario,nombre_usuario')->like('nombre_usuario',$q)->limit(5)->get()->getResultArray();
+            foreach($rows as $r) $results[]=['title'=>$r['nombre_usuario'],'detail'=>'Usuario','url'=>base_url('perfil_mostrar/'.$r['id_usuario'])];
+        }
+        return $this->response->setJSON(['results'=>array_slice($results,0,10)]);
+    }
+
     public function perfilMostrar(int $id)
     {
         if ($id !== (int)session('id') && (int)session('rol') !== 100) return redirect()->to('inicio')->with('error','No tiene permiso para consultar ese perfil.');
         $usuario=(new usuarioModel())->select('usuario.id_usuario, usuario.nombre_usuario, usuario.id_ueb, rol.nombre_rol, ueb.nombre_ueb')
             ->join('rol','rol.id_rol=usuario.id_rol')->join('ueb','ueb.id_ueb=usuario.id_ueb','left')->find($id);
         if(!$usuario) return redirect()->to('inicio')->with('error','El usuario no existe.');
-        $d=$this->layout(); $d+=['titulo'=>'Mi perfil','usuarioPerfil'=>$usuario];
+        $fotos=glob(FCPATH.'img/personas/usuario_'.$id.'.*') ?: []; $fotoPerfil=$fotos?basename($fotos[0]):'muestra.png';
+        $d=$this->layout(); $d+=['titulo'=>'Mi perfil','usuarioPerfil'=>$usuario,'fotoPerfil'=>$fotoPerfil];
         return view('modulo/perfil',$d);
     }
 
@@ -340,7 +366,8 @@ class getModulo extends BaseController
         if ($id !== (int)session('id') && (int)session('rol') !== 100) return redirect()->to('inicio')->with('error','No tiene permiso para editar ese perfil.');
         $usuario=(new usuarioModel())->find($id);
         if(!$usuario) return redirect()->to('inicio')->with('error','El usuario no existe.');
-        $d=$this->layout(); $d+=['titulo'=>'Editar perfil','usuarioPerfil'=>$usuario];
+        $fotos=glob(FCPATH.'img/personas/usuario_'.$id.'.*') ?: []; $fotoPerfil=$fotos?basename($fotos[0]):'muestra.png';
+        $d=$this->layout(); $d+=['titulo'=>'Editar perfil','usuarioPerfil'=>$usuario,'fotoPerfil'=>$fotoPerfil];
         return view('modulo/perfil_formulario',$d);
     }
 
@@ -358,6 +385,22 @@ class getModulo extends BaseController
         if(!$this->validate($rules)) return redirect()->back()->withInput()->with('errors',$this->validator->getErrors());
         $data=['nombre_usuario'=>trim((string)$this->request->getPost('nombre_usuario'))];
         if($password!=='') $data['contrasena']=$model->hashear($password);
+        $foto=$this->request->getFile('foto_perfil');
+        if($foto && $foto->getError()!==UPLOAD_ERR_NO_FILE) {
+            $mime=$foto->getMimeType();
+            $extensiones=['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp'];
+            if(!$foto->isValid() || !$foto->isImage() || !isset($extensiones[$mime]) || $foto->getSize()>2097152)
+                return redirect()->back()->withInput()->with('errors',['foto_perfil'=>'La foto debe ser JPG, PNG o WEBP y no superar 2 MB.']);
+            $directorio=FCPATH.'img/personas';
+            if(!is_dir($directorio) && !mkdir($directorio,0755,true) && !is_dir($directorio))
+                return redirect()->back()->with('error','No se pudo preparar el directorio de fotos.');
+            $nombreFoto='usuario_'.$id.'.'.$extensiones[$mime];
+            if(!$foto->move($directorio,$nombreFoto,true))
+                return redirect()->back()->with('error','No se pudo guardar la foto de perfil.');
+            foreach(glob($directorio.'/usuario_'.$id.'.*') ?: [] as $anterior)
+                if(basename($anterior)!==$nombreFoto) @unlink($anterior);
+            if($id===(int)session('id')) session()->set('foto',$nombreFoto);
+        }
         if(!$model->update($id,$data)) return redirect()->back()->withInput()->with('errors',$model->errors());
         $auditData=$data; unset($auditData['contrasena']);
         (new auditoriaModel())->registrar((int)session('id'),'UPDATE','usuario',['id'=>$id,'perfil'=>true,'antes'=>['nombre_usuario'=>$antes['nombre_usuario']],'despues'=>$auditData]);
