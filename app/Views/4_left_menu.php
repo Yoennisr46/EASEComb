@@ -168,7 +168,8 @@
                   <p>Precios de combustible</p>
                 </a>
               </li>
-              <li class="nav-item">
+              <?php if (in_array((string)$rolUsuario, ['100','1'], true)): ?>
+<li class="nav-item">
                 <a href="<?= base_url('usuario_mostrar') ?>" class="nav-link">
                   <i class="nav-icon fas fa-angle-right"></i>
                   <p>Usuarios y roles</p>
@@ -180,6 +181,7 @@
                   <p>Administrar roles</p>
                 </a>
               </li>
+<?php endif; ?>
             </ul>
           </li>
         <?php endif; ?>
