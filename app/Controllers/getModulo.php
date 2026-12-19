@@ -199,12 +199,26 @@ class getModulo extends BaseController
             if($q->countAllResults()>0) return redirect()->back()->withInput()->with('errors',[$col=>'El valor ya está registrado.']);
         }
         if($mod==='ueb' && !$id) $data['activo']=1;
-        if($mod==='tarjeta') { $veh=$db->table('vehiculo')->where('id_vehiculo',$data['id_vehiculo'])->get()->getRowArray(); if(!$veh || (int)$veh['id_ueb']!==(int)$data['id_ueb']) return redirect()->back()->withInput()->with('errors',['id_ueb'=>'La UEB debe coincidir con la asignada al vehículo.']); }
+        if($mod==='tarjeta') {
+            $veh=$db->table('vehiculo')->where('id_vehiculo',$data['id_vehiculo'])->get()->getRowArray();
+            if(!$veh || (int)$veh['id_ueb']!==(int)$data['id_ueb']) return redirect()->back()->withInput()->with('errors',['id_ueb'=>'La UEB debe coincidir con la asignada al vehículo.']);
+            if(($data['estado']??'')==='ACTIVA') {
+                $q=$db->table('tarjeta')->where('id_vehiculo',$data['id_vehiculo'])->where('estado','ACTIVA');
+                if($id) $q->where('id_tarjeta !=',$id);
+                if($q->countAllResults()>0) return redirect()->back()->withInput()->with('errors',['id_vehiculo'=>'El vehículo ya tiene una tarjeta activa asignada.']);
+            }
+        }
         if($mod==='viaje' && !empty($data['fecha_llegada']) && strtotime($data['fecha_llegada'])<strtotime($data['fecha_salida'])) return redirect()->back()->withInput()->with('errors',['fecha_llegada'=>'La llegada no puede ser anterior a la salida.']);
         $before=$id?$db->table($table)->where($pk,$id)->get()->getRowArray():null;
-        $ok=$id?$db->table($table)->where($pk,$id)->update($data):$db->table($table)->insert($data);
+        if($mod==='viaje' && !$id) {
+            try { $newId=(new viajeModel())->registrar($data); }
+            catch(\\Throwable $e) { return redirect()->back()->withInput()->with('error',$e->getMessage()); }
+            $ok=(bool)$newId;
+        } else {
+            $ok=$id?$db->table($table)->where($pk,$id)->update($data):$db->table($table)->insert($data);
+            $newId=$id??$db->insertID();
+        }
         if(!$ok) return redirect()->back()->withInput()->with('error','No se pudo guardar el registro. Verifique los datos y las relaciones.');
-        $newId=$id??$db->insertID();
         (new auditoriaModel())->registrar((int)session('id'),$id?'UPDATE':'INSERT',$table,['id'=>$newId,'antes'=>$before,'datos'=>$data]);
         return redirect()->to($mod.'_mostrar')->with('mensaje','Registro '.($id?'actualizado':'creado').' correctamente.');
     }
