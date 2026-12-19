@@ -130,11 +130,13 @@ class getChofer extends Controller
         }
 
         $datosUpdate = [
-            'nombre_completo'    => $this->request->getPost('nombre_completo'),
-            'carnet_identidad'   => $this->request->getPost('carnet_identidad'),
-            'licencia_conduccion'=> $this->request->getPost('licencia_conduccion') ?: null,
-            'id_ueb'             => $this->request->getPost('id_ueb') ?: null,
-            'activo'             => (int) ($tdate($id, $datosUpdate)) {
+            'nombre_completo'     => trim((string) $this->request->getPost('nombre_completo')),
+            'carnet_identidad'    => trim((string) $this->request->getPost('carnet_identidad')),
+            'licencia_conduccion' => $this->request->getPost('licencia_conduccion') ?: null,
+            'id_ueb'              => $this->request->getPost('id_ueb') ?: null,
+        ];
+
+        if (!$choferModel->update($id, $datosUpdate)) {
             return redirect()->back()->withInput()->with('errors', $choferModel->errors());
         }
 
