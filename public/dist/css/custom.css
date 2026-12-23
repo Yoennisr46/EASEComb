@@ -6,8 +6,8 @@
   border-radius: 10px;
   color: white;
   margin: 0 auto;
-  background: #fff5;
-  padding: 1rem;
+  background: rgba(8,20,45,.55);
+  padding: 1.5rem 1rem;
   align-content: center;
 }
 
@@ -34,10 +34,12 @@
 }
 
 .bg-fixed{
-  background-image: url("../img/surtido-con-libros-y-fondo-oscuro-1.jpg");
+  background-image: url("../img/login-fondo.jpg");
   background-repeat:no-repeat;
   background-attachment: scroll;
   background-size: cover;
+  background-position: center bottom;
+  background-color: #0b1a33;
 }
 
 .bg-container{
@@ -52,3 +54,15 @@
 .alignment{
   text-justify: left;
 }
+
+/* Login */
+.bg-container{ min-height: 100vh; height: auto; }
+.login-logo{ max-height:90px; max-width:260px; width:100%; height:auto; object-fit:contain;
+  background:#fff; border-radius:6px; padding:5px; }
+.form-container .form-label{ color:#fff; font-size:.85rem; margin-bottom:.2rem; display:block; text-align:left; }
+.form-container .input-group-text{ background: rgba(255,255,255,.12); border-color:#fff5; color:#fff; cursor:default; }
+.form-container .input-group-text.toggle-pass{ cursor:pointer; }
+.form-container .form-control{ background: rgba(255,255,255,.12); border-color:#fff5; color:#fff; }
+.form-container .form-control:focus{ background: rgba(255,255,255,.2); border-color:#ffc107; box-shadow:0 0 0 .2rem rgba(255,193,7,.25); }
+.form-container .form-control::placeholder{ color:#ffffffa0; }
+.form-container .form-control:-webkit-autofill{ -webkit-text-fill-color:#fff; transition: background-color 9999s ease-in-out 0s; }
