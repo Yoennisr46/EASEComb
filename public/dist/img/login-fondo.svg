@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#07131f"/>
+      <stop offset="0.45" stop-color="#0f2a43"/>
+      <stop offset="0.72" stop-color="#1d5a5a"/>
+      <stop offset="0.86" stop-color="#d98a3d"/>
+      <stop offset="1" stop-color="#f2b45a"/>
+    </linearGradient>
+    <radialGradient id="sol" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffd58a" stop-opacity="0.95"/>
+      <stop offset="0.35" stop-color="#f2994a" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#f2994a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="asfalto" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#27323d"/>
+      <stop offset="1" stop-color="#070b10"/>
+    </linearGradient>
+    <linearGradient id="loma1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#143a3a"/><stop offset="1" stop-color="#0a1f26"/>
+    </linearGradient>
+    <linearGradient id="loma2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d2b30"/><stop offset="1" stop-color="#06141b"/>
+    </linearGradient>
+    <filter id="blur"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="blurBig"><feGaussianBlur stdDeviation="24"/></filter>
+  </defs>
+
+  <rect width="1920" height="1080" fill="url(#cielo)"/>
+
+  <!-- estrellas -->
+  <g fill="#fff" opacity="0.7">
+    <circle cx="140" cy="90" r="1.6"/><circle cx="380" cy="160" r="1.2"/><circle cx="610" cy="60" r="1.8"/>
+    <circle cx="820" cy="190" r="1.2"/><circle cx="1010" cy="110" r="1.5"/><circle cx="1260" cy="70" r="1.7"/>
+    <circle cx="1490" cy="170" r="1.2"/><circle cx="1700" cy="95" r="1.8"/><circle cx="1840" cy="210" r="1.3"/>
+    <circle cx="260" cy="260" r="1.1"/><circle cx="930" cy="280" r="1.1"/><circle cx="1570" cy="300" r="1.1"/>
+  </g>
+
+  <!-- resplandor del horizonte -->
+  <ellipse cx="960" cy="700" rx="760" ry="240" fill="url(#sol)"/>
+  <circle cx="960" cy="705" r="92" fill="#ffe0a3" opacity="0.9"/>
+
+  <!-- lomas lejanas -->
+  <path d="M0 720 C 200 660 340 690 520 665 C 720 640 820 700 1010 676 C 1220 650 1380 700 1560 668 C 1700 645 1820 680 1920 662 L1920 1080 L0 1080 Z" fill="url(#loma2)"/>
+  <path d="M0 770 C 180 735 360 760 560 742 C 760 724 900 770 1100 748 C 1300 728 1500 772 1700 744 C 1790 732 1860 748 1920 740 L1920 1080 L0 1080 Z" fill="url(#loma1)"/>
+
+  <!-- luces de ciudad lejana -->
+  <g fill="#ffd58a" opacity="0.8">
+    <rect x="300" y="736" width="3" height="3"/><rect x="318" y="740" width="3" height="3"/><rect x="336" y="734" width="3" height="3"/>
+    <rect x="1480" y="738" width="3" height="3"/><rect x="1502" y="742" width="3" height="3"/><rect x="1526" y="736" width="3" height="3"/>
+    <rect x="1548" y="741" width="3" height="3"/><rect x="620" y="752" width="3" height="3"/><rect x="644" y="749" width="3" height="3"/>
+  </g>
+
+  <!-- carretera en perspectiva -->
+  <path d="M900 770 L1020 770 L1700 1080 L220 1080 Z" fill="url(#asfalto)"/>
+  <path d="M900 770 L1020 770 L1050 790 L870 790 Z" fill="#3b4a58" opacity="0.5"/>
+  <!-- bordes -->
+  <path d="M900 770 L880 770 L160 1080 L220 1080 Z" fill="#e9eef2" opacity="0.55"/>
+  <path d="M1020 770 L1040 770 L1760 1080 L1700 1080 Z" fill="#e9eef2" opacity="0.55"/>
+  <!-- línea central discontinua -->
+  <g fill="#f5d36b">
+    <path d="M957 772 L963 772 L965 790 L955 790 Z"/>
+    <path d="M953 812 L967 812 L972 846 L948 846 Z"/>
+    <path d="M946 880 L974 880 L984 944 L936 944 Z"/>
+    <path d="M931 992 L989 992 L1010 1080 L910 1080 Z"/>
+  </g>
+
+  <!-- surtidor junto a la carretera -->
+  <g transform="translate(1440 560)">
+    <rect x="-70" y="270" width="140" height="14" rx="4" fill="#03070a"/>
+    <rect x="-52" y="40" width="104" height="236" rx="10" fill="#05090d"/>
+    <rect x="-52" y="40" width="104" height="236" rx="10" fill="none" stroke="#f2b45a" stroke-opacity="0.35" stroke-width="3"/>
+    <rect x="-38" y="58" width="76" height="52" rx="6" fill="#274a63"/>
+    <rect x="-38" y="58" width="76" height="52" rx="6" fill="#ffd58a" opacity="0.22"/>
+    <rect x="-38" y="126" width="76" height="10" rx="3" fill="#f2b45a" opacity="0.85"/>
+    <rect x="-38" y="146" width="76" height="10" rx="3" fill="#f2b45a" opacity="0.45"/>
+    <path d="M52 80 C 96 80 96 150 84 190 C 80 206 66 206 66 190" fill="none" stroke="#05090d" stroke-width="9" stroke-linecap="round"/>
+    <rect x="58" y="184" width="22" height="30" rx="5" fill="#05090d"/>
+    <rect x="-60" y="14" width="120" height="30" rx="8" fill="#05090d"/>
+    <rect x="-60" y="14" width="120" height="30" rx="8" fill="none" stroke="#f2b45a" stroke-opacity="0.5" stroke-width="3"/>
+    <ellipse cx="0" cy="290" rx="130" ry="18" fill="#f2b45a" opacity="0.12" filter="url(#blur)"/>
+  </g>
+
+  <!-- gota de combustible luminosa -->
+  <g transform="translate(250 230)" opacity="0.95">
+    <path d="M0 -120 C 70 -30 110 30 110 80 C 110 142 60 180 0 180 C -60 180 -110 142 -110 80 C -110 30 -70 -30 0 -120 Z"
+          fill="#f2b45a" opacity="0.30" filter="url(#blurBig)"/>
+    <path d="M0 -96 C 56 -24 88 24 88 64 C 88 114 48 144 0 144 C -48 144 -88 114 -88 64 C -88 24 -56 -24 0 -96 Z"
+          fill="none" stroke="#ffe0a3" stroke-width="5" opacity="0.8"/>
+    <path d="M-34 70 C -34 96 -16 112 8 116" fill="none" stroke="#ffe0a3" stroke-width="6" stroke-linecap="round" opacity="0.8"/>
+  </g>
+
+  <!-- viñeta para legibilidad del formulario -->
+  <rect width="1920" height="1080" fill="#02070c" opacity="0.28"/>
+</svg>

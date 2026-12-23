@@ -1,124 +1,96 @@
 <!DOCTYPE html>
 <html lang="es">
-<meta http-equiv="content-type" content="text/html;charset=utf-8" />
 <head>
-    <link rel="stylesheet" href="<?= base_url('dist/css/bootstrap.min.css') ?>">
-    <link rel="stylesheet" href="<?= base_url('dist/css/custom.css') ?>">
-    <link rel="icon" href="<?= base_url('img/logo-ease.jpg') ?>">
-    <link rel="stylesheet" href="<?= base_url('plugins/fontawesome-free/css/all.min.css') ?>">
-    <link rel="stylesheet" href="<?= base_url('plugins/sweetalert2-theme-bootstrap-4/bootstrap-4.min.css') ?>">
-    <link rel="stylesheet" href="<?= base_url('dist/css/adminlte.min.css') ?>">
-    <title>Login — EASE Combustible</title>
+    <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — EASE Combustible</title>
+    <link rel="icon" href="<?= base_url('img/logo-ease.jpg') ?>">
+    <link rel="stylesheet" href="<?= base_url('dist/css/bootstrap.min.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('plugins/fontawesome-free/css/all.min.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('dist/css/custom.css') ?>">
 </head>
 <body>
 
-<form method="POST" action="<?= site_url('acceder') ?>" class="bg-container bg-fixed">
+<form method="POST" action="<?= site_url('acceder') ?>" class="bg-container bg-fixed" autocomplete="off">
     <?= csrf_field(); ?>
-    <div class="form-container glass-fx">
+    <div class="form-container glass-effect">
 
         <?php if (session('login_error')): ?>
-            <div class="alert alert-danger alert-dismissible">
-                <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
-                <h5><i class="icon fas fa-ban"></i> Acceso denegado</h5>
-                <?= is_string(session('login_error')) && session('login_error') !== true
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <h6 class="alert-heading mb-1"><i class="fas fa-ban"></i> Acceso denegado</h6>
+                <?= is_string(session('login_error'))
                     ? esc(session('login_error'))
                     : 'Usuario o contraseña incorrectos.' ?>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
             </div>
         <?php endif; ?>
 
         <?php if (session('success')): ?>
-            <div class="alert alert-success alert-dismissible">
-                <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
-                <h5><i class="icon fas fa-check"></i> ¡Éxito!</h5>
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <h6 class="alert-heading mb-1"><i class="fas fa-check"></i> ¡Éxito!</h6>
                 <?= esc(session('success')) ?>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
             </div>
         <?php endif; ?>
 
         <?php if (session('mensaje')): ?>
-            <div class="alert alert-info alert-dismissible">
-                <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
-                <h5><i class="icon fas fa-info"></i> Aviso</h5>
+            <div class="alert alert-info alert-dismissible fade show" role="alert">
+                <h6 class="alert-heading mb-1"><i class="fas fa-info-circle"></i> Aviso</h6>
                 <?= esc(session('mensaje')) ?>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
             </div>
         <?php endif; ?>
 
-        <div class="container">
-            <div class="container text-center">
-                <div class="text-center form-floating">
-                    <img src="<?= base_url('img/logo-ease.jpg') ?>"
-                         style="max-height:90px;max-width:260px;width:100%;height:auto;object-fit:contain;background:#fff;border-radius:6px;padding:5px;" alt="EASE">
-                </div>
-                <h2 class="form-floating text-center">EASE Combustible</h2>
-                <p class="text-light mb-4"><small>Control del consumo de combustibles</small></p>
+        <div class="container text-center">
+            <img src="<?= base_url('img/logo-ease.jpg') ?>" class="login-logo mb-2" alt="EASE">
+            <h2>EASE Combustible</h2>
+            <p class="text-light mb-4"><small>Control del consumo de combustibles</small></p>
 
-                <div class="form-floating mb-2 input-group">
-                    <i class="input-group-text fas fa-user bg-transparent text-light"></i>
-                    <input type="text" name="username" id="user" required
-                           value="<?= old('username') ?>"
-                           class="form-control bg-transparent input-style margin-top-3"
-                           placeholder="Usuario" autocomplete="OFF">
-                    <label for="user" style="margin-left:2rem;">Usuario</label>
-                </div>
+            <label for="user" class="form-label">Usuario</label>
+            <div class="input-group mb-3">
+                <span class="input-group-text"><i class="fas fa-user"></i></span>
+                <input type="text" name="username" id="user" required autofocus
+                       value="<?= esc(old('username') ?? '') ?>"
+                       class="form-control input-style" placeholder="Usuario" autocomplete="off">
+            </div>
 
-                <div class="form-floating mb-2 input-group">
-                    <i class="input-group-text fas fa-lock bg-transparent text-light"></i>
-                    <input type="password" name="password" id="pass" required
-                           class="form-control bg-transparent input-style margin-top-3"
-                           placeholder="Contraseña" autocomplete="OFF">
-                    <label for="pass" style="margin-left:2rem;">Contraseña</label>
-                    <span class="input-group-text bg-transparent" onclick="Vista_form();">
-                        <i class="fas fa-eye text-light" id="ver"></i>
-                        <i class="fas fa-eye-slash text-light" id="ocultar" style="display:none;"></i>
-                    </span>
-                </div>
+            <label for="pass" class="form-label">Contraseña</label>
+            <div class="input-group mb-3">
+                <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                <input type="password" name="password" id="pass" required
+                       class="form-control input-style" placeholder="Contraseña" autocomplete="off">
+                <span class="input-group-text toggle-pass" id="toggle-pass" role="button" title="Mostrar/ocultar contraseña">
+                    <i class="fas fa-eye" id="ver"></i>
+                    <i class="fas fa-eye-slash" id="ocultar" style="display:none;"></i>
+                </span>
+            </div>
 
-                <div class="text-center mt-3">
-                    <button type="submit" name="login_btn"
-                            class="fas fa-door-open shadow mb-2 btn btn-lg btn-outline-light">
-                        Acceder
-                    </button>
-                </div>
+            <div class="text-center mt-3">
+                <button type="submit" name="login_btn" class="shadow mb-2 btn btn-lg btn-outline-light">
+                    <i class="fas fa-door-open"></i> Acceder
+                </button>
+            </div>
 
-                <div class="text-center mt-4">
-                    <small class="text-light">
-                        <i class="fas fa-info-circle"></i>
-                        Sistema de control de combustible — EASE Guantánamo
-                    </small>
-                    <br>
-                    <small class="text-light">
-                        <i class="fas fa-shield-alt"></i>
-                        Acceso restringido a personal autorizado
-                    </small>
-                </div>
+            <div class="text-center mt-4">
+                <small class="text-light"><i class="fas fa-info-circle"></i> Sistema de control de combustible — EASE Guantánamo</small><br>
+                <small class="text-light"><i class="fas fa-shield-alt"></i> Acceso restringido a personal autorizado</small>
             </div>
         </div>
     </div>
 </form>
 
-<script src="<?= base_url('plugins/bootstrap/js/bootstrap.min.js') ?>"></script>
-<script src=""></script>
-<script src=""></script>
-<script src="<?= base_url('plugins/jquery/jquery.min.js') ?>"></script>
-<script src="<?= base_url('plugins/bootstrap/js/bootstrap.bundle.min.js') ?>"></script>
-<script src="<?= base_url('dist/js/adminlte.min.js') ?>"></script>
-<script src="<?= base_url('plugins/sweetalert2/sweetalert2.min.js') ?>"></script>
-
+<script src="<?= base_url('dist/js/bootstrap.bundle.min.js') ?>"></script>
 <script>
 function Vista_form() {
-    var x  = document.getElementById("pass");
-    var ver = document.getElementById("ver");
-    var oc  = document.getElementById("ocultar");
-    if (x.type === "password") {
-        x.type = "text";
-        ver.style.display = "none";
-        oc.style.display = "inline";
-    } else {
-        x.type = "password";
-        ver.style.display = "inline";
-        oc.style.display = "none";
-    }
+    var x = document.getElementById('pass');
+    var ver = document.getElementById('ver');
+    var oc = document.getElementById('ocultar');
+    var visible = x.type === 'password';
+    x.type = visible ? 'text' : 'password';
+    ver.style.display = visible ? 'none' : 'inline';
+    oc.style.display = visible ? 'inline' : 'none';
 }
+document.getElementById('toggle-pass').addEventListener('click', Vista_form);
 </script>
 </body>
 </html>
