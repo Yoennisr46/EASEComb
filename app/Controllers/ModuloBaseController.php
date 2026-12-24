@@ -103,7 +103,7 @@ abstract class ModuloBaseController extends BaseController
     {
         $db=\Config\Database::connect();
         return match($source) {
-            'vehiculos' => array_column($db->table('vehiculo')->select("id_vehiculo, CONCAT(chapa,' - ',marca,' ',modelo) AS etiqueta")->where('activo',1)->orderBy('chapa')->get()->getResultArray(),'etiqueta','id_vehiculo'),
+            'vehiculos' => array_column($db->table('vehiculo')->select("id_vehiculo, CONCAT(chapa,' - ',marca,' ',modelo,' (',IF(tipo_combustible='Diesel','Diésel','Gasolina'),')') AS etiqueta")->where('activo',1)->orderBy('chapa')->get()->getResultArray(),'etiqueta','id_vehiculo'),
             'uebs' => array_column($db->table('ueb')->select('id_ueb,nombre_ueb')->where('activo',1)->orderBy('nombre_ueb')->get()->getResultArray(),'nombre_ueb','id_ueb'),
             'choferes' => array_column($db->table('chofer')->select('id_chofer,nombre_completo')->where('activo',1)->orderBy('nombre_completo')->get()->getResultArray(),'nombre_completo','id_chofer'),
             'tarjetas' => array_column(
@@ -140,6 +140,7 @@ abstract class ModuloBaseController extends BaseController
                     tarjeta.numero_tarjeta,
                     tarjeta_destino.numero_tarjeta AS tarjeta_destino_numero,
                     vehiculo.chapa,
+                    vehiculo.tipo_combustible AS vehiculo_tipo_combustible,
                     tipo_movimiento.nombre AS tipo_nombre,
                     chofer.nombre_completo AS chofer_nombre
                 ')
@@ -165,7 +166,7 @@ abstract class ModuloBaseController extends BaseController
                     ->join('rol r','r.id_rol=u.id_rol')->join('ueb ue','ue.id_ueb=u.id_ueb','left');
             } elseif ($mod==='viaje') {
                 $query=$db->table('viaje vi')->select('
-                    vi.id_viaje, v.chapa, c.nombre_completo AS chofer_nombre,
+                    vi.id_viaje, v.chapa, v.tipo_combustible AS vehiculo_tipo_combustible, c.nombre_completo AS chofer_nombre,
                     u.nombre_ueb, vi.fecha_salida, vi.fecha_llegada,
                     vi.origen, vi.destino, vi.kilometros_recorridos,
                     vi.carga_transportada_t
@@ -467,8 +468,8 @@ abstract class ModuloBaseController extends BaseController
         if(mb_strlen($q)<2) return $this->response->setJSON(['results'=>[]]);
         $db=\Config\Database::connect();
         $like='%'.$q.'%'; $results=[];
-        $rows=$db->table('vehiculo')->select('id_vehiculo,chapa,marca,modelo')->groupStart()->like('chapa',$q)->orLike('marca',$q)->orLike('modelo',$q)->groupEnd()->limit(5)->get()->getResultArray();
-        foreach($rows as $r) $results[]=['title'=>$r['chapa'],'detail'=>'Vehículo · '.trim(($r['marca']??'').' '.($r['modelo']??'')),'url'=>base_url('vehiculo_editar/'.$r['id_vehiculo'])];
+        $rows=$db->table('vehiculo')->select('id_vehiculo,chapa,marca,modelo,tipo_combustible')->groupStart()->like('chapa',$q)->orLike('marca',$q)->orLike('modelo',$q)->groupEnd()->limit(5)->get()->getResultArray();
+        foreach($rows as $r) $results[]=['title'=>$r['chapa'],'detail'=>'Vehículo · '.trim(($r['marca']??'').' '.($r['modelo']??'')).' · '.($r['tipo_combustible']==='Diesel'?'Diésel':'Gasolina'),'url'=>base_url('vehiculo_editar/'.$r['id_vehiculo'])];
         $rows=$db->table('tarjeta')->select('id_tarjeta,numero_tarjeta,estado')->like('numero_tarjeta',$q)->limit(5)->get()->getResultArray();
         foreach($rows as $r) $results[]=['title'=>$r['numero_tarjeta'],'detail'=>'Tarjeta magnética · '.$r['estado'],'url'=>base_url(((int)session('rol')>=80?'tarjeta_editar/'.$r['id_tarjeta']:'tarjeta_mostrar'))];
         $rows=$db->table('chofer')->select('id_chofer,nombre_completo,carnet_identidad')->groupStart()->like('nombre_completo',$q)->orLike('carnet_identidad',$q)->groupEnd()->limit(5)->get()->getResultArray();

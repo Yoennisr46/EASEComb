@@ -190,6 +190,7 @@ class viajeModel extends Model
             ->select('
                 v.chapa,
                 v.tipo_vehiculo,
+                v.tipo_combustible,
                 v.marca,
                 v.modelo,
                 u.nombre_ueb,

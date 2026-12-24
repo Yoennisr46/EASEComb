@@ -339,7 +339,7 @@ if ($nombreCabecera === '') {
                       <td><small><?= date('d/m H:i', strtotime($m['fecha_hora'])) ?></small></td>
                       <td>
                         <strong><?= esc($m['chapa']) ?></strong><br>
-                        <small class="text-muted"><?= esc(($m['tipo_combustible'] ?? '') === 'Diesel' ? 'Diésel' : 'Gasolina') ?></small>
+                        <span class="badge badge-<?= ($m['vehiculo_tipo_combustible'] ?? '') === 'Diesel' ? 'primary' : 'warning' ?>"><?= ($m['vehiculo_tipo_combustible'] ?? '') === 'Diesel' ? 'Diésel' : 'Gasolina' ?></span>
                       </td>
                       <td><small><?= esc($m['tipo']) ?></small></td>
                       <td class="text-right"><?= number_format($m['litros'], 2) ?> L</td>
@@ -433,7 +433,7 @@ if ($nombreCabecera === '') {
                   ?>
                     <tr>
                       <td><small><?= date('d/m H:i', strtotime($v['fecha_salida'])) ?></small></td>
-                      <td><strong><?= esc($v['chapa']) ?></strong></td>
+                      <td><strong><?= esc($v['chapa']) ?></strong><br><span class="badge badge-<?= ($v['vehiculo_tipo_combustible'] ?? '') === 'Diesel' ? 'primary' : 'warning' ?>"><?= ($v['vehiculo_tipo_combustible'] ?? '') === 'Diesel' ? 'Diésel' : 'Gasolina' ?></span></td>
                       <td>
                         <small>
                           <?= esc($v['origen']) ?>

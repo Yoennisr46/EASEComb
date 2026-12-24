@@ -126,7 +126,8 @@ class getInicio extends BaseController
         // ============================================================
         $ultimosMovimientos = $db->table('movimiento_combustible m')
             ->select('m.id_movimiento, m.fecha_hora, m.litros, m.importe, m.estado,
-                      v.chapa, m.tipo_combustible,
+                      v.chapa, v.tipo_combustible AS vehiculo_tipo_combustible,
+                      m.tipo_combustible,
                       c.nombre_completo AS chofer,
                       tm.nombre AS tipo')
             ->join('tarjeta t',          't.id_tarjeta = m.id_tarjeta')
@@ -143,7 +144,8 @@ class getInicio extends BaseController
         $ultimosViajes = $db->table('viaje vi')
             ->select('vi.id_viaje, vi.fecha_salida, vi.fecha_llegada,
                       vi.origen, vi.destino, vi.kilometros_recorridos,
-                      v.chapa, c.nombre_completo AS chofer')
+                      v.chapa, v.tipo_combustible AS vehiculo_tipo_combustible,
+                      c.nombre_completo AS chofer')
             ->join('vehiculo v', 'v.id_vehiculo = vi.id_vehiculo')
             ->join('chofer c',   'c.id_chofer   = vi.id_chofer', 'left')
             ->orderBy('vi.fecha_salida', 'DESC')

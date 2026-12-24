@@ -2,7 +2,7 @@
 <?php
 $columnas = [
     'ueb' => ['nombre_ueb'=>'Unidad empresarial','codigo_reeup'=>'Código REEUP','activo'=>'Estado'],
-    'tarjeta' => ['numero_tarjeta'=>'Tarjeta magnética','vehiculo'=>'Vehículo','tipo_combustible'=>'Combustible','ueb'=>'UEB','estado'=>'Estado','saldo_litros'=>'Saldo (L)','saldo_importe'=>'Saldo (CUP)'],
+    'tarjeta' => ['numero_tarjeta'=>'Tarjeta magnética','vehiculo'=>'Vehículo','ueb'=>'UEB','estado'=>'Estado','saldo_litros'=>'Saldo (L)','saldo_importe'=>'Saldo (CUP)'],
     'movimiento' => ['fecha_hora'=>'Fecha y hora','tipo_combustible'=>'Combustible','numero_tarjeta'=>'Tarjeta','chapa'=>'Vehículo','tipo_nombre'=>'Tipo de movimiento','chofer_nombre'=>'Chofer','tarjeta_destino_numero'=>'Tarjeta destino','litros'=>'Litros','importe'=>'Importe (CUP)','estado'=>'Estado'],
     'viaje' => ['chapa'=>'Vehículo','chofer_nombre'=>'Chofer','nombre_ueb'=>'UEB','fecha_salida'=>'Salida','fecha_llegada'=>'Llegada','origen'=>'Origen','destino'=>'Destino','kilometros_recorridos'=>'Kilómetros','carga_transportada_t'=>'Carga (t)'],
     'cierre' => ['periodo'=>'Periodo','nombre_ueb'=>'UEB','fecha_cierre'=>'Fecha de cierre','nombre_usuario'=>'Cerrado por','estado'=>'Estado'],

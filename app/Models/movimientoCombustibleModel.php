@@ -251,6 +251,7 @@ class movimientoCombustibleModel extends Model
                 t.numero_tarjeta,
                 td.numero_tarjeta AS tarjeta_destino_numero,
                 v.chapa,
+                v.tipo_combustible AS vehiculo_tipo_combustible,
                 tm.nombre AS tipo_nombre,
                 c.nombre_completo AS chofer_nombre,
                 u.nombre_usuario AS registrado_por

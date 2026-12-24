@@ -38,7 +38,7 @@
             <thead>
               <tr>
                 <th>Fecha y hora</th>
-                <th>Combustible</th>
+                <th>Combustible registrado</th>
                 <th>Tarjeta</th>
                 <th>Vehículo</th>
                 <th>Tipo</th>
@@ -57,7 +57,7 @@
                   <td><?= esc(date('d/m/Y H:i', strtotime($fila['fecha_hora']))) ?></td>
                   <td><span class="badge badge-<?= $fila['tipo_combustible'] === 'Diesel' ? 'primary' : 'warning' ?>"><?= esc($fila['tipo_combustible'] === 'Diesel' ? 'Diésel' : 'Gasolina') ?></span></td>
                   <td><strong><?= esc($fila['numero_tarjeta']) ?></strong></td>
-                  <td><?= esc($fila['chapa']) ?></td>
+                  <td><strong><?= esc($fila['chapa']) ?></strong><br><span class="badge badge-<?= ($fila['vehiculo_tipo_combustible'] ?? '') === 'Diesel' ? 'primary' : 'warning' ?>"><?= ($fila['vehiculo_tipo_combustible'] ?? '') === 'Diesel' ? 'Diésel' : 'Gasolina' ?></span></td>
                   <td><?= esc($fila['tipo_nombre']) ?></td>
                   <td><?= esc($fila['chofer_nombre'] ?? '—') ?></td>
                   <td><?= esc($fila['tarjeta_destino_numero'] ?? '—') ?></td>
@@ -95,7 +95,7 @@
             <tfoot>
               <tr>
                 <th>Fecha y hora</th>
-                <th>Combustible</th>
+                <th>Combustible registrado</th>
                 <th>Tarjeta</th>
                 <th>Vehículo</th>
                 <th>Tipo</th>
