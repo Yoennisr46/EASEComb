@@ -193,19 +193,35 @@ class viajeModel extends Model
      */
     public function aprobar(int $idViaje, int $idUsuario): bool
     {
-        $viaje = $this->find($idViaje);
-        if (!$viaje) throw new \RuntimeException('El viaje no existe.');
-        if (($viaje['estado_autorizacion'] ?? '') !== 'PENDIENTE') {
-            throw new \RuntimeException('Solo se pueden aprobar viajes pendientes de autorización.');
-        }
+        $db = \Config\Database::connect();
+        $db->transBegin();
+        try {
+            $viaje = $db->query(
+                'SELECT id_viaje, estado_autorizacion FROM viaje WHERE id_viaje = ? FOR UPDATE',
+                [$idViaje]
+            )->getRowArray();
 
-        return $this->update($idViaje, [
-            'estado_autorizacion' => 'APROBADO',
-            'id_usuario_autoriza' => $idUsuario,
-            'fecha_autorizacion' => date('Y-m-d H:i:s'),
-            'motivo_rechazo' => null,
-        ]);
+            if (!$viaje) throw new \RuntimeException('El viaje no existe.');
+            if ($viaje['estado_autorizacion'] !== 'PENDIENTE') {
+                throw new \RuntimeException('Solo se pueden aprobar viajes pendientes de autorización.');
+            }
+
+            $ok = $this->update($idViaje, [
+                'estado_autorizacion' => 'APROBADO',
+                'id_usuario_autoriza' => $idUsuario,
+                'fecha_autorizacion' => date('Y-m-d H:i:s'),
+                'motivo_rechazo' => null,
+            ]);
+            if (!$ok || !$db->transStatus()) throw new \RuntimeException('No se pudo aprobar el viaje.');
+
+            $db->transCommit();
+            return true;
+        } catch (\Throwable $e) {
+            $db->transRollback();
+            throw $e;
+        }
     }
+
 
     /**
      * Rechaza un viaje pendiente y conserva la justificación para auditoría.
@@ -213,19 +229,36 @@ class viajeModel extends Model
     public function rechazar(int $idViaje, int $idUsuario, string $motivo): bool
     {
         if (trim($motivo) === '') throw new \RuntimeException('Debe indicar el motivo del rechazo.');
-        $viaje = $this->find($idViaje);
-        if (!$viaje) throw new \RuntimeException('El viaje no existe.');
-        if (($viaje['estado_autorizacion'] ?? '') !== 'PENDIENTE') {
-            throw new \RuntimeException('Solo se pueden rechazar viajes pendientes de autorización.');
-        }
 
-        return $this->update($idViaje, [
-            'estado_autorizacion' => 'RECHAZADO',
-            'id_usuario_autoriza' => $idUsuario,
-            'fecha_autorizacion' => date('Y-m-d H:i:s'),
-            'motivo_rechazo' => trim($motivo),
-        ]);
+        $db = \Config\Database::connect();
+        $db->transBegin();
+        try {
+            $viaje = $db->query(
+                'SELECT id_viaje, estado_autorizacion FROM viaje WHERE id_viaje = ? FOR UPDATE',
+                [$idViaje]
+            )->getRowArray();
+
+            if (!$viaje) throw new \RuntimeException('El viaje no existe.');
+            if ($viaje['estado_autorizacion'] !== 'PENDIENTE') {
+                throw new \RuntimeException('Solo se pueden rechazar viajes pendientes de autorización.');
+            }
+
+            $ok = $this->update($idViaje, [
+                'estado_autorizacion' => 'RECHAZADO',
+                'id_usuario_autoriza' => $idUsuario,
+                'fecha_autorizacion' => date('Y-m-d H:i:s'),
+                'motivo_rechazo' => trim($motivo),
+            ]);
+            if (!$ok || !$db->transStatus()) throw new \RuntimeException('No se pudo rechazar el viaje.');
+
+            $db->transCommit();
+            return true;
+        } catch (\Throwable $e) {
+            $db->transRollback();
+            throw $e;
+        }
     }
+
 
     /**
      * Cierra un viaje y registra/descuenta su consumo normado en una transacción.
