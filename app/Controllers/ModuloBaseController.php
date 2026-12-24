@@ -143,7 +143,7 @@ abstract class ModuloBaseController extends BaseController
                 ')
                 ->join('tarjeta','tarjeta.id_tarjeta=movimiento_combustible.id_tarjeta')
                 ->join('tarjeta tarjeta_destino','tarjeta_destino.id_tarjeta=movimiento_combustible.id_tarjeta_destino','left')
-                ->join('vehiculo','vehiculo.id_vehiculo=tarjeta.id_vehiculo')
+                ->join('vehiculo','vehiculo.id_vehiculo=movimiento_combustible.id_vehiculo','left')
                 ->join('tipo_movimiento','tipo_movimiento.id_tipo_movimiento=movimiento_combustible.id_tipo_movimiento')
                 ->join('chofer','chofer.id_chofer=movimiento_combustible.id_chofer','left')
                 ->orderBy('movimiento_combustible.fecha_hora','DESC')->findAll();
@@ -158,7 +158,19 @@ abstract class ModuloBaseController extends BaseController
             $c=$this->config($mod); $title=$c['title']; $pk=$c['pk']; $actions=true;
             $db=\Config\Database::connect();
             $query=$db->table($c['table']);
-            if ($mod==='usuario') {
+            if ($mod==='tarjeta') {
+                $query=$db->table('tarjeta t')->select("
+                    t.*,
+                    v.chapa AS vehiculo,
+                    v.tipo_combustible,
+                    ue.nombre_ueb AS ueb,
+                    (SELECT s.estado FROM solicitud_desvinculacion_tarjeta s
+                     WHERE s.id_tarjeta=t.id_tarjeta AND s.estado='PENDIENTE'
+                     ORDER BY s.id_solicitud DESC LIMIT 1) AS solicitud_estado
+                ")
+                    ->join('vehiculo v','v.id_vehiculo=t.id_vehiculo','left')
+                    ->join('ueb ue','ue.id_ueb=t.id_ueb');
+            } elseif ($mod==='usuario') {
                 $query=$db->table('usuario u')->select('u.id_usuario,u.nombre_usuario,u.id_rol,r.nombre_rol,u.id_ueb,ue.nombre_ueb,u.activo')
                     ->join('rol r','r.id_rol=u.id_rol')->join('ueb ue','ue.id_ueb=u.id_ueb','left');
             } elseif ($mod==='viaje') {
@@ -166,15 +178,21 @@ abstract class ModuloBaseController extends BaseController
                     vi.id_viaje, v.chapa, v.tipo_combustible AS vehiculo_tipo_combustible, c.nombre_completo AS chofer_nombre,
                     u.nombre_ueb, vi.fecha_salida, vi.fecha_llegada,
                     vi.origen, vi.destino, vi.kilometros_recorridos,
-                    vi.carga_transportada_t, mc.litros AS litros_consumidos
+                    vi.carga_transportada_t, vi.estado_autorizacion, vi.motivo_rechazo,
+                    vi.id_usuario_registra, vi.fecha_autorizacion,
+                    ua.nombre_usuario AS autorizado_por, ur.nombre_usuario AS solicitado_por,
+                    mc.litros AS litros_consumidos
                 ')
                     ->join('vehiculo v','v.id_vehiculo=vi.id_vehiculo')
                     ->join('chofer c','c.id_chofer=vi.id_chofer','left')
                     ->join('ueb u','u.id_ueb=vi.id_ueb')
+                    ->join('usuario ua','ua.id_usuario=vi.id_usuario_autoriza','left')
+                    ->join('usuario ur','ur.id_usuario=vi.id_usuario_registra','left')
                     ->join('movimiento_combustible mc','mc.id_viaje=vi.id_viaje AND mc.estado=\'APROBADO\'','left');
             }
             if ($mod==='tarjeta' && $this->request->getGet('estado')) $query->where('estado',$this->request->getGet('estado'));
             if ($mod==='viaje' && $this->request->getGet('estado')==='abiertos') $query->where('vi.fecha_llegada',null);
+            if ($mod==='viaje' && $this->request->getGet('estado')==='pendientes') $query->where('vi.estado_autorizacion','PENDIENTE');
             $orden=$mod==='viaje'?'vi.id_viaje':$pk;
             $rows=$query->orderBy($orden,'DESC')->get()->getResultArray();
             if ($mod==='tarjeta') foreach($rows as &$r) {
@@ -184,7 +202,9 @@ abstract class ModuloBaseController extends BaseController
                 $r['ueb']=$db->table('ueb')->select('nombre_ueb')->where('id_ueb',$r['id_ueb'])->get()->getRow('nombre_ueb');
             }
         }
-        $d=$this->layout(); $d+=['mod'=>$mod,'titulo'=>$title,'rows'=>$rows,'pk'=>$pk,'actions'=>$actions,'pendientesCount'=>$pendientesCount??0];
+        $viajesPendientesCount = $mod==='viaje' ? (new viajeModel())->where('estado_autorizacion','PENDIENTE')->countAllResults() : 0;
+        $solicitudesTarjetaPendientes = $mod==='tarjeta' ? \\Config\\Database::connect()->table('solicitud_desvinculacion_tarjeta')->where('estado','PENDIENTE')->countAllResults() : 0;
+        $d=$this->layout(); $d+=['mod'=>$mod,'titulo'=>$title,'rows'=>$rows,'pk'=>$pk,'actions'=>$actions,'pendientesCount'=>$pendientesCount??0,'viajesPendientesCount'=>$viajesPendientesCount,'solicitudesTarjetaPendientes'=>$solicitudesTarjetaPendientes];
         return view('modulo/listado',$d);
     }
 
