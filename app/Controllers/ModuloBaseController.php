@@ -162,16 +162,32 @@ abstract class ModuloBaseController extends BaseController
             $v=$this->request->getPost($key);
             if($key==='contrasena' && $id && trim((string)$v)==='') continue;
             if (in_array($key, ['fecha_salida', 'fecha_llegada', 'fecha_hora'], true)) {
-                // HTML datetime-local envía Y-m-dTH:i; MySQL DATETIME requiere Y-m-d H:i:s.
-                $v = trim((string) $v);
-                if ($v !== '') {
-                    $v = str_replace('T', ' ', $v);
-                    if (preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/', $v)) {
-                        $v .= ':00';
+                // Normaliza las dos formas admitidas por HTML datetime-local:
+                // Y-m-dTH:i y Y-m-dTH:i:s. MySQL almacena DATETIME como Y-m-d H:i:s.
+                $valorOriginal = trim((string) $v);
+                $valorNormalizado = null;
+
+                if ($valorOriginal !== '') {
+                    $valorFecha = str_replace('T', ' ', $valorOriginal);
+
+                    foreach (['Y-m-d H:i:s', 'Y-m-d H:i'] as $formato) {
+                        $fecha = \DateTime::createFromFormat('!' . $formato, $valorFecha);
+                        $erroresFecha = \DateTime::getLastErrors();
+
+                        $fechaValida = $fecha !== false
+                            && ($erroresFecha === false
+                                || ($erroresFecha['warning_count'] === 0 && $erroresFecha['error_count'] === 0))
+                            && $fecha->format($formato) === $valorFecha;
+
+                        if ($fechaValida) {
+                            $valorNormalizado = $fecha->format('Y-m-d H:i:s');
+                            break;
+                        }
                     }
-                } else {
-                    $v = null;
                 }
+
+                // Si no se pudo interpretar, se conserva el original para que la validación lo rechace.
+                $v = $valorNormalizado ?? ($valorOriginal === '' ? null : $valorOriginal);
             }
             if($v==='') $v=null;
             $data[$key]=$v;
@@ -185,7 +201,7 @@ abstract class ModuloBaseController extends BaseController
             if($key==='nombre_ueb'||$key==='origen'||$key==='destino') $r='required|min_length[2]|max_length['.$f[3].']';
             if($key==='id_vehiculo'||$key==='id_ueb'||$key==='id_chofer'||$key==='id_rol'||$key==='id_tarjeta'||$key==='id_tipo_movimiento'||$key==='id_tarjeta_destino') $r=($f[2]?'required':'permit_empty').'|integer';
             if($key==='fecha_vigencia') $r='required|valid_date[Y-m-d]';
-            if($key==='fecha_salida'||$key==='fecha_llegada'||$key==='fecha_hora') $r=($f[2]?'required':'permit_empty').'|valid_date[Y-m-d H:i:s]';
+            if($key==='fecha_salida'||$key==='fecha_llegada'||$key==='fecha_hora') $r=($f[2]?'required':'permit_empty').'|valid_date';
             if($key==='nombre_usuario') $r='required|min_length[3]|max_length[50]';
             if($key==='contrasena' && !$id) $r='required|min_length[8]|max_length[255]';
             if($key==='contrasena' && $id) $r='permit_empty|min_length[8]|max_length[255]';
