@@ -42,6 +42,41 @@ class getInicio extends BaseController
         $totalUeb             = $uebModel->where('activo', 1)->countAllResults();
 
         // ============================================================
+        // SALDO GENERAL DISPONIBLE EN LA EMPRESA POR TIPO DE COMBUSTIBLE
+        // Solo se suman tarjetas ACTIVAS; el combustible se toma del vehículo vinculado.
+        // No se filtra por UEB: representa el saldo global de toda la empresa.
+        // ============================================================
+        $saldoCombustibles = [
+            'Diesel' => ['litros' => 0.0, 'importe' => 0.0, 'tarjetas' => 0],
+            'Gasolina' => ['litros' => 0.0, 'importe' => 0.0, 'tarjetas' => 0],
+        ];
+
+        $saldoPorTipo = $db->table('tarjeta t')
+            ->select('
+                v.tipo_combustible,
+                COALESCE(SUM(t.saldo_litros), 0) AS litros,
+                COALESCE(SUM(t.saldo_importe), 0) AS importe,
+                COUNT(t.id_tarjeta) AS tarjetas
+            ')
+            ->join('vehiculo v', 'v.id_vehiculo = t.id_vehiculo')
+            ->where('t.estado', 'ACTIVA')
+            ->groupBy('v.tipo_combustible')
+            ->get()
+            ->getResultArray();
+
+        foreach ($saldoPorTipo as $saldo) {
+            $tipo = $saldo['tipo_combustible'] ?? '';
+            if (isset($saldoCombustibles[$tipo])) {
+                $saldoCombustibles[$tipo] = [
+                    'litros' => (float) $saldo['litros'],
+                    'importe' => (float) $saldo['importe'],
+                    'tarjetas' => (int) $saldo['tarjetas'],
+                ];
+            }
+        }
+
+
+        // ============================================================
         // 2) CONSUMO DEL MES (solo movimientos APROBADOS)
         // ============================================================
         $consumoMes = $db->table('movimiento_combustible m')
@@ -184,6 +219,7 @@ class getInicio extends BaseController
             'totalTarjetasActivas'  => $totalTarjetasActivas,
             'totalChoferes'         => $totalChoferes,
             'totalUeb'              => $totalUeb,
+            'saldoCombustibles'     => $saldoCombustibles,
             'movimientosMes'        => $movimientosMes,
             'litrosMes'             => $litrosMes,
             'importeMes'            => $importeMes,

@@ -4,6 +4,8 @@
  * Variables que entrega getInicio::inicio():
  *   $totalVehiculos, $totalTarjetasActivas, $totalChoferes, $totalUeb
  *   $movimientosMes, $litrosMes, $importeMes, $litrosDiesel, $litrosGasolina,
+ *   $saldoCombustibles (saldo global en litros e importe de tarjetas activas por combustible),
+ *   $saldoCombustibles (saldo global en litros e importe de tarjetas activas por combustible),
  *   $porcentajeDiesel, $porcentajeGasolina
  *   $movimientosPendientes, $tarjetasExtraviadas, $vehiculosEstadoMalo, $viajesEnCurso
  *   $ultimosMovimientos, $ultimosViajes, $vehiculosPorEstado,
@@ -104,6 +106,82 @@ if ($nombreCabecera === '') {
           <a href="<?= base_url('ueb_mostrar') ?>" class="small-box-footer">
             Gestionar <i class="fas fa-arrow-circle-right"></i>
           </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════ SALDO GENERAL DE COMBUSTIBLE ══════════════════════════ -->
+    <div class="row">
+      <div class="col-12">
+        <div class="card card-outline card-success">
+          <div class="card-header">
+            <h3 class="card-title">
+              <i class="fas fa-warehouse mr-1"></i>
+              Saldo general disponible en la empresa
+            </h3>
+            <div class="card-tools">
+              <span class="badge badge-success">Tarjetas activas</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <!-- Saldo global de Diésel -->
+              <div class="col-md-6">
+                <div class="border rounded p-3 h-100">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h4 class="mb-0">
+                      <i class="fas fa-gas-pump text-primary mr-2"></i>Diésel
+                    </h4>
+                    <span class="badge badge-primary">Diésel</span>
+                  </div>
+                  <h2 class="text-primary mb-1">
+                    <?= number_format($saldoCombustibles['Diesel']['litros'] ?? 0, 2) ?>
+                    <small class="text-muted">L</small>
+                  </h2>
+                  <div class="d-flex justify-content-between flex-wrap">
+                    <span class="text-muted">Saldo monetario:</span>
+                    <strong><?= number_format($saldoCombustibles['Diesel']['importe'] ?? 0, 2) ?> CUP</strong>
+                  </div>
+                  <div class="text-muted mt-2">
+                    <small>
+                      <i class="fas fa-credit-card mr-1"></i>
+                      <?= number_format($saldoCombustibles['Diesel']['tarjetas'] ?? 0) ?> tarjeta(s) activa(s)
+                    </small>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Saldo global de Gasolina -->
+              <div class="col-md-6 mt-3 mt-md-0">
+                <div class="border rounded p-3 h-100">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h4 class="mb-0">
+                      <i class="fas fa-gas-pump text-warning mr-2"></i>Gasolina
+                    </h4>
+                    <span class="badge badge-warning">Gasolina</span>
+                  </div>
+                  <h2 class="text-warning mb-1">
+                    <?= number_format($saldoCombustibles['Gasolina']['litros'] ?? 0, 2) ?>
+                    <small class="text-muted">L</small>
+                  </h2>
+                  <div class="d-flex justify-content-between flex-wrap">
+                    <span class="text-muted">Saldo monetario:</span>
+                    <strong><?= number_format($saldoCombustibles['Gasolina']['importe'] ?? 0, 2) ?> CUP</strong>
+                  </div>
+                  <div class="text-muted mt-2">
+                    <small>
+                      <i class="fas fa-credit-card mr-1"></i>
+                      <?= number_format($saldoCombustibles['Gasolina']['tarjetas'] ?? 0) ?> tarjeta(s) activa(s)
+                    </small>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <small class="text-muted d-block mt-3">
+              <i class="fas fa-info-circle mr-1"></i>
+              Totales de los saldos registrados en todas las tarjetas activas de la empresa, agrupados por el combustible del vehículo asociado.
+            </small>
+          </div>
         </div>
       </div>
     </div>
