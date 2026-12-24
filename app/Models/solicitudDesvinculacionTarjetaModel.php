@@ -44,9 +44,6 @@ class solicitudDesvinculacionTarjetaModel extends Model
 
             if (!$tarjeta) throw new \RuntimeException('La tarjeta no existe.');
             if ($tarjeta['id_vehiculo'] === null) throw new \RuntimeException('La tarjeta ya está desvinculada de un vehículo.');
-            if ($tarjeta['estado'] !== 'ACTIVA') {
-                throw new \RuntimeException('Solo se puede solicitar la desvinculación de una tarjeta activa. Revise primero su situación.');
-            }
 
             $pendiente = $db->table($this->table)
                 ->where('id_tarjeta', $idTarjeta)
@@ -57,6 +54,7 @@ class solicitudDesvinculacionTarjetaModel extends Model
             $viajeAbierto = $db->table('viaje')
                 ->where('id_vehiculo', (int) $tarjeta['id_vehiculo'])
                 ->where('fecha_llegada', null)
+                ->where('estado_autorizacion !=', 'RECHAZADO')
                 ->countAllResults();
             if ($viajeAbierto > 0) {
                 throw new \RuntimeException('No se puede solicitar la desvinculación mientras el vehículo tenga un viaje abierto.');
