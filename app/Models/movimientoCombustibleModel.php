@@ -37,7 +37,7 @@ class movimientoCombustibleModel extends Model
     // VALIDACIONES DECLARATIVAS
     // ============================================================
     protected $validationRules = [
-        'fecha_hora'           => 'required|valid_date',
+        'fecha_hora'           => 'required|valid_date[Y-m-d H:i:s]',
         'id_tarjeta'           => 'required|integer|is_not_unique[tarjeta.id_tarjeta]',
         'id_tipo_movimiento'   => 'required|integer|is_not_unique[tipo_movimiento.id_tipo_movimiento]',
         'id_chofer'            => 'permit_empty|integer|is_not_unique[chofer.id_chofer]',
