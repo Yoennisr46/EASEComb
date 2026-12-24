@@ -80,68 +80,94 @@ class movimientoCombustibleModel extends Model
      */
     public function registrar(array $datos)
     {
-        $tipoMovimiento = $this->nombreTipo((int) ($datos['id_tipo_movimiento'] ?? 0));
-        if (!in_array($tipoMovimiento, ['Entrada FINCIMEX', 'Consumo', 'Transferencia'], true)) {
-            throw new \RuntimeException('El tipo de movimiento seleccionado no es válido.');
-        }
+        $db = \\Config\\Database::connect();
+        $db->transBegin();
 
-        $tipoCombustible = (string) ($datos['tipo_combustible'] ?? '');
-        if (!in_array($tipoCombustible, ['Diesel', 'Gasolina'], true)) {
-            throw new \RuntimeException('Debe especificar si el combustible es Diésel o Gasolina.');
-        }
-
-        $origen = $this->datosTarjeta((int) ($datos['id_tarjeta'] ?? 0));
-        if (!$origen || $origen['estado'] !== 'ACTIVA') {
-            throw new \RuntimeException('La tarjeta origen no existe o no está activa.');
-        }
-        if ($origen['id_vehiculo'] === null || $origen['tipo_combustible'] !== $tipoCombustible) {
-            throw new \RuntimeException('La tarjeta debe estar vinculada a un vehículo del mismo tipo de combustible.');
-        }
-        // Conserva la asociación histórica aunque la tarjeta se desvincule más adelante.
-        $datos['id_vehiculo'] = (int) $origen['id_vehiculo'];
-        if ($this->tieneSolicitudDesvinculacionPendiente((int) $datos['id_tarjeta'])) {
-            throw new \RuntimeException('La tarjeta tiene una solicitud de desvinculación pendiente. No se pueden registrar nuevos movimientos hasta que el Director decida.');
-        }
-
-        if ($tipoMovimiento !== 'Consumo') {
-            $datos['id_chofer'] = null;
-            $datos['kilometros_recorridos'] = null;
-            $datos['numero_viajes'] = 0;
-            $datos['carga_transportada_t'] = 0;
-        }
-        if ($tipoMovimiento !== 'Transferencia') $datos['id_tarjeta_destino'] = null;
-        unset($datos['id_viaje']);
-
-        if ($tipoMovimiento === 'Transferencia') {
-            if (empty($datos['id_tarjeta_destino'])) {
-                throw new \RuntimeException('Una transferencia requiere tarjeta destino.');
+        try {
+            $tipoMovimiento = $this->nombreTipo((int) ($datos['id_tipo_movimiento'] ?? 0));
+            if (!in_array($tipoMovimiento, ['Entrada FINCIMEX', 'Consumo', 'Transferencia'], true)) {
+                throw new \\RuntimeException('El tipo de movimiento seleccionado no es válido.');
             }
-            if ((int) $datos['id_tarjeta_destino'] === (int) $datos['id_tarjeta']) {
-                throw new \RuntimeException('La tarjeta destino no puede ser la misma que la origen.');
-            }
-            $destino = $this->datosTarjeta((int) $datos['id_tarjeta_destino']);
-            if (!$destino || $destino['estado'] !== 'ACTIVA') {
-                throw new \RuntimeException('La tarjeta destino no existe o no está activa.');
-            }
-            if ($this->tieneSolicitudDesvinculacionPendiente((int) $datos['id_tarjeta_destino'])) {
-                throw new \RuntimeException('La tarjeta destino tiene una solicitud de desvinculación pendiente y no puede recibir transferencias.');
-            }
-            if ($destino['tipo_combustible'] !== $tipoCombustible) {
-                throw new \RuntimeException('No se puede transferir combustible entre tarjetas de distinto tipo (Diésel/Gasolina).');
-            }
-        }
 
-        if (in_array($tipoMovimiento, ['Consumo', 'Transferencia'], true)
-            && (float) $origen['saldo_litros'] < (float) $datos['litros']) {
-            throw new \RuntimeException(
-                'Saldo insuficiente: la tarjeta tiene '
-                . number_format((float) $origen['saldo_litros'], 2) . ' L y se intentan mover '
-                . number_format((float) $datos['litros'], 2) . ' L.'
-            );
-        }
+            $tipoCombustible = (string) ($datos['tipo_combustible'] ?? '');
+            if (!in_array($tipoCombustible, ['Diesel', 'Gasolina'], true)) {
+                throw new \\RuntimeException('Debe especificar si el combustible es Diésel o Gasolina.');
+            }
 
-        $datos['estado'] = 'PENDIENTE';
-        return $this->insert($datos);
+            $idTarjetaOrigen = (int) ($datos['id_tarjeta'] ?? 0);
+            // Serializa el registro del movimiento con la solicitud de desvinculación.
+            $db->query('SELECT id_tarjeta FROM tarjeta WHERE id_tarjeta = ? FOR UPDATE', [$idTarjetaOrigen]);
+
+            $origen = $this->datosTarjeta($idTarjetaOrigen);
+            if (!$origen || $origen['estado'] !== 'ACTIVA') {
+                throw new \\RuntimeException('La tarjeta origen no existe o no está activa.');
+            }
+            if ($origen['id_vehiculo'] === null || $origen['tipo_combustible'] !== $tipoCombustible) {
+                throw new \\RuntimeException('La tarjeta debe estar vinculada a un vehículo del mismo tipo de combustible.');
+            }
+
+            // Conserva la asociación histórica aunque la tarjeta se desvincule más adelante.
+            $datos['id_vehiculo'] = (int) $origen['id_vehiculo'];
+            if ($this->tieneSolicitudDesvinculacionPendiente($idTarjetaOrigen)) {
+                throw new \\RuntimeException('La tarjeta tiene una solicitud de desvinculación pendiente. No se pueden registrar nuevos movimientos hasta que el Director decida.');
+            }
+
+            if ($tipoMovimiento !== 'Consumo') {
+                $datos['id_chofer'] = null;
+                $datos['kilometros_recorridos'] = null;
+                $datos['numero_viajes'] = 0;
+                $datos['carga_transportada_t'] = 0;
+            }
+            if ($tipoMovimiento !== 'Transferencia') $datos['id_tarjeta_destino'] = null;
+            unset($datos['id_viaje']);
+
+            if ($tipoMovimiento === 'Transferencia') {
+                if (empty($datos['id_tarjeta_destino'])) {
+                    throw new \\RuntimeException('Una transferencia requiere tarjeta destino.');
+                }
+                $idTarjetaDestino = (int) $datos['id_tarjeta_destino'];
+                if ($idTarjetaDestino === $idTarjetaOrigen) {
+                    throw new \\RuntimeException('La tarjeta destino no puede ser la misma que la origen.');
+                }
+
+                $db->query('SELECT id_tarjeta FROM tarjeta WHERE id_tarjeta = ? FOR UPDATE', [$idTarjetaDestino]);
+                $destino = $this->datosTarjeta($idTarjetaDestino);
+                if (!$destino || $destino['estado'] !== 'ACTIVA') {
+                    throw new \\RuntimeException('La tarjeta destino no existe o no está activa.');
+                }
+                if ($this->tieneSolicitudDesvinculacionPendiente($idTarjetaDestino)) {
+                    throw new \\RuntimeException('La tarjeta destino tiene una solicitud de desvinculación pendiente y no puede recibir transferencias.');
+                }
+                if ($destino['tipo_combustible'] !== $tipoCombustible) {
+                    throw new \\RuntimeException('No se puede transferir combustible entre tarjetas de distinto tipo (Diésel/Gasolina).');
+                }
+            }
+
+            if (in_array($tipoMovimiento, ['Consumo', 'Transferencia'], true)
+                && (float) $origen['saldo_litros'] < (float) $datos['litros']) {
+                throw new \\RuntimeException(
+                    'Saldo insuficiente: la tarjeta tiene '
+                    . number_format((float) $origen['saldo_litros'], 2) . ' L y se intentan mover '
+                    . number_format((float) $datos['litros'], 2) . ' L.'
+                );
+            }
+
+            $datos['estado'] = 'PENDIENTE';
+            $idMovimiento = $this->insert($datos, true);
+            if (!$idMovimiento || !$db->transStatus()) {
+                $errores = $this->errors();
+                $mensaje = $errores
+                    ? implode(' ', array_values($errores))
+                    : 'No se pudo registrar el movimiento.';
+                throw new \\RuntimeException($mensaje);
+            }
+
+            $db->transCommit();
+            return (int) $idMovimiento;
+        } catch (\\Throwable $e) {
+            $db->transRollback();
+            throw $e;
+        }
     }
 
     public function aprobar(int $idMovimiento, int $idUsuarioAprueba, ?string $observaciones = null): bool
