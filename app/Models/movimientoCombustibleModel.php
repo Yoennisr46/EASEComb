@@ -41,6 +41,7 @@ class movimientoCombustibleModel extends Model
     protected $validationRules = [
         'fecha_hora'           => 'required|valid_date',
         'id_tarjeta'           => 'required|integer|is_not_unique[tarjeta.id_tarjeta]',
+        'id_vehiculo'          => 'permit_empty|integer|is_not_unique[vehiculo.id_vehiculo]',
         'id_tipo_movimiento'   => 'required|integer|is_not_unique[tipo_movimiento.id_tipo_movimiento]',
         'tipo_combustible'      => 'required|in_list[Diesel,Gasolina]',
         'id_chofer'            => 'permit_empty|integer|is_not_unique[chofer.id_chofer]',
@@ -269,7 +270,7 @@ class movimientoCombustibleModel extends Model
             ')
             ->join('tarjeta t',           't.id_tarjeta = movimiento_combustible.id_tarjeta')
             ->join('tarjeta td',          'td.id_tarjeta = movimiento_combustible.id_tarjeta_destino', 'left')
-            ->join('vehiculo v',          'v.id_vehiculo = t.id_vehiculo')
+            ->join('vehiculo v',          'v.id_vehiculo = movimiento_combustible.id_vehiculo', 'left')
             ->join('tipo_movimiento tm',  'tm.id_tipo_movimiento = movimiento_combustible.id_tipo_movimiento')
             ->join('chofer c',            'c.id_chofer = movimiento_combustible.id_chofer', 'left')
             ->join('usuario u',           'u.id_usuario = movimiento_combustible.id_usuario_registra', 'left')
@@ -345,7 +346,7 @@ class movimientoCombustibleModel extends Model
             ')
             ->join('tarjeta t',          't.id_tarjeta = m.id_tarjeta')
             ->join('tipo_movimiento tm', 'tm.id_tipo_movimiento = m.id_tipo_movimiento')
-            ->where('t.id_vehiculo', $idVehiculo)
+            ->where('m.id_vehiculo', $idVehiculo)
             ->where('tm.nombre', 'Consumo')
             ->where('m.estado', 'APROBADO')
             ->where('m.fecha_hora >=', $desde . ' 00:00:00')
@@ -393,8 +394,8 @@ class movimientoCombustibleModel extends Model
     private function datosTarjeta(int $idTarjeta): ?array
     {
         return \Config\Database::connect()->table('tarjeta t')
-            ->select('t.id_tarjeta, t.estado, t.saldo_litros, t.saldo_importe, v.tipo_combustible, v.chapa')
-            ->join('vehiculo v', 'v.id_vehiculo=t.id_vehiculo')
+            ->select('t.id_tarjeta, t.id_vehiculo, t.estado, t.saldo_litros, t.saldo_importe, v.tipo_combustible, v.chapa')
+            ->join('vehiculo v', 'v.id_vehiculo=t.id_vehiculo', 'left')
             ->where('t.id_tarjeta', $idTarjeta)
             ->get()->getRowArray();
     }
