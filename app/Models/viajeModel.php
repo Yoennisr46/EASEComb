@@ -102,11 +102,12 @@ class viajeModel extends Model
                 throw new \RuntimeException('La UEB seleccionada no coincide con la UEB asignada al vehículo.');
             }
 
-            $tarjetaActiva = $db->table('tarjeta')
-                ->select('id_tarjeta')
-                ->where('id_vehiculo', $idVehiculo)
-                ->where('estado', 'ACTIVA')
-                ->get()->getRowArray();
+            $tarjetaActiva = $db->query(
+                "SELECT id_tarjeta FROM tarjeta
+                 WHERE id_vehiculo = ? AND estado = 'ACTIVA'
+                 LIMIT 1 FOR UPDATE",
+                [$idVehiculo]
+            )->getRowArray();
             if (!$tarjetaActiva) {
                 throw new \RuntimeException('El vehículo debe tener una tarjeta activa vinculada para registrar un viaje.');
             }
