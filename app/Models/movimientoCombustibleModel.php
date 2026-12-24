@@ -16,6 +16,7 @@ class movimientoCombustibleModel extends Model
     protected $allowedFields = [
         'fecha_hora',
         'id_tarjeta',
+        'id_vehiculo',
         'id_tipo_movimiento',
         'tipo_combustible',
         'id_chofer',
@@ -93,9 +94,11 @@ class movimientoCombustibleModel extends Model
         if (!$origen || $origen['estado'] !== 'ACTIVA') {
             throw new \RuntimeException('La tarjeta origen no existe o no está activa.');
         }
-        if ($origen['tipo_combustible'] !== $tipoCombustible) {
-            throw new \RuntimeException('El tipo de combustible no coincide con el vehículo asociado a la tarjeta origen.');
+        if ($origen['id_vehiculo'] === null || $origen['tipo_combustible'] !== $tipoCombustible) {
+            throw new \RuntimeException('La tarjeta debe estar vinculada a un vehículo del mismo tipo de combustible.');
         }
+        // Conserva la asociación histórica aunque la tarjeta se desvincule más adelante.
+        $datos['id_vehiculo'] = (int) $origen['id_vehiculo'];
 
         if ($tipoMovimiento !== 'Consumo') {
             $datos['id_chofer'] = null;
