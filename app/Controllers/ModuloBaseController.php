@@ -228,7 +228,6 @@ abstract class ModuloBaseController extends BaseController
         if ($mod === 'viaje') return redirect()->to('viaje_mostrar')->with('error', 'Los viajes no se editan como movimientos comunes; use la acción Cerrar viaje.');
         $c=$this->config($mod); $row=\Config\Database::connect()->table($c['table'])->where($c['pk'],$id)->get()->getRowArray();
         if(!$row) return redirect()->to($mod.'_mostrar')->with('error','El registro no existe.');
-        if ($mod==='tarjeta') return redirect()->to('tarjeta_mostrar')->with('error','Las tarjetas se conservan para proteger el historial. Utilice la desvinculación autorizada.');
         $d=$this->layout(); $d+=['mod'=>$mod,'titulo'=>$c['title'],'config'=>$c,'registro'=>$row,'options'=>[],'modo'=>'editar'];
         foreach($c['fields'] as $f) if(is_string($f[4]??null)) $d['options'][$f[4]]=$this->options($f[4]);
         if ($mod === 'movimiento') $d['tarjetasInfo'] = $this->tarjetasInfo();
@@ -413,7 +412,7 @@ abstract class ModuloBaseController extends BaseController
     {
         $c=$this->config($mod); $db=\Config\Database::connect(); $pk=$c['pk']; $row=$db->table($c['table'])->where($pk,$id)->get()->getRowArray();
         if(!$row) return redirect()->to($mod.'_mostrar')->with('error','El registro no existe.');
-        if ($mod==='tarjeta') return redirect()->to('tarjeta_mostrar')->with('error','Las tarjetas se conservan para proteger el historial. Utilice la desvinculación autorizada.')
+        if ($mod==='tarjeta') return redirect()->to('tarjeta_mostrar')->with('error','Las tarjetas se conservan para proteger el historial. Utilice la desvinculación autorizada.');
 
         $checks=[
             'ueb'=>['vehiculo'=>'id_ueb','chofer'=>'id_ueb','tarjeta'=>'id_ueb','usuario'=>'id_ueb','viaje'=>'id_ueb','cierre_mensual'=>'id_ueb'],
