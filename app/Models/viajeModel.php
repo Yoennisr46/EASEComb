@@ -26,7 +26,12 @@ class viajeModel extends Model
         'carga_transportada_t',
         'kilometros_recorridos',
         'observaciones',
-    ];
+    
+        'id_usuario_registra',
+        'estado_autorizacion',
+        'id_usuario_autoriza',
+        'fecha_autorizacion',
+        'motivo_rechazo',];
 
     protected $useTimestamps = false;
 
@@ -143,6 +148,7 @@ class viajeModel extends Model
                 }
             }
 
+            $datos['estado_autorizacion'] = 'PENDIENTE';
             $idViaje = $this->insert($datos, true);
             if ($idViaje === false || $idViaje === null || (int) $idViaje <= 0) {
                 $errores = $this->errors();
@@ -165,6 +171,45 @@ class viajeModel extends Model
     }
 
     /**
+     * Aprueba un viaje. El controlador limita esta acción a los autorizadores operativos.
+     */
+    public function aprobar(int $idViaje, int $idUsuario): bool
+    {
+        $viaje = $this->find($idViaje);
+        if (!$viaje) throw new \RuntimeException('El viaje no existe.');
+        if (($viaje['estado_autorizacion'] ?? '') !== 'PENDIENTE') {
+            throw new \RuntimeException('Solo se pueden aprobar viajes pendientes de autorización.');
+        }
+
+        return $this->update($idViaje, [
+            'estado_autorizacion' => 'APROBADO',
+            'id_usuario_autoriza' => $idUsuario,
+            'fecha_autorizacion' => date('Y-m-d H:i:s'),
+            'motivo_rechazo' => null,
+        ]);
+    }
+
+    /**
+     * Rechaza un viaje pendiente y conserva la justificación para auditoría.
+     */
+    public function rechazar(int $idViaje, int $idUsuario, string $motivo): bool
+    {
+        if (trim($motivo) === '') throw new \RuntimeException('Debe indicar el motivo del rechazo.');
+        $viaje = $this->find($idViaje);
+        if (!$viaje) throw new \RuntimeException('El viaje no existe.');
+        if (($viaje['estado_autorizacion'] ?? '') !== 'PENDIENTE') {
+            throw new \RuntimeException('Solo se pueden rechazar viajes pendientes de autorización.');
+        }
+
+        return $this->update($idViaje, [
+            'estado_autorizacion' => 'RECHAZADO',
+            'id_usuario_autoriza' => $idUsuario,
+            'fecha_autorizacion' => date('Y-m-d H:i:s'),
+            'motivo_rechazo' => trim($motivo),
+        ]);
+    }
+
+    /**
      * Cierra un viaje y registra/descuenta su consumo normado en una transacción.
      * L/100km se calcula con kilómetros; L/h con las horas transcurridas.
      */
@@ -181,6 +226,7 @@ class viajeModel extends Model
             )->getRowArray();
 
             if (!$viaje) throw new \RuntimeException('El viaje no existe.');
+            if (($viaje['estado_autorizacion'] ?? '') !== 'APROBADO') throw new \RuntimeException('El viaje debe estar autorizado antes de cerrarse.');
             if (!empty($viaje['fecha_llegada'])) throw new \RuntimeException('El viaje ya está cerrado.');
 
             $fechaLlegada = trim((string) ($datosCierre['fecha_llegada'] ?? ''));
@@ -210,22 +256,14 @@ class viajeModel extends Model
                 [(int) $viaje['id_vehiculo']]
             )->getRowArray();
             if (!$tarjeta) throw new \RuntimeException('El vehículo no tiene una tarjeta activa. No se puede cerrar el viaje.');
-            if ((float) $tarjeta['saldo_litros'] < $litros) {
-                throw new \RuntimeException('Saldo insuficiente en tarjeta ' . $tarjeta['id_tarjeta'] .
-                    ': disponible ' . number_format((float) $tarjeta['saldo_litros'], 2) .
-                    ' L; consumo calculado ' . number_format($litros, 2) . ' L.');
-            }
+            // El saldo se descuenta solo al aprobar el movimiento de consumo generado al cerrar.
 
             $fechaMovimiento = date('Y-m-d H:i:s', $llegadaTs);
             $importe = (new precioCombustibleModel())->calcularImporte($litros, (string) $viaje['tipo_combustible'], substr($fechaMovimiento, 0, 10));
             $tipoConsumo = $db->table('tipo_movimiento')->select('id_tipo_movimiento')->where('nombre', 'Consumo')->get()->getRow('id_tipo_movimiento');
             if (!$tipoConsumo) throw new \RuntimeException('No está configurado el tipo de movimiento Consumo.');
 
-            $saldoLitrosNuevo = round((float) $tarjeta['saldo_litros'] - $litros, 2);
-            $saldoImporteNuevo = round((float) $tarjeta['saldo_importe'] - $importe, 2);
-            $okTarjeta = $db->table('tarjeta')->where('id_tarjeta', (int) $tarjeta['id_tarjeta'])
-                ->update(['saldo_litros' => $saldoLitrosNuevo, 'saldo_importe' => $saldoImporteNuevo]);
-            if (!$okTarjeta) throw new \RuntimeException('No se pudo actualizar el saldo de la tarjeta.');
+            // No se modifica el saldo aquí: el consumo queda PENDIENTE de aprobación.
 
             $observacionesViaje = trim((string) ($viaje['observaciones'] ?? ''));
             $observacionesCierre = trim((string) ($datosCierre['observaciones'] ?? ''));
@@ -242,6 +280,7 @@ class viajeModel extends Model
             $okMovimiento = $db->table('movimiento_combustible')->insert([
                 'fecha_hora' => $fechaMovimiento,
                 'id_tarjeta' => (int) $tarjeta['id_tarjeta'],
+                'id_vehiculo' => (int) $viaje['id_vehiculo'],
                 'id_tipo_movimiento' => (int) $tipoConsumo,
                 'tipo_combustible' => $viaje['tipo_combustible'],
                 'id_chofer' => $viaje['id_chofer'] ?: null,
@@ -251,10 +290,8 @@ class viajeModel extends Model
                 'kilometros_recorridos' => $kilometros,
                 'numero_viajes' => 1,
                 'carga_transportada_t' => $carga,
-                'estado' => 'APROBADO',
+                'estado' => 'PENDIENTE',
                 'id_usuario_registra' => $idUsuario,
-                'id_usuario_aprueba' => $idUsuario,
-                'fecha_aprobacion' => date('Y-m-d H:i:s'),
                 'observaciones' => 'Consumo automático por cierre del viaje #' . $idViaje . '. Norma aplicada: ' . number_format($norma, 2) . ' ' . $unidad . '.',
             ]);
             if (!$okMovimiento) throw new \RuntimeException('No se pudo registrar el movimiento automático de consumo.');
@@ -266,7 +303,7 @@ class viajeModel extends Model
                 'id_movimiento' => $idMovimiento,
                 'litros' => $litros,
                 'importe' => $importe,
-                'saldo_litros' => $saldoLitrosNuevo,
+                'saldo_litros' => (float) $tarjeta['saldo_litros'],
                 'tipo_combustible' => (string) $viaje['tipo_combustible'],
                 'chapa' => (string) $viaje['chapa'],
                 'unidad_norma' => $unidad,
