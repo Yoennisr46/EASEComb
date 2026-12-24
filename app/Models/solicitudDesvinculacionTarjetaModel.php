@@ -169,19 +169,38 @@ class solicitudDesvinculacionTarjetaModel extends Model
         if (trim($motivo) === '') {
             throw new \RuntimeException('Debe indicar el motivo del rechazo.');
         }
-        $solicitud = $this->find($idSolicitud);
-        if (!$solicitud) throw new \RuntimeException('La solicitud no existe.');
-        if ($solicitud['estado'] !== 'PENDIENTE') {
-            throw new \RuntimeException('Solo se pueden rechazar solicitudes pendientes.');
-        }
 
-        return $this->update($idSolicitud, [
-            'estado' => 'RECHAZADA',
-            'id_usuario_aprueba' => $idDirector,
-            'fecha_aprobacion' => date('Y-m-d H:i:s'),
-            'observaciones_aprobacion' => trim($motivo),
-        ]);
+        $db = \Config\Database::connect();
+        $db->transBegin();
+        try {
+            $solicitud = $db->query(
+                'SELECT id_solicitud, estado FROM solicitud_desvinculacion_tarjeta WHERE id_solicitud = ? FOR UPDATE',
+                [$idSolicitud]
+            )->getRowArray();
+
+            if (!$solicitud) throw new \RuntimeException('La solicitud no existe.');
+            if ($solicitud['estado'] !== 'PENDIENTE') {
+                throw new \RuntimeException('Solo se pueden rechazar solicitudes pendientes.');
+            }
+
+            $ok = $this->update($idSolicitud, [
+                'estado' => 'RECHAZADA',
+                'id_usuario_aprueba' => $idDirector,
+                'fecha_aprobacion' => date('Y-m-d H:i:s'),
+                'observaciones_aprobacion' => trim($motivo),
+            ]);
+            if (!$ok || !$db->transStatus()) {
+                throw new \RuntimeException('No se pudo registrar el rechazo de la solicitud.');
+            }
+
+            $db->transCommit();
+            return true;
+        } catch (\Throwable $e) {
+            $db->transRollback();
+            throw $e;
+        }
     }
+
 
     public function getPendientes(): array
     {
