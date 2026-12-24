@@ -80,18 +80,18 @@ class movimientoCombustibleModel extends Model
      */
     public function registrar(array $datos)
     {
-        $db = \\Config\\Database::connect();
+        $db = \Config\Database::connect();
         $db->transBegin();
 
         try {
             $tipoMovimiento = $this->nombreTipo((int) ($datos['id_tipo_movimiento'] ?? 0));
             if (!in_array($tipoMovimiento, ['Entrada FINCIMEX', 'Consumo', 'Transferencia'], true)) {
-                throw new \\RuntimeException('El tipo de movimiento seleccionado no es válido.');
+                throw new \RuntimeException('El tipo de movimiento seleccionado no es válido.');
             }
 
             $tipoCombustible = (string) ($datos['tipo_combustible'] ?? '');
             if (!in_array($tipoCombustible, ['Diesel', 'Gasolina'], true)) {
-                throw new \\RuntimeException('Debe especificar si el combustible es Diésel o Gasolina.');
+                throw new \RuntimeException('Debe especificar si el combustible es Diésel o Gasolina.');
             }
 
             $idTarjetaOrigen = (int) ($datos['id_tarjeta'] ?? 0);
@@ -100,16 +100,16 @@ class movimientoCombustibleModel extends Model
 
             $origen = $this->datosTarjeta($idTarjetaOrigen);
             if (!$origen || $origen['estado'] !== 'ACTIVA') {
-                throw new \\RuntimeException('La tarjeta origen no existe o no está activa.');
+                throw new \RuntimeException('La tarjeta origen no existe o no está activa.');
             }
             if ($origen['id_vehiculo'] === null || $origen['tipo_combustible'] !== $tipoCombustible) {
-                throw new \\RuntimeException('La tarjeta debe estar vinculada a un vehículo del mismo tipo de combustible.');
+                throw new \RuntimeException('La tarjeta debe estar vinculada a un vehículo del mismo tipo de combustible.');
             }
 
             // Conserva la asociación histórica aunque la tarjeta se desvincule más adelante.
             $datos['id_vehiculo'] = (int) $origen['id_vehiculo'];
             if ($this->tieneSolicitudDesvinculacionPendiente($idTarjetaOrigen)) {
-                throw new \\RuntimeException('La tarjeta tiene una solicitud de desvinculación pendiente. No se pueden registrar nuevos movimientos hasta que el Director decida.');
+                throw new \RuntimeException('La tarjeta tiene una solicitud de desvinculación pendiente. No se pueden registrar nuevos movimientos hasta que el Director decida.');
             }
 
             if ($tipoMovimiento !== 'Consumo') {
@@ -123,29 +123,29 @@ class movimientoCombustibleModel extends Model
 
             if ($tipoMovimiento === 'Transferencia') {
                 if (empty($datos['id_tarjeta_destino'])) {
-                    throw new \\RuntimeException('Una transferencia requiere tarjeta destino.');
+                    throw new \RuntimeException('Una transferencia requiere tarjeta destino.');
                 }
                 $idTarjetaDestino = (int) $datos['id_tarjeta_destino'];
                 if ($idTarjetaDestino === $idTarjetaOrigen) {
-                    throw new \\RuntimeException('La tarjeta destino no puede ser la misma que la origen.');
+                    throw new \RuntimeException('La tarjeta destino no puede ser la misma que la origen.');
                 }
 
                 $db->query('SELECT id_tarjeta FROM tarjeta WHERE id_tarjeta = ? FOR UPDATE', [$idTarjetaDestino]);
                 $destino = $this->datosTarjeta($idTarjetaDestino);
                 if (!$destino || $destino['estado'] !== 'ACTIVA') {
-                    throw new \\RuntimeException('La tarjeta destino no existe o no está activa.');
+                    throw new \RuntimeException('La tarjeta destino no existe o no está activa.');
                 }
                 if ($this->tieneSolicitudDesvinculacionPendiente($idTarjetaDestino)) {
-                    throw new \\RuntimeException('La tarjeta destino tiene una solicitud de desvinculación pendiente y no puede recibir transferencias.');
+                    throw new \RuntimeException('La tarjeta destino tiene una solicitud de desvinculación pendiente y no puede recibir transferencias.');
                 }
                 if ($destino['tipo_combustible'] !== $tipoCombustible) {
-                    throw new \\RuntimeException('No se puede transferir combustible entre tarjetas de distinto tipo (Diésel/Gasolina).');
+                    throw new \RuntimeException('No se puede transferir combustible entre tarjetas de distinto tipo (Diésel/Gasolina).');
                 }
             }
 
             if (in_array($tipoMovimiento, ['Consumo', 'Transferencia'], true)
                 && (float) $origen['saldo_litros'] < (float) $datos['litros']) {
-                throw new \\RuntimeException(
+                throw new \RuntimeException(
                     'Saldo insuficiente: la tarjeta tiene '
                     . number_format((float) $origen['saldo_litros'], 2) . ' L y se intentan mover '
                     . number_format((float) $datos['litros'], 2) . ' L.'
@@ -159,12 +159,12 @@ class movimientoCombustibleModel extends Model
                 $mensaje = $errores
                     ? implode(' ', array_values($errores))
                     : 'No se pudo registrar el movimiento.';
-                throw new \\RuntimeException($mensaje);
+                throw new \RuntimeException($mensaje);
             }
 
             $db->transCommit();
             return (int) $idMovimiento;
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             $db->transRollback();
             throw $e;
         }
