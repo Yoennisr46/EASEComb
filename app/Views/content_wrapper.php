@@ -42,11 +42,27 @@ if ($nombreCabecera === '') {
     </div>
   </section>
 
-  <?php if (in_array((string) session('rol'), ['90', '100'], true) && (int) ($movimientosPendientes ?? 0) > 0): ?>
+  <?php if (in_array((int) session('rol'), [80, 90, 100], true) && ((int) ($movimientosPendientes ?? 0) > 0 || (int) ($viajesPendientes ?? 0) > 0)): ?>
     <div class="container-fluid mb-2">
-      <div class="alert alert-warning d-flex justify-content-between align-items-center mb-0">
-        <span><i class="fas fa-exclamation-triangle mr-2"></i>Hay <?= (int) $movimientosPendientes ?> movimiento(s) pendiente(s) de aprobación.</span>
-        <a class="btn btn-warning btn-sm" href="<?= base_url('movimiento_pendientes') ?>"><i class="fas fa-clipboard-check mr-1"></i>Revisar ahora</a>
+      <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center mb-0">
+        <span>
+          <i class="fas fa-exclamation-triangle mr-2"></i>
+          <?php if ((int) ($viajesPendientes ?? 0) > 0): ?><?= (int) $viajesPendientes ?> viaje(s) pendiente(s) de autorización. <?php endif ?>
+          <?php if ((int) ($movimientosPendientes ?? 0) > 0): ?><?= (int) $movimientosPendientes ?> movimiento(s) pendiente(s) de aprobación.<?php endif ?>
+        </span>
+        <span class="mt-1 mt-md-0">
+          <?php if ((int) ($viajesPendientes ?? 0) > 0): ?><a class="btn btn-warning btn-sm mr-1" href="<?= base_url('viaje_mostrar?estado=pendientes') ?>"><i class="fas fa-route mr-1"></i>Revisar viajes</a><?php endif ?>
+          <?php if ((int) ($movimientosPendientes ?? 0) > 0): ?><a class="btn btn-warning btn-sm" href="<?= base_url('movimiento_pendientes') ?>"><i class="fas fa-clipboard-check mr-1"></i>Revisar movimientos</a><?php endif ?>
+        </span>
+      </div>
+    </div>
+  <?php endif; ?>
+
+  <?php if ((int) session('rol') === 90 && (int) ($solicitudesDesvinculacionPendientes ?? 0) > 0): ?>
+    <div class="container-fluid mb-2">
+      <div class="alert alert-info d-flex flex-wrap justify-content-between align-items-center mb-0">
+        <span><i class="fas fa-unlink mr-2"></i>Hay <?= (int) $solicitudesDesvinculacionPendientes ?> solicitud(es) de desvinculación de tarjeta pendiente(s).</span>
+        <a class="btn btn-info btn-sm mt-1 mt-md-0" href="<?= base_url('tarjeta_desvinculacion_pendientes') ?>"><i class="fas fa-clipboard-check mr-1"></i>Revisar solicitudes</a>
       </div>
     </div>
   <?php endif; ?>
@@ -430,6 +446,7 @@ if ($nombreCabecera === '') {
                 <?php if (!empty($ultimosViajes)) : ?>
                   <?php foreach ($ultimosViajes as $v) :
                     $abierto = empty($v['fecha_llegada']);
+                    $autorizacion = $v['estado_autorizacion'] ?? 'APROBADO';
                   ?>
                     <tr>
                       <td><small><?= date('d/m H:i', strtotime($v['fecha_salida'])) ?></small></td>
@@ -443,7 +460,11 @@ if ($nombreCabecera === '') {
                       </td>
                       <td class="text-right"><?= number_format($v['kilometros_recorridos'] ?? 0, 1) ?></td>
                       <td>
-                        <?php if ($abierto) : ?>
+                        <?php if ($autorizacion === 'PENDIENTE') : ?>
+                          <span class="badge badge-warning">Pendiente de autorización</span>
+                        <?php elseif ($autorizacion === 'RECHAZADO') : ?>
+                          <span class="badge badge-danger">Rechazado</span>
+                        <?php elseif ($abierto) : ?>
                           <span class="badge badge-info">En curso</span>
                         <?php else : ?>
                           <span class="badge badge-success">Cerrado</span>
