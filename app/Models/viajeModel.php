@@ -137,7 +137,7 @@ class viajeModel extends Model
                 $viajeChoferAbierto = $db->query(
                     'SELECT id_viaje
                      FROM viaje
-                     WHERE id_chofer = ? AND fecha_llegada IS NULL AND estado_autorizacion <> 'RECHAZADO'
+                     WHERE id_chofer = ? AND fecha_llegada IS NULL AND estado_autorizacion <> \'RECHAZADO\'
                      LIMIT 1
                      FOR UPDATE',
                     [$idChofer]
@@ -323,6 +323,7 @@ class viajeModel extends Model
     {
         return $this->where('id_vehiculo', $idVehiculo)
                     ->where('fecha_llegada', null)
+                    ->where('estado_autorizacion !=', 'RECHAZADO')
                     ->countAllResults() > 0;
     }
 
@@ -330,6 +331,7 @@ class viajeModel extends Model
     {
         return $this->where('id_chofer', $idChofer)
                     ->where('fecha_llegada', null)
+                    ->where('estado_autorizacion !=', 'RECHAZADO')
                     ->countAllResults() > 0;
     }
 
