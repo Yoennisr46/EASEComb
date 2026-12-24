@@ -64,19 +64,28 @@ $routes->get('tarjeta_editar/(:num)', 'getTarjeta::editar/$1', ['filter'=>'auth:
 $routes->post('tarjeta_actualizar/(:num)', 'getTarjeta::actualizar/$1', ['filter'=>['auth:80,90,100','csrf']]);
 $routes->post('tarjeta_eliminar/(:num)', 'getTarjeta::eliminar/$1', ['filter'=>['auth:90,100','csrf']]);
 
+// DESVINCULACIÓN DE TARJETAS: solicita Director Técnico; aprueba exclusivamente Director.
+$routes->get('tarjeta_desvincular/(:num)', 'getTarjeta::solicitarDesvinculacionFormulario/$1', ['filter'=>'auth:80']);
+$routes->post('tarjeta_desvincular_solicitar/(:num)', 'getTarjeta::solicitarDesvinculacion/$1', ['filter'=>['auth:80','csrf']]);
+$routes->get('tarjeta_desvinculacion_pendientes', 'getTarjeta::desvinculacionesPendientes', ['filter'=>'auth:90']);
+$routes->post('tarjeta_desvinculacion_aprobar/(:num)', 'getTarjeta::aprobarDesvinculacion/$1', ['filter'=>['auth:90','csrf']]);
+$routes->post('tarjeta_desvinculacion_rechazar/(:num)', 'getTarjeta::rechazarDesvinculacion/$1', ['filter'=>['auth:90','csrf']]);
+
 // MOVIMIENTOS Y APROBACIONES
 $routes->get('movimiento_mostrar', 'getMovimiento::mostrar', ['filter'=>'auth']);
 $routes->get('movimiento_insertar', 'getMovimiento::insertar', ['filter'=>'auth:70,80,90,100']);
 $routes->post('movimiento_guardar', 'getMovimiento::guardar', ['filter'=>['auth:70,80,90,100','csrf']]);
-$routes->get('movimiento_pendientes', 'getMovimiento::pendientes', ['filter'=>'auth:90,100']);
-$routes->post('movimiento_aprobar/(:num)', 'getMovimiento::aprobar/$1', ['filter'=>['auth:90,100','csrf']]);
-$routes->post('movimiento_rechazar/(:num)', 'getMovimiento::rechazar/$1', ['filter'=>['auth:90,100','csrf']]);
+$routes->get('movimiento_pendientes', 'getMovimiento::pendientes', ['filter'=>'auth:80,90,100']);
+$routes->post('movimiento_aprobar/(:num)', 'getMovimiento::aprobar/$1', ['filter'=>['auth:80,90,100','csrf']]);
+$routes->post('movimiento_rechazar/(:num)', 'getMovimiento::rechazar/$1', ['filter'=>['auth:80,90,100','csrf']]);
 $routes->post('movimiento_eliminar/(:num)', 'getMovimiento::eliminar/$1', ['filter'=>['auth:100','csrf']]);
 
 // VIAJES
 $routes->get('viaje_mostrar', 'getViaje::mostrar', ['filter'=>'auth']);
 $routes->get('viaje_insertar', 'getViaje::insertar', ['filter'=>'auth:70,80,90,100']);
 $routes->post('viaje_guardar', 'getViaje::guardar', ['filter'=>['auth:70,80,90,100','csrf']]);
+$routes->post('viaje_aprobar/(:num)', 'getViaje::aprobar/$1', ['filter'=>['auth:80,90,100','csrf']]);
+$routes->post('viaje_rechazar/(:num)', 'getViaje::rechazar/$1', ['filter'=>['auth:80,90,100','csrf']]);
 $routes->get('viaje_cerrar/(:num)', 'getViaje::cerrarFormulario/$1', ['filter'=>'auth:70,80,90,100']);
 $routes->post('viaje_cerrar_guardar/(:num)', 'getViaje::cerrar/$1', ['filter'=>['auth:70,80,90,100','csrf']]);
 $routes->post('viaje_eliminar/(:num)', 'getViaje::eliminar/$1', ['filter'=>['auth:90,100','csrf']]);
