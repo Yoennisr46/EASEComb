@@ -172,24 +172,55 @@ class movimientoCombustibleModel extends Model
 
     public function aprobar(int $idMovimiento, int $idUsuarioAprueba, ?string $observaciones = null): bool
     {
-        $db = \Config\Database::connect();
+        $db = \\Config\\Database::connect();
         $db->transBegin();
 
         try {
-            $mov = $this->find($idMovimiento);
-            if (!$mov) throw new \RuntimeException('El movimiento no existe.');
-            if ($mov['estado'] !== 'PENDIENTE') throw new \RuntimeException('Solo se pueden aprobar movimientos en estado PENDIENTE.');
+            // Bloquea el movimiento para impedir que dos autorizadores apliquen
+            // dos veces el mismo saldo al hacer clic casi simultáneamente.
+            $mov = $db->query(
+                'SELECT * FROM movimiento_combustible WHERE id_movimiento = ? FOR UPDATE',
+                [$idMovimiento]
+            )->getRowArray();
+
+            if (!$mov) throw new \\RuntimeException('El movimiento no existe.');
+            if ($mov['estado'] !== 'PENDIENTE') {
+                throw new \\RuntimeException('Solo se pueden aprobar movimientos en estado PENDIENTE.');
+            }
 
             $tipoMovimiento = $this->nombreTipo((int) $mov['id_tipo_movimiento']);
             $tipoCombustible = (string) ($mov['tipo_combustible'] ?? '');
             if (!in_array($tipoCombustible, ['Diesel', 'Gasolina'], true)) {
-                throw new \RuntimeException('El movimiento no tiene un tipo de combustible válido.');
+                throw new \\RuntimeException('El movimiento no tiene un tipo de combustible válido.');
+            }
+
+            // Bloquea las tarjetas en orden ascendente para evitar dobles cargos
+            // y reducir el riesgo de interbloqueos en transferencias concurrentes.
+            $idsTarjetas = [(int) $mov['id_tarjeta']];
+            if ($tipoMovimiento === 'Transferencia') {
+                if (empty($mov['id_tarjeta_destino'])) {
+                    throw new \\RuntimeException('La transferencia no tiene tarjeta destino.');
+                }
+                $idsTarjetas[] = (int) $mov['id_tarjeta_destino'];
+            }
+            $idsTarjetas = array_values(array_unique($idsTarjetas));
+            sort($idsTarjetas, SORT_NUMERIC);
+            foreach ($idsTarjetas as $idTarjetaBloqueo) {
+                $db->query(
+                    'SELECT id_tarjeta FROM tarjeta WHERE id_tarjeta = ? FOR UPDATE',
+                    [$idTarjetaBloqueo]
+                );
             }
 
             $origen = $this->datosTarjeta((int) $mov['id_tarjeta']);
-            if (!$origen || $origen['estado'] !== 'ACTIVA') throw new \RuntimeException('La tarjeta origen ya no existe o no está activa.');
+            if (!$origen || $origen['estado'] !== 'ACTIVA' || $origen['id_vehiculo'] === null) {
+                throw new \\RuntimeException('La tarjeta origen ya no está activa o vinculada a un vehículo.');
+            }
             if ($origen['tipo_combustible'] !== $tipoCombustible) {
-                throw new \RuntimeException('El combustible de la tarjeta origen cambió y no coincide con el movimiento. No se aplicó el saldo.');
+                throw new \\RuntimeException('El combustible de la tarjeta origen cambió y no coincide con el movimiento. No se aplicó el saldo.');
+            }
+            if ($this->tieneSolicitudDesvinculacionPendiente((int) $mov['id_tarjeta'])) {
+                throw new \\RuntimeException('La tarjeta origen tiene una solicitud de desvinculación pendiente. El Director debe decidir primero.');
             }
 
             $tarjetaModel = new tarjetaModel();
@@ -201,35 +232,45 @@ class movimientoCombustibleModel extends Model
                     if (!$tarjetaModel->update($mov['id_tarjeta'], [
                         'saldo_litros' => (float) $origen['saldo_litros'] + $litros,
                         'saldo_importe' => (float) $origen['saldo_importe'] + $importe,
-                    ])) throw new \RuntimeException('No se pudo actualizar el saldo de la tarjeta.');
+                    ])) throw new \\RuntimeException('No se pudo actualizar el saldo de la tarjeta.');
                     break;
 
                 case 'Consumo':
-                    if ((float) $origen['saldo_litros'] < $litros) throw new \RuntimeException('Saldo insuficiente al aprobar: la tarjeta ya no dispone de los litros solicitados.');
+                    if ((float) $origen['saldo_litros'] < $litros) {
+                        throw new \\RuntimeException('Saldo insuficiente al aprobar: la tarjeta ya no dispone de los litros solicitados.');
+                    }
                     if (!$tarjetaModel->update($mov['id_tarjeta'], [
-                        'saldo_litros' => (float) $origen['saldo_litros'] - $litros,
-                        'saldo_importe' => (float) $origen['saldo_importe'] - $importe,
-                    ])) throw new \RuntimeException('No se pudo descontar el saldo de la tarjeta.');
+                        'saldo_litros' => round((float) $origen['saldo_litros'] - $litros, 2),
+                        'saldo_importe' => round((float) $origen['saldo_importe'] - $importe, 2),
+                    ])) throw new \\RuntimeException('No se pudo descontar el saldo de la tarjeta.');
                     break;
 
                 case 'Transferencia':
-                    if (empty($mov['id_tarjeta_destino'])) throw new \RuntimeException('La transferencia no tiene tarjeta destino.');
                     $destino = $this->datosTarjeta((int) $mov['id_tarjeta_destino']);
-                    if (!$destino || $destino['estado'] !== 'ACTIVA') throw new \RuntimeException('La tarjeta destino ya no existe o no está activa.');
-                    if ($destino['tipo_combustible'] !== $tipoCombustible) throw new \RuntimeException('No se puede completar la transferencia: las tarjetas no usan el mismo combustible.');
-                    if ((float) $origen['saldo_litros'] < $litros) throw new \RuntimeException('Saldo insuficiente al aprobar la transferencia.');
+                    if (!$destino || $destino['estado'] !== 'ACTIVA' || $destino['id_vehiculo'] === null) {
+                        throw new \\RuntimeException('La tarjeta destino ya no está activa o vinculada a un vehículo.');
+                    }
+                    if ($destino['tipo_combustible'] !== $tipoCombustible) {
+                        throw new \\RuntimeException('No se puede completar la transferencia: las tarjetas no usan el mismo combustible.');
+                    }
+                    if ($this->tieneSolicitudDesvinculacionPendiente((int) $mov['id_tarjeta_destino'])) {
+                        throw new \\RuntimeException('La tarjeta destino tiene una solicitud de desvinculación pendiente.');
+                    }
+                    if ((float) $origen['saldo_litros'] < $litros) {
+                        throw new \\RuntimeException('Saldo insuficiente al aprobar la transferencia.');
+                    }
                     if (!$tarjetaModel->update($mov['id_tarjeta'], [
-                        'saldo_litros' => (float) $origen['saldo_litros'] - $litros,
-                        'saldo_importe' => (float) $origen['saldo_importe'] - $importe,
-                    ])) throw new \RuntimeException('No se pudo descontar el saldo de la tarjeta origen.');
+                        'saldo_litros' => round((float) $origen['saldo_litros'] - $litros, 2),
+                        'saldo_importe' => round((float) $origen['saldo_importe'] - $importe, 2),
+                    ])) throw new \\RuntimeException('No se pudo descontar el saldo de la tarjeta origen.');
                     if (!$tarjetaModel->update($mov['id_tarjeta_destino'], [
-                        'saldo_litros' => (float) $destino['saldo_litros'] + $litros,
-                        'saldo_importe' => (float) $destino['saldo_importe'] + $importe,
-                    ])) throw new \RuntimeException('No se pudo acreditar el saldo de la tarjeta destino.');
+                        'saldo_litros' => round((float) $destino['saldo_litros'] + $litros, 2),
+                        'saldo_importe' => round((float) $destino['saldo_importe'] + $importe, 2),
+                    ])) throw new \\RuntimeException('No se pudo acreditar el saldo de la tarjeta destino.');
                     break;
 
                 default:
-                    throw new \RuntimeException('Tipo de movimiento no reconocido.');
+                    throw new \\RuntimeException('Tipo de movimiento no reconocido.');
             }
 
             if (!$this->update($idMovimiento, [
@@ -237,12 +278,12 @@ class movimientoCombustibleModel extends Model
                 'id_usuario_aprueba' => $idUsuarioAprueba,
                 'fecha_aprobacion' => date('Y-m-d H:i:s'),
                 'observaciones' => $observaciones ?? $mov['observaciones'],
-            ])) throw new \RuntimeException('No se pudo actualizar el estado del movimiento.');
+            ])) throw new \\RuntimeException('No se pudo actualizar el estado del movimiento.');
 
-            if (!$db->transStatus()) throw new \RuntimeException('La operación no pudo confirmarse en la base de datos.');
+            if (!$db->transStatus()) throw new \\RuntimeException('La operación no pudo confirmarse en la base de datos.');
             $db->transCommit();
             return true;
-        } catch (\Throwable $e) {
+        } catch (\\Throwable $e) {
             $db->transRollback();
             throw $e;
         }
