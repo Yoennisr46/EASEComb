@@ -3,7 +3,7 @@
 $columnas = [
     'ueb' => ['nombre_ueb'=>'Unidad empresarial','codigo_reeup'=>'Código REEUP','activo'=>'Estado'],
     'tarjeta' => ['numero_tarjeta'=>'Tarjeta magnética','vehiculo'=>'Vehículo','ueb'=>'UEB','estado'=>'Estado','saldo_litros'=>'Saldo (L)','saldo_importe'=>'Saldo (CUP)'],
-    'movimiento' => ['fecha_hora'=>'Fecha y hora','tipo_combustible'=>'Combustible','numero_tarjeta'=>'Tarjeta','chapa'=>'Vehículo','tipo_nombre'=>'Tipo de movimiento','chofer_nombre'=>'Chofer','tarjeta_destino_numero'=>'Tarjeta destino','litros'=>'Litros','importe'=>'Importe (CUP)','estado'=>'Estado'],
+    'movimiento' => ['fecha_hora'=>'Fecha y hora','tipo_combustible'=>'Combustible registrado','numero_tarjeta'=>'Tarjeta','chapa'=>'Vehículo','tipo_nombre'=>'Tipo de movimiento','chofer_nombre'=>'Chofer','tarjeta_destino_numero'=>'Tarjeta destino','litros'=>'Litros','importe'=>'Importe (CUP)','estado'=>'Estado'],
     'viaje' => ['chapa'=>'Vehículo','chofer_nombre'=>'Chofer','nombre_ueb'=>'UEB','fecha_salida'=>'Salida','fecha_llegada'=>'Llegada','origen'=>'Origen','destino'=>'Destino','kilometros_recorridos'=>'Kilómetros','carga_transportada_t'=>'Carga (t)'],
     'cierre' => ['periodo'=>'Periodo','nombre_ueb'=>'UEB','fecha_cierre'=>'Fecha de cierre','nombre_usuario'=>'Cerrado por','estado'=>'Estado'],
     'precio' => ['tipo_combustible'=>'Combustible','precio_litro'=>'Precio por litro (CUP)','fecha_vigencia'=>'Vigente desde'],
@@ -53,6 +53,14 @@ $nivelRol = (string) session('rol');
                   <?php elseif ($campo==='estado'): ?>
                     <?php $colores=['PENDIENTE'=>'warning','APROBADO'=>'success','RECHAZADO'=>'danger','ACTIVA'=>'success','INACTIVA'=>'secondary','EXTRAVIADA'=>'danger','CERRADO'=>'success','ABIERTO'=>'info']; ?>
                     <span class="badge badge-<?= esc($colores[$texto]??'secondary') ?>"><?= esc($texto) ?></span>
+                  <?php elseif ($campo==='chapa' || $campo==='vehiculo'): ?>
+                    <strong><?= esc($texto) ?></strong>
+                    <?php $combustibleVehiculo = $row['vehiculo_tipo_combustible'] ?? (($campo === 'vehiculo') ? ($row['tipo_combustible'] ?? null) : null); ?>
+                    <?php if ($combustibleVehiculo): ?>
+                      <span class="badge badge-<?= $combustibleVehiculo === 'Diesel' ? 'primary' : 'warning' ?> ml-1">
+                        <?= esc($combustibleVehiculo === 'Diesel' ? 'Diésel' : 'Gasolina') ?>
+                      </span>
+                    <?php endif ?>
                   <?php elseif (in_array($campo,['fecha_hora','fecha_salida','fecha_llegada','fecha_cierre'],true) && $valor): ?>
                     <?= esc(date('d/m/Y H:i',strtotime((string)$valor))) ?>
                   <?php elseif ($campo==='periodo' && $valor): ?>

@@ -203,7 +203,7 @@ class viajeModel extends Model
             ->where('MONTH(vi.fecha_salida)', $mes)
             ->where('YEAR(vi.fecha_salida)',  $anio)
             ->where('vi.fecha_llegada IS NOT NULL', null, false)
-            ->groupBy(['v.id_vehiculo', 'v.chapa', 'v.tipo_vehiculo', 'v.marca', 'v.modelo', 'u.nombre_ueb'])
+            ->groupBy(['v.id_vehiculo', 'v.chapa', 'v.tipo_vehiculo', 'v.tipo_combustible', 'v.marca', 'v.modelo', 'u.nombre_ueb'])
             ->orderBy('v.chapa', 'ASC');
 
         if ($idUeb !== null) {
