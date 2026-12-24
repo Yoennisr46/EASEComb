@@ -413,6 +413,8 @@ abstract class ModuloBaseController extends BaseController
     {
         $c=$this->config($mod); $db=\Config\Database::connect(); $pk=$c['pk']; $row=$db->table($c['table'])->where($pk,$id)->get()->getRowArray();
         if(!$row) return redirect()->to($mod.'_mostrar')->with('error','El registro no existe.');
+        if ($mod==='tarjeta') return redirect()->to('tarjeta_mostrar')->with('error','Las tarjetas se conservan para proteger el historial. Utilice la desvinculación autorizada.')
+
         $checks=[
             'ueb'=>['vehiculo'=>'id_ueb','chofer'=>'id_ueb','tarjeta'=>'id_ueb','usuario'=>'id_ueb','viaje'=>'id_ueb','cierre_mensual'=>'id_ueb'],
             'tarjeta'=>['movimiento_combustible'=>'id_tarjeta'],
