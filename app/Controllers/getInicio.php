@@ -119,7 +119,7 @@ class getInicio extends BaseController
         $movimientosPendientes = $movModel->where('estado', 'PENDIENTE')->countAllResults();
         $tarjetasExtraviadas   = $tarjetaModel->where('estado', 'EXTRAVIADA')->countAllResults();
         $vehiculosEstadoMalo   = $vehiculoModel->where('estado_tecnico', 'Malo')->where('activo', 1)->countAllResults();
-        $viajesEnCurso         = $viajeModel->where('fecha_llegada', null)->countAllResults();
+        $viajesEnCurso         = $viajeModel->where('fecha_llegada', null)->where('estado_autorizacion', 'APROBADO')->countAllResults();
 
         // ============================================================
         // 4) ÚLTIMOS MOVIMIENTOS (5 más recientes)
@@ -131,7 +131,7 @@ class getInicio extends BaseController
                       c.nombre_completo AS chofer,
                       tm.nombre AS tipo')
             ->join('tarjeta t',          't.id_tarjeta = m.id_tarjeta')
-            ->join('vehiculo v',         'v.id_vehiculo = t.id_vehiculo')
+            ->join('vehiculo v',         'v.id_vehiculo = m.id_vehiculo', 'left')
             ->join('tipo_movimiento tm', 'tm.id_tipo_movimiento = m.id_tipo_movimiento')
             ->join('chofer c',           'c.id_chofer = m.id_chofer', 'left')
             ->orderBy('m.fecha_hora', 'DESC')
