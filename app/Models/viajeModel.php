@@ -65,6 +65,106 @@ class viajeModel extends Model
     // ============================================================
 
     /**
+     * Registra un viaje abierto y valida las relaciones operativas.
+     * Un vehículo y un chofer no pueden tener dos viajes abiertos simultáneamente.
+     */
+    public function registrar(array $datos): int
+    {
+        $db = Config\Database::connect();
+        $db->transBegin();
+
+        try {
+            $idVehiculo = (int) ($datos['id_vehiculo'] ?? 0);
+            $idUeb = (int) ($datos['id_ueb'] ?? 0);
+            $idChofer = !empty($datos['id_chofer']) ? (int) $datos['id_chofer'] : null;
+
+            // Bloquea el vehículo para evitar que dos peticiones creen viajes abiertos simultáneos.
+            $vehiculo = $db->query(
+                'SELECT id_vehiculo, id_ueb, activo
+                 FROM vehiculo
+                 WHERE id_vehiculo = ?
+                 FOR UPDATE',
+                [$idVehiculo]
+            )->getRowArray();
+
+            if (!$vehiculo) {
+                throw new \RuntimeException('El vehículo seleccionado no existe.');
+            }
+            if ((int) $vehiculo['activo'] !== 1) {
+                throw new \RuntimeException('No se puede registrar un viaje para un vehículo inactivo.');
+            }
+            if ((int) $vehiculo['id_ueb'] !== $idUeb) {
+                throw new \RuntimeException('La UEB seleccionada no coincide con la UEB asignada al vehículo.');
+            }
+
+            $viajeVehiculoAbierto = $db->query(
+                'SELECT id_viaje
+                 FROM viaje
+                 WHERE id_vehiculo = ? AND fecha_llegada IS NULL
+                 LIMIT 1
+                 FOR UPDATE',
+                [$idVehiculo]
+            )->getRowArray();
+
+            if ($viajeVehiculoAbierto) {
+                throw new \RuntimeException('El vehículo ya tiene un viaje abierto. Debe cerrarlo antes de registrar otro.');
+            }
+
+            if ($idChofer !== null) {
+                $chofer = $db->query(
+                    'SELECT id_chofer, id_ueb, activo
+                     FROM chofer
+                     WHERE id_chofer = ?
+                     FOR UPDATE',
+                    [$idChofer]
+                )->getRowArray();
+
+                if (!$chofer) {
+                    throw new \RuntimeException('El chofer seleccionado no existe.');
+                }
+                if ((int) $chofer['activo'] !== 1) {
+                    throw new \RuntimeException('No se puede asignar un chofer inactivo a un viaje.');
+                }
+                if ((int) $chofer['id_ueb'] !== $idUeb) {
+                    throw new \RuntimeException('La UEB del chofer no coincide con la UEB del viaje.');
+                }
+
+                $viajeChoferAbierto = $db->query(
+                    'SELECT id_viaje
+                     FROM viaje
+                     WHERE id_chofer = ? AND fecha_llegada IS NULL
+                     LIMIT 1
+                     FOR UPDATE',
+                    [$idChofer]
+                )->getRowArray();
+
+                if ($viajeChoferAbierto) {
+                    throw new \RuntimeException('El chofer ya tiene otro viaje abierto. Debe cerrarlo antes de asignarlo nuevamente.');
+                }
+            }
+
+            $idViaje = $this->insert($datos, true);
+            if ($idViaje === false || $idViaje === null || (int) $idViaje <= 0) {
+                $errores = $this->errors();
+                $mensaje = $errores
+                    ? implode(' ', array_values($errores))
+                    : 'No se pudo registrar el viaje. Verifique los datos introducidos.';
+                throw new \RuntimeException($mensaje);
+            }
+
+            if (!$db->transStatus()) {
+                throw new \RuntimeException('No se pudo confirmar el registro del viaje.');
+            }
+
+            $db->transCommit();
+            return (int) $idViaje;
+        } catch (\Throwable $e) {
+            $db->transRollback();
+            throw $e;
+        }
+    }
+
+    /**
      * Cierra un viaje y registra/descuenta su consumo normado en una transacción.
      * L/100km se calcula con kilómetros; L/h con las horas transcurridas.
      */
