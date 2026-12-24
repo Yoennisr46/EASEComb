@@ -118,10 +118,6 @@ class viajeModel extends Model
 
             $fechaMovimiento = date('Y-m-d H:i:s', $llegadaTs);
             $importe = (new precioCombustibleModel())->calcularImporte($litros, (string) $viaje['tipo_combustible'], substr($fechaMovimiento, 0, 10));
-            if ((float) $tarjeta['saldo_importe'] < $importe) {
-                throw new \RuntimeException('El saldo monetario de la tarjeta no cubre el importe del consumo (' . number_format($importe, 2) . ' CUP).');
-            }
-
             $tipoConsumo = $db->table('tipo_movimiento')->select('id_tipo_movimiento')->where('nombre', 'Consumo')->get()->getRow('id_tipo_movimiento');
             if (!$tipoConsumo) throw new \RuntimeException('No está configurado el tipo de movimiento Consumo.');
 
