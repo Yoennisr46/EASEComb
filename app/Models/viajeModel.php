@@ -350,6 +350,7 @@ class viajeModel extends Model
             ->join('chofer c',   'c.id_chofer   = viaje.id_chofer', 'left')
             ->join('ueb u',      'u.id_ueb      = viaje.id_ueb')
             ->where('viaje.fecha_llegada', null)
+            ->where('viaje.estado_autorizacion', 'APROBADO')
             ->orderBy('viaje.fecha_salida', 'ASC')
             ->findAll();
     }
@@ -394,6 +395,7 @@ class viajeModel extends Model
             ->where('MONTH(vi.fecha_salida)', $mes)
             ->where('YEAR(vi.fecha_salida)',  $anio)
             ->where('vi.fecha_llegada IS NOT NULL', null, false)
+            ->where('vi.estado_autorizacion', 'APROBADO')
             ->groupBy(['v.id_vehiculo', 'v.chapa', 'v.tipo_vehiculo', 'v.tipo_combustible', 'v.marca', 'v.modelo', 'u.nombre_ueb'])
             ->orderBy('v.chapa', 'ASC');
 
@@ -422,6 +424,7 @@ class viajeModel extends Model
             ->where('MONTH(vi.fecha_salida)', $mes)
             ->where('YEAR(vi.fecha_salida)',  $anio)
             ->where('vi.fecha_llegada IS NOT NULL', null, false)
+            ->where('vi.estado_autorizacion', 'APROBADO')
             ->groupBy('municipio')
             ->orderBy('carga_total_t', 'DESC');
 
