@@ -13,14 +13,14 @@ class getViaje extends ModuloBaseController
             return redirect()->to('inicio')->with('error', 'No tiene permisos para autorizar viajes.');
         }
         try {
-            if (!(new \\App\\Models\\viajeModel())->aprobar($id, (int) session('id'))) {
-                throw new \\RuntimeException('No se pudo aprobar el viaje.');
+            if (!(new \App\Models\viajeModel())->aprobar($id, (int) session('id'))) {
+                throw new \RuntimeException('No se pudo aprobar el viaje.');
             }
-            (new \\App\\Models\\auditoriaModel())->registrar(
+            (new \App\Models\auditoriaModel())->registrar(
                 (int) session('id'), 'APPROVE', 'viaje', ['id' => $id]
             );
             return redirect()->to('viaje_mostrar')->with('mensaje', 'Viaje autorizado correctamente.');
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             return redirect()->back()->with('error', $e->getMessage());
         }
     }
@@ -32,14 +32,14 @@ class getViaje extends ModuloBaseController
         }
         $motivo = trim((string) $this->request->getPost('motivo'));
         try {
-            if (!(new \\App\\Models\\viajeModel())->rechazar($id, (int) session('id'), $motivo)) {
-                throw new \\RuntimeException('No se pudo rechazar el viaje.');
+            if (!(new \App\Models\viajeModel())->rechazar($id, (int) session('id'), $motivo)) {
+                throw new \RuntimeException('No se pudo rechazar el viaje.');
             }
-            (new \\App\\Models\\auditoriaModel())->registrar(
+            (new \App\Models\auditoriaModel())->registrar(
                 (int) session('id'), 'REJECT', 'viaje', ['id' => $id, 'motivo' => $motivo]
             );
             return redirect()->to('viaje_mostrar')->with('mensaje', 'Viaje rechazado.');
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             return redirect()->back()->with('error', $e->getMessage());
         }
     }
