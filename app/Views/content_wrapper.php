@@ -4,6 +4,8 @@
  * Variables que entrega getInicio::inicio():
  *   $totalVehiculos, $totalTarjetasActivas, $totalChoferes, $totalUeb
  *   $movimientosMes, $litrosMes, $importeMes, $litrosDiesel, $litrosGasolina,
+ *   $saldoCombustibles (saldo global en litros e importe de tarjetas activas por combustible),
+ *   $saldoCombustibles (saldo global en litros e importe de tarjetas activas por combustible),
  *   $porcentajeDiesel, $porcentajeGasolina
  *   $movimientosPendientes, $tarjetasExtraviadas, $vehiculosEstadoMalo, $viajesEnCurso
  *   $ultimosMovimientos, $ultimosViajes, $vehiculosPorEstado,
@@ -39,6 +41,31 @@ if ($nombreCabecera === '') {
       </div>
     </div>
   </section>
+
+  <?php if (in_array((int) session('rol'), [80, 90, 100], true) && ((int) ($movimientosPendientes ?? 0) > 0 || (int) ($viajesPendientes ?? 0) > 0)): ?>
+    <div class="container-fluid mb-2">
+      <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center mb-0">
+        <span>
+          <i class="fas fa-exclamation-triangle mr-2"></i>
+          <?php if ((int) ($viajesPendientes ?? 0) > 0): ?><?= (int) $viajesPendientes ?> viaje(s) pendiente(s) de autorización. <?php endif ?>
+          <?php if ((int) ($movimientosPendientes ?? 0) > 0): ?><?= (int) $movimientosPendientes ?> movimiento(s) pendiente(s) de aprobación.<?php endif ?>
+        </span>
+        <span class="mt-1 mt-md-0">
+          <?php if ((int) ($viajesPendientes ?? 0) > 0): ?><a class="btn btn-warning btn-sm mr-1" href="<?= base_url('viaje_mostrar?estado=pendientes') ?>"><i class="fas fa-route mr-1"></i>Revisar viajes</a><?php endif ?>
+          <?php if ((int) ($movimientosPendientes ?? 0) > 0): ?><a class="btn btn-warning btn-sm" href="<?= base_url('movimiento_pendientes') ?>"><i class="fas fa-clipboard-check mr-1"></i>Revisar movimientos</a><?php endif ?>
+        </span>
+      </div>
+    </div>
+  <?php endif; ?>
+
+  <?php if ((int) session('rol') === 90 && (int) ($solicitudesDesvinculacionPendientes ?? 0) > 0): ?>
+    <div class="container-fluid mb-2">
+      <div class="alert alert-info d-flex flex-wrap justify-content-between align-items-center mb-0">
+        <span><i class="fas fa-unlink mr-2"></i>Hay <?= (int) $solicitudesDesvinculacionPendientes ?> solicitud(es) de desvinculación de tarjeta pendiente(s).</span>
+        <a class="btn btn-info btn-sm mt-1 mt-md-0" href="<?= base_url('tarjeta_desvinculacion_pendientes') ?>"><i class="fas fa-clipboard-check mr-1"></i>Revisar solicitudes</a>
+      </div>
+    </div>
+  <?php endif; ?>
 
   <!-- Main content -->
   <section class="content">
@@ -95,6 +122,82 @@ if ($nombreCabecera === '') {
           <a href="<?= base_url('ueb_mostrar') ?>" class="small-box-footer">
             Gestionar <i class="fas fa-arrow-circle-right"></i>
           </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════ SALDO GENERAL DE COMBUSTIBLE ══════════════════════════ -->
+    <div class="row">
+      <div class="col-12">
+        <div class="card card-outline card-success">
+          <div class="card-header">
+            <h3 class="card-title">
+              <i class="fas fa-warehouse mr-1"></i>
+              Saldo general disponible en la empresa
+            </h3>
+            <div class="card-tools">
+              <span class="badge badge-success">Tarjetas activas</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <!-- Saldo global de Diésel -->
+              <div class="col-md-6">
+                <div class="border rounded p-3 h-100">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h4 class="mb-0">
+                      <i class="fas fa-gas-pump text-primary mr-2"></i>Diésel
+                    </h4>
+                    <span class="badge badge-primary">Diésel</span>
+                  </div>
+                  <h2 class="text-primary mb-1">
+                    <?= number_format($saldoCombustibles['Diesel']['litros'] ?? 0, 2) ?>
+                    <small class="text-muted">L</small>
+                  </h2>
+                  <div class="d-flex justify-content-between flex-wrap">
+                    <span class="text-muted">Saldo monetario:</span>
+                    <strong><?= number_format($saldoCombustibles['Diesel']['importe'] ?? 0, 2) ?> CUP</strong>
+                  </div>
+                  <div class="text-muted mt-2">
+                    <small>
+                      <i class="fas fa-credit-card mr-1"></i>
+                      <?= number_format($saldoCombustibles['Diesel']['tarjetas'] ?? 0) ?> tarjeta(s) activa(s)
+                    </small>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Saldo global de Gasolina -->
+              <div class="col-md-6 mt-3 mt-md-0">
+                <div class="border rounded p-3 h-100">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h4 class="mb-0">
+                      <i class="fas fa-gas-pump text-warning mr-2"></i>Gasolina
+                    </h4>
+                    <span class="badge badge-warning">Gasolina</span>
+                  </div>
+                  <h2 class="text-warning mb-1">
+                    <?= number_format($saldoCombustibles['Gasolina']['litros'] ?? 0, 2) ?>
+                    <small class="text-muted">L</small>
+                  </h2>
+                  <div class="d-flex justify-content-between flex-wrap">
+                    <span class="text-muted">Saldo monetario:</span>
+                    <strong><?= number_format($saldoCombustibles['Gasolina']['importe'] ?? 0, 2) ?> CUP</strong>
+                  </div>
+                  <div class="text-muted mt-2">
+                    <small>
+                      <i class="fas fa-credit-card mr-1"></i>
+                      <?= number_format($saldoCombustibles['Gasolina']['tarjetas'] ?? 0) ?> tarjeta(s) activa(s)
+                    </small>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <small class="text-muted d-block mt-3">
+              <i class="fas fa-info-circle mr-1"></i>
+              Totales de los saldos registrados en todas las tarjetas activas de la empresa, agrupados por el combustible del vehículo asociado.
+            </small>
+          </div>
         </div>
       </div>
     </div>
@@ -228,7 +331,7 @@ if ($nombreCabecera === '') {
             </div>
           </div>
           <div class="card-body p-0">
-            <table class="table table-sm table-hover mb-0">
+            <table id="dashboardMovimientos" class="table table-bordered table-striped table-hover mb-0">
               <thead class="thead-light">
                 <tr>
                   <th>Fecha</th>
@@ -252,7 +355,7 @@ if ($nombreCabecera === '') {
                       <td><small><?= date('d/m H:i', strtotime($m['fecha_hora'])) ?></small></td>
                       <td>
                         <strong><?= esc($m['chapa']) ?></strong><br>
-                        <small class="text-muted"><?= esc($m['tipo_combustible']) ?></small>
+                        <span class="badge badge-<?= ($m['vehiculo_tipo_combustible'] ?? '') === 'Diesel' ? 'primary' : 'warning' ?>"><?= ($m['vehiculo_tipo_combustible'] ?? '') === 'Diesel' ? 'Diésel' : 'Gasolina' ?></span>
                       </td>
                       <td><small><?= esc($m['tipo']) ?></small></td>
                       <td class="text-right"><?= number_format($m['litros'], 2) ?> L</td>
@@ -329,7 +432,7 @@ if ($nombreCabecera === '') {
             </div>
           </div>
           <div class="card-body p-0">
-            <table class="table table-sm table-hover mb-0">
+            <table id="dashboardViajes" class="table table-bordered table-striped table-hover mb-0">
               <thead class="thead-light">
                 <tr>
                   <th>Salida</th>
@@ -343,10 +446,11 @@ if ($nombreCabecera === '') {
                 <?php if (!empty($ultimosViajes)) : ?>
                   <?php foreach ($ultimosViajes as $v) :
                     $abierto = empty($v['fecha_llegada']);
+                    $autorizacion = $v['estado_autorizacion'] ?? 'APROBADO';
                   ?>
                     <tr>
                       <td><small><?= date('d/m H:i', strtotime($v['fecha_salida'])) ?></small></td>
-                      <td><strong><?= esc($v['chapa']) ?></strong></td>
+                      <td><strong><?= esc($v['chapa']) ?></strong><br><span class="badge badge-<?= ($v['vehiculo_tipo_combustible'] ?? '') === 'Diesel' ? 'primary' : 'warning' ?>"><?= ($v['vehiculo_tipo_combustible'] ?? '') === 'Diesel' ? 'Diésel' : 'Gasolina' ?></span></td>
                       <td>
                         <small>
                           <?= esc($v['origen']) ?>
@@ -356,7 +460,11 @@ if ($nombreCabecera === '') {
                       </td>
                       <td class="text-right"><?= number_format($v['kilometros_recorridos'] ?? 0, 1) ?></td>
                       <td>
-                        <?php if ($abierto) : ?>
+                        <?php if ($autorizacion === 'PENDIENTE') : ?>
+                          <span class="badge badge-warning">Pendiente de autorización</span>
+                        <?php elseif ($autorizacion === 'RECHAZADO') : ?>
+                          <span class="badge badge-danger">Rechazado</span>
+                        <?php elseif ($abierto) : ?>
                           <span class="badge badge-info">En curso</span>
                         <?php else : ?>
                           <span class="badge badge-success">Cerrado</span>
@@ -426,7 +534,7 @@ if ($nombreCabecera === '') {
             <h3 class="card-title"><i class="fas fa-dollar-sign mr-1"></i> Precios Vigentes de Combustible</h3>
           </div>
           <div class="card-body p-0">
-            <table class="table table-sm mb-0">
+            <table id="dashboardPrecios" class="table table-bordered table-striped table-hover mb-0">
               <thead class="thead-light">
                 <tr>
                   <th>Tipo</th>
@@ -456,11 +564,13 @@ if ($nombreCabecera === '') {
               </tbody>
             </table>
           </div>
-          <div class="card-footer">
-            <a href="<?= base_url('precio_mostrar') ?>" class="btn btn-sm btn-outline-success">
-              <i class="fas fa-plus"></i> Registrar nuevo precio
-            </a>
-          </div>
+          <?php if (in_array((string) session('rol'), ['90', '100'], true)): ?>
+            <div class="card-footer">
+              <a href="<?= base_url('precio_mostrar') ?>" class="btn btn-sm btn-outline-success">
+                <i class="fas fa-plus"></i> Gestionar precios
+              </a>
+            </div>
+          <?php endif; ?>
         </div>
       </div>
 
@@ -516,16 +626,28 @@ if ($nombreCabecera === '') {
           <div class="card-header">
             <h3 class="card-title"><i class="fas fa-bolt mr-1"></i> Acciones Rápidas</h3>
           </div>
-          <div class="card-body text-center">
+          <div class="card-body d-flex flex-wrap justify-content-center text-center">
             <?php
+              $rolActual = (string) session('rol');
               $acciones = [
-                ['icon' => 'gas-pump',  'text' => 'Registrar Movimiento', 'url' => 'movimiento_insertar', 'color' => 'primary'],
-                ['icon' => 'credit-card', 'text' => 'Nueva Tarjeta',       'url' => 'tarjeta_insertar',    'color' => 'success'],
-                ['icon' => 'route',     'text' => 'Nuevo Viaje',           'url' => 'viaje_insertar',      'color' => 'info'],
-                ['icon' => 'calendar-check', 'text' => 'Cerrar Mes',       'url' => 'cierre_nuevo',     'color' => 'warning'],
-                ['icon' => 'file-pdf',  'text' => 'Reporte 0009-08',       'url' => 'reporte_mostrar',     'color' => 'danger'],
+                ['icon' => 'gas-pump', 'text' => 'Registrar movimiento', 'url' => 'movimiento_insertar', 'color' => 'primary'],
+                ['icon' => 'credit-card', 'text' => 'Nueva tarjeta', 'url' => 'tarjeta_insertar', 'color' => 'success'],
+                ['icon' => 'route', 'text' => 'Nuevo viaje', 'url' => 'viaje_insertar', 'color' => 'info'],
+                ['icon' => 'file-pdf', 'text' => 'Reporte 0009-08', 'url' => 'reporte_mostrar', 'color' => 'danger'],
               ];
-              if ((string)session('rol') === '90') $acciones[] = ['icon' => 'calendar-check', 'text' => 'Cerrar Mes', 'url' => 'cierre_nuevo', 'color' => 'warning'];
+              if (in_array($rolActual, ['90', '100'], true)) {
+                  $acciones[] = ['icon' => 'calendar-check', 'text' => 'Cerrar mes', 'url' => 'cierre_nuevo', 'color' => 'warning'];
+                  if ((int) ($movimientosPendientes ?? 0) > 0) {
+                      $acciones[] = ['icon' => 'clipboard-check', 'text' => 'Aprobar movimientos (' . (int) $movimientosPendientes . ')', 'url' => 'movimiento_pendientes', 'color' => 'warning'];
+                  }
+              }
+              if ($rolActual === '100') {
+                  $acciones[] = ['icon' => 'building', 'text' => 'Gestionar UEB', 'url' => 'ueb_mostrar', 'color' => 'secondary'];
+                  $acciones[] = ['icon' => 'tags', 'text' => 'Precios', 'url' => 'precio_mostrar', 'color' => 'success'];
+                  $acciones[] = ['icon' => 'users-cog', 'text' => 'Usuarios', 'url' => 'usuario_mostrar', 'color' => 'info'];
+                  $acciones[] = ['icon' => 'user-shield', 'text' => 'Roles', 'url' => 'rol_mostrar', 'color' => 'dark'];
+                  $acciones[] = ['icon' => 'clipboard-list', 'text' => 'Auditoría', 'url' => 'auditoria_mostrar', 'color' => 'secondary'];
+              }
               foreach ($acciones as $a) : ?>
               <a href="<?= base_url($a['url']) ?>"
                  class="btn btn-app bg-<?= $a['color'] ?> m-2"

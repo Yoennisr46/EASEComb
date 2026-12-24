@@ -15,11 +15,16 @@ class Auth implements FilterInterface
             return redirect()->to('login');
         }
 
-        // 2) Si se pasaron roles específicos, verificar
-        if (!empty($arguments)) {
-            $rolActual = (string) session()->get('rol');
-            $rolesPermitidos = array_map('strval', $arguments);
+        // Administrador (nivel 100): acceso total a todas las rutas protegidas.
+        // Este bypass solo omite el filtro de rol; los filtros CSRF siguen ejecutándose.
+        $rolActual = (string) session()->get('rol');
+        if ($rolActual === '100') {
+            return null;
+        }
 
+        // Para el resto de los usuarios se respetan los niveles definidos en cada ruta.
+        if (!empty($arguments)) {
+            $rolesPermitidos = array_map('strval', $arguments);
             if (!in_array($rolActual, $rolesPermitidos, true)) {
                 return redirect()->to('/')
                     ->with('error', 'Acceso denegado: no tienes permisos suficientes para esta sección.');
