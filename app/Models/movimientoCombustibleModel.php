@@ -291,23 +291,39 @@ class movimientoCombustibleModel extends Model
 
     public function rechazar(int $idMovimiento, int $idUsuarioAprueba, string $motivo): bool
     {
-        $mov = $this->find($idMovimiento);
-        if (!$mov) {
-            throw new \RuntimeException('El movimiento no existe.');
-        }
-        if ($mov['estado'] !== 'PENDIENTE') {
-            throw new \RuntimeException('Solo se pueden rechazar movimientos en estado PENDIENTE.');
-        }
         if (trim($motivo) === '') {
             throw new \RuntimeException('Debe indicar el motivo del rechazo.');
         }
 
-        return $this->update($idMovimiento, [
-            'estado'            => 'RECHAZADO',
-            'id_usuario_aprueba'=> $idUsuarioAprueba,
-            'fecha_aprobacion'  => date('Y-m-d H:i:s'),
-            'observaciones'     => $motivo,
-        ]);
+        $db = \Config\Database::connect();
+        $db->transBegin();
+        try {
+            $mov = $db->query(
+                'SELECT id_movimiento, estado FROM movimiento_combustible WHERE id_movimiento = ? FOR UPDATE',
+                [$idMovimiento]
+            )->getRowArray();
+
+            if (!$mov) throw new \RuntimeException('El movimiento no existe.');
+            if ($mov['estado'] !== 'PENDIENTE') {
+                throw new \RuntimeException('Solo se pueden rechazar movimientos en estado PENDIENTE.');
+            }
+
+            $ok = $this->update($idMovimiento, [
+                'estado' => 'RECHAZADO',
+                'id_usuario_aprueba' => $idUsuarioAprueba,
+                'fecha_aprobacion' => date('Y-m-d H:i:s'),
+                'observaciones' => trim($motivo),
+            ]);
+            if (!$ok || !$db->transStatus()) {
+                throw new \RuntimeException('No se pudo registrar el rechazo del movimiento.');
+            }
+
+            $db->transCommit();
+            return true;
+        } catch (\Throwable $e) {
+            $db->transRollback();
+            throw $e;
+        }
     }
 
     /**
