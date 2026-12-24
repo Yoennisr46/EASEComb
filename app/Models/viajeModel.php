@@ -70,7 +70,7 @@ class viajeModel extends Model
      */
     public function registrar(array $datos): int
     {
-        $db = Config\Database::connect();
+        $db = \Config\Database::connect();
         $db->transBegin();
 
         try {
