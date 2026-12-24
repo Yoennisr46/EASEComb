@@ -90,7 +90,7 @@ $nivelRol = (string) session('rol');
                     <?php if (($row['estado_autorizacion']??'')==='PENDIENTE'): ?>
                       <?php if (in_array($nivelRol,['80','90','100'],true)): ?>
                         <form class="d-inline" method="post" action="<?= base_url('viaje_aprobar/'.(int)$row[$pk]) ?>" onsubmit="return confirm('¿Autorizar este viaje?')"><?= csrf_field() ?><button class="btn btn-success btn-sm mb-1" type="submit"><i class="fas fa-check"></i> Autorizar</button></form>
-                        <form class="d-inline" method="post" action="<?= base_url('viaje_rechazar/'.(int)$row[$pk]) ?>" onsubmit="return confirm('¿Rechazar este viaje?')"><?= csrf_field() ?><input type="hidden" name="motivo" value="Viaje rechazado por el autorizador"><button class="btn btn-outline-danger btn-sm mb-1" type="submit"><i class="fas fa-times"></i> Rechazar</button></form>
+                        <form class="d-inline" method="post" action="<?= base_url('viaje_rechazar/'.(int)$row[$pk]) ?>" onsubmit="return confirm('¿Rechazar este viaje?')"><?= csrf_field() ?><input class="form-control form-control-sm mb-1" style="max-width:180px" name="motivo" maxlength="1000" placeholder="Motivo del rechazo" required><button class="btn btn-outline-danger btn-sm mb-1" type="submit"><i class="fas fa-times"></i> Rechazar</button></form>
                       <?php else: ?><span class="badge badge-warning">Pendiente de autorización</span><?php endif ?>
                     <?php elseif (($row['estado_autorizacion']??'')==='RECHAZADO'): ?>
                       <span class="badge badge-danger">Rechazado</span>
