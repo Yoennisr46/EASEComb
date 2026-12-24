@@ -4,7 +4,7 @@ $columnas = [
     'ueb' => ['nombre_ueb'=>'Unidad empresarial','codigo_reeup'=>'Código REEUP','activo'=>'Estado'],
     'tarjeta' => ['numero_tarjeta'=>'Tarjeta magnética','vehiculo'=>'Vehículo','ueb'=>'UEB','estado'=>'Estado','solicitud_estado'=>'Solicitud de desvinculación','saldo_litros'=>'Saldo (L)','saldo_importe'=>'Saldo (CUP)'],
     'movimiento' => ['fecha_hora'=>'Fecha y hora','tipo_combustible'=>'Combustible registrado','numero_tarjeta'=>'Tarjeta','chapa'=>'Vehículo','tipo_nombre'=>'Tipo de movimiento','chofer_nombre'=>'Chofer','tarjeta_destino_numero'=>'Tarjeta destino','litros'=>'Litros','importe'=>'Importe (CUP)','estado'=>'Estado'],
-    'viaje' => ['chapa'=>'Vehículo','chofer_nombre'=>'Chofer','nombre_ueb'=>'UEB','fecha_salida'=>'Salida','fecha_llegada'=>'Llegada','origen'=>'Origen','destino'=>'Destino','estado_autorizacion'=>'Autorización','kilometros_recorridos'=>'Kilómetros','carga_transportada_t'=>'Carga (t)','litros_consumidos'=>'Consumo aprobado (L)'],
+    'viaje' => ['chapa'=>'Vehículo','chofer_nombre'=>'Chofer','nombre_ueb'=>'UEB','fecha_salida'=>'Salida','fecha_llegada'=>'Llegada','origen'=>'Origen','destino'=>'Destino','estado_autorizacion'=>'Autorización','solicitado_por'=>'Registrado por','autorizado_por'=>'Autorizado por','kilometros_recorridos'=>'Kilómetros','carga_transportada_t'=>'Carga (t)','litros_consumidos'=>'Consumo aprobado (L)'],
     'cierre' => ['periodo'=>'Periodo','nombre_ueb'=>'UEB','fecha_cierre'=>'Fecha de cierre','nombre_usuario'=>'Cerrado por','estado'=>'Estado'],
     'precio' => ['tipo_combustible'=>'Combustible','precio_litro'=>'Precio por litro (CUP)','fecha_vigencia'=>'Vigente desde'],
     'usuario' => ['nombre_usuario'=>'Usuario','nombre_rol'=>'Rol','nombre_ueb'=>'UEB','activo'=>'Estado'],
