@@ -99,6 +99,9 @@ class movimientoCombustibleModel extends Model
         }
         // Conserva la asociación histórica aunque la tarjeta se desvincule más adelante.
         $datos['id_vehiculo'] = (int) $origen['id_vehiculo'];
+        if ($this->tieneSolicitudDesvinculacionPendiente((int) $datos['id_tarjeta'])) {
+            throw new \RuntimeException('La tarjeta tiene una solicitud de desvinculación pendiente. No se pueden registrar nuevos movimientos hasta que el Director decida.');
+        }
 
         if ($tipoMovimiento !== 'Consumo') {
             $datos['id_chofer'] = null;
@@ -119,6 +122,9 @@ class movimientoCombustibleModel extends Model
             $destino = $this->datosTarjeta((int) $datos['id_tarjeta_destino']);
             if (!$destino || $destino['estado'] !== 'ACTIVA') {
                 throw new \RuntimeException('La tarjeta destino no existe o no está activa.');
+            }
+            if ($this->tieneSolicitudDesvinculacionPendiente((int) $datos['id_tarjeta_destino'])) {
+                throw new \RuntimeException('La tarjeta destino tiene una solicitud de desvinculación pendiente y no puede recibir transferencias.');
             }
             if ($destino['tipo_combustible'] !== $tipoCombustible) {
                 throw new \RuntimeException('No se puede transferir combustible entre tarjetas de distinto tipo (Diésel/Gasolina).');
@@ -394,6 +400,18 @@ class movimientoCombustibleModel extends Model
     /**
      * Datos actuales de una tarjeta y combustible del vehículo asociado.
      */
+    /**
+     * Impide nuevas operaciones sobre una tarjeta mientras el Director decide
+     * una solicitud de desvinculación iniciada por el Director Técnico.
+     */
+    private function tieneSolicitudDesvinculacionPendiente(int $idTarjeta): bool
+    {
+        return \Config\Database::connect()->table('solicitud_desvinculacion_tarjeta')
+            ->where('id_tarjeta', $idTarjeta)
+            ->where('estado', 'PENDIENTE')
+            ->countAllResults() > 0;
+    }
+
     private function datosTarjeta(int $idTarjeta): ?array
     {
         return \Config\Database::connect()->table('tarjeta t')
