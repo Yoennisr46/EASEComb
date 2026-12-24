@@ -2,7 +2,7 @@
 <div class="content-wrapper">
   <section class="content-header"><div class="container-fluid">
     <h1><?= esc($titulo) ?></h1>
-    <p class="text-muted mb-0">El consumo se calculará con la norma del vehículo y se descontará de su tarjeta activa al confirmar el cierre.</p>
+    <p class="text-muted mb-0">El consumo se calculará con la norma del vehículo y se enviará a aprobación. El saldo no se modificará hasta que lo autorice el Director Técnico, el Director o el Administrador.</p>
   </div></section>
   <section class="content"><div class="container-fluid"><div class="card"><div class="card-body">
     <?php if (session()->getFlashdata('errors')): ?>
@@ -37,8 +37,8 @@
         <label for="observaciones">Observaciones del cierre</label>
         <textarea class="form-control" id="observaciones" name="observaciones" maxlength="1000"><?= esc(old('observaciones', '')) ?></textarea>
       </div>
-      <div class="alert alert-warning">El cierre generará un movimiento de consumo aprobado automáticamente. Si la tarjeta no tiene saldo suficiente o no existe un precio vigente para la fecha de llegada, el viaje permanecerá abierto.</div>
-      <button class="btn btn-success" type="submit" onclick="return confirm('¿Cerrar el viaje y descontar el combustible calculado de la tarjeta?')"><i class="fas fa-check mr-1"></i> Cerrar viaje y descontar combustible</button>
+      <div class="alert alert-warning">El cierre generará un movimiento de consumo en estado PENDIENTE. El descuento se realizará únicamente cuando un autorizador apruebe ese movimiento.</div>
+      <button class="btn btn-success" type="submit" onclick="return confirm('¿Cerrar el viaje y enviar el consumo calculado para su aprobación?')"><i class="fas fa-check mr-1"></i> Cerrar viaje y enviar consumo a aprobación</button>
       <a class="btn btn-secondary" href="<?= base_url('viaje_mostrar') ?>">Cancelar</a>
     </form>
   </div></div></div></section>
