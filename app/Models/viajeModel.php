@@ -102,6 +102,23 @@ class viajeModel extends Model
                 throw new \RuntimeException('La UEB seleccionada no coincide con la UEB asignada al vehículo.');
             }
 
+            $tarjetaActiva = $db->table('tarjeta')
+                ->select('id_tarjeta')
+                ->where('id_vehiculo', $idVehiculo)
+                ->where('estado', 'ACTIVA')
+                ->get()->getRowArray();
+            if (!$tarjetaActiva) {
+                throw new \RuntimeException('El vehículo debe tener una tarjeta activa vinculada para registrar un viaje.');
+            }
+
+            $solicitudDesvinculacion = $db->table('solicitud_desvinculacion_tarjeta')
+                ->where('id_tarjeta', (int) $tarjetaActiva['id_tarjeta'])
+                ->where('estado', 'PENDIENTE')
+                ->countAllResults();
+            if ($solicitudDesvinculacion > 0) {
+                throw new \RuntimeException('La tarjeta activa tiene una solicitud de desvinculación pendiente. El Director debe decidir antes de iniciar otro viaje.');
+            }
+
             $viajeVehiculoAbierto = $db->query(
                 'SELECT id_viaje
                  FROM viaje
@@ -256,6 +273,13 @@ class viajeModel extends Model
                 [(int) $viaje['id_vehiculo']]
             )->getRowArray();
             if (!$tarjeta) throw new \RuntimeException('El vehículo no tiene una tarjeta activa. No se puede cerrar el viaje.');
+            $solicitudDesvinculacion = $db->table('solicitud_desvinculacion_tarjeta')
+                ->where('id_tarjeta', (int) $tarjeta['id_tarjeta'])
+                ->where('estado', 'PENDIENTE')
+                ->countAllResults();
+            if ($solicitudDesvinculacion > 0) {
+                throw new \RuntimeException('No se puede cerrar el viaje: la tarjeta activa tiene una solicitud de desvinculación pendiente.');
+            }
             // El saldo se descuenta solo al aprobar el movimiento de consumo generado al cerrar.
 
             $fechaMovimiento = date('Y-m-d H:i:s', $llegadaTs);
