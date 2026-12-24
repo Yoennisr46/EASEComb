@@ -2,9 +2,9 @@
 <?php
 $columnas = [
     'ueb' => ['nombre_ueb'=>'Unidad empresarial','codigo_reeup'=>'Código REEUP','activo'=>'Estado'],
-    'tarjeta' => ['numero_tarjeta'=>'Tarjeta magnética','vehiculo'=>'Vehículo','ueb'=>'UEB','estado'=>'Estado','saldo_litros'=>'Saldo (L)','saldo_importe'=>'Saldo (CUP)'],
+    'tarjeta' => ['numero_tarjeta'=>'Tarjeta magnética','vehiculo'=>'Vehículo','ueb'=>'UEB','estado'=>'Estado','solicitud_estado'=>'Solicitud de desvinculación','saldo_litros'=>'Saldo (L)','saldo_importe'=>'Saldo (CUP)'],
     'movimiento' => ['fecha_hora'=>'Fecha y hora','tipo_combustible'=>'Combustible registrado','numero_tarjeta'=>'Tarjeta','chapa'=>'Vehículo','tipo_nombre'=>'Tipo de movimiento','chofer_nombre'=>'Chofer','tarjeta_destino_numero'=>'Tarjeta destino','litros'=>'Litros','importe'=>'Importe (CUP)','estado'=>'Estado'],
-    'viaje' => ['chapa'=>'Vehículo','chofer_nombre'=>'Chofer','nombre_ueb'=>'UEB','fecha_salida'=>'Salida','fecha_llegada'=>'Llegada','origen'=>'Origen','destino'=>'Destino','kilometros_recorridos'=>'Kilómetros','carga_transportada_t'=>'Carga (t)','litros_consumidos'=>'Consumo (L)'],
+    'viaje' => ['chapa'=>'Vehículo','chofer_nombre'=>'Chofer','nombre_ueb'=>'UEB','fecha_salida'=>'Salida','fecha_llegada'=>'Llegada','origen'=>'Origen','destino'=>'Destino','estado_autorizacion'=>'Autorización','kilometros_recorridos'=>'Kilómetros','carga_transportada_t'=>'Carga (t)','litros_consumidos'=>'Consumo aprobado (L)'],
     'cierre' => ['periodo'=>'Periodo','nombre_ueb'=>'UEB','fecha_cierre'=>'Fecha de cierre','nombre_usuario'=>'Cerrado por','estado'=>'Estado'],
     'precio' => ['tipo_combustible'=>'Combustible','precio_litro'=>'Precio por litro (CUP)','fecha_vigencia'=>'Vigente desde'],
     'usuario' => ['nombre_usuario'=>'Usuario','nombre_rol'=>'Rol','nombre_ueb'=>'UEB','activo'=>'Estado'],
@@ -30,8 +30,14 @@ $nivelRol = (string) session('rol');
         <?php if ($mod==='cierre' && in_array($nivelRol,['90','100'],true)): ?>
           <a class="btn btn-primary" href="<?= base_url('cierre_nuevo') ?>"><i class="fas fa-lock"></i> Cerrar periodo</a>
         <?php endif ?>
-        <?php if ($mod==='movimiento' && in_array($nivelRol,['90','100'],true)): ?>
+        <?php if ($mod==='movimiento' && in_array($nivelRol,['80','90','100'],true)): ?>
           <a class="btn btn-warning ml-1" href="<?= base_url('movimiento_pendientes') ?>"><i class="fas fa-clipboard-check"></i> Revisar pendientes <span class="badge badge-light ml-1"><?= (int)($pendientesCount??0) ?></span></a>
+        <?php endif ?>
+        <?php if ($mod==='viaje' && in_array($nivelRol,['80','90','100'],true)): ?>
+          <a class="btn btn-warning ml-1" href="<?= base_url('viaje_mostrar?estado=pendientes') ?>"><i class="fas fa-clipboard-check"></i> Viajes por autorizar <span class="badge badge-light ml-1"><?= (int)($viajesPendientesCount??0) ?></span></a>
+        <?php endif ?>
+        <?php if ($mod==='tarjeta' && $nivelRol==='90'): ?>
+          <a class="btn btn-warning ml-1" href="<?= base_url('tarjeta_desvinculacion_pendientes') ?>"><i class="fas fa-unlink"></i> Solicitudes por aprobar <span class="badge badge-light ml-1"><?= (int)($solicitudesTarjetaPendientes??0) ?></span></a>
         <?php endif ?>
       </div>
       <div class="card-body table-responsive">
@@ -50,7 +56,7 @@ $nivelRol = (string) session('rol');
                 <td>
                   <?php if ($campo==='activo'): ?>
                     <?php if ((int)$valor===1): ?><span class="badge badge-success">Activo</span><?php else: ?><span class="badge badge-secondary">Inactivo</span><?php endif ?>
-                  <?php elseif ($campo==='estado'): ?>
+                  <?php elseif (in_array($campo,['estado','estado_autorizacion','solicitud_estado'],true)): ?>
                     <?php $colores=['PENDIENTE'=>'warning','APROBADO'=>'success','RECHAZADO'=>'danger','ACTIVA'=>'success','INACTIVA'=>'secondary','EXTRAVIADA'=>'danger','CERRADO'=>'success','ABIERTO'=>'info']; ?>
                     <span class="badge badge-<?= esc($colores[$texto]??'secondary') ?>"><?= esc($texto) ?></span>
                   <?php elseif ($campo==='chapa' || $campo==='vehiculo'): ?>
@@ -81,7 +87,15 @@ $nivelRol = (string) session('rol');
               <?php if ($actions): ?>
                 <td class="text-nowrap no-export">
                   <?php if ($mod==='viaje'): ?>
-                    <?php if (empty($row['fecha_llegada'])): ?>
+                    <?php if (($row['estado_autorizacion']??'')==='PENDIENTE'): ?>
+                      <?php if (in_array($nivelRol,['80','90','100'],true)): ?>
+                        <form class="d-inline" method="post" action="<?= base_url('viaje_aprobar/'.(int)$row[$pk]) ?>" onsubmit="return confirm('¿Autorizar este viaje?')"><?= csrf_field() ?><button class="btn btn-success btn-sm mb-1" type="submit"><i class="fas fa-check"></i> Autorizar</button></form>
+                        <form class="d-inline" method="post" action="<?= base_url('viaje_rechazar/'.(int)$row[$pk]) ?>" onsubmit="return confirm('¿Rechazar este viaje?')"><?= csrf_field() ?><input type="hidden" name="motivo" value="Viaje rechazado por el autorizador"><button class="btn btn-outline-danger btn-sm mb-1" type="submit"><i class="fas fa-times"></i> Rechazar</button></form>
+                      <?php else: ?><span class="badge badge-warning">Pendiente de autorización</span><?php endif ?>
+                    <?php elseif (($row['estado_autorizacion']??'')==='RECHAZADO'): ?>
+                      <span class="badge badge-danger">Rechazado</span>
+                      <?php if (!empty($row['motivo_rechazo'])): ?><div class="small text-muted"><?= esc($row['motivo_rechazo']) ?></div><?php endif ?>
+                    <?php elseif (empty($row['fecha_llegada'])): ?>
                       <a class="btn btn-success btn-sm" href="<?= base_url('viaje_cerrar/'.(int)$row[$pk]) ?>"><i class="fas fa-flag-checkered"></i> Cerrar viaje</a>
                     <?php else: ?>
                       <span class="badge badge-success">Cerrado</span>
@@ -91,13 +105,21 @@ $nivelRol = (string) session('rol');
                         <?= csrf_field() ?><button class="btn btn-outline-danger btn-sm" type="submit"><i class="fas fa-trash"></i> Eliminar</button>
                       </form>
                     <?php endif ?>
-                  <?php elseif (in_array($mod,['ueb','tarjeta','precio','usuario'],true)): ?>
+                  <?php elseif ($mod==='tarjeta'): ?>
+                    <?php if (!empty($row['id_vehiculo']) && $nivelRol==='80' && ($row['solicitud_estado']??'')!=='PENDIENTE'): ?>
+                      <a class="btn btn-warning btn-sm" href="<?= base_url('tarjeta_desvincular/'.(int)$row[$pk]) ?>"><i class="fas fa-unlink"></i> Solicitar desvinculación</a>
+                    <?php elseif (($row['solicitud_estado']??'')==='PENDIENTE'): ?>
+                      <span class="badge badge-warning">Solicitud pendiente</span>
+                    <?php elseif (empty($row['id_vehiculo'])): ?>
+                      <span class="text-muted">Desvinculada</span>
+                    <?php else: ?><span class="text-muted">—</span><?php endif ?>
+                  <?php elseif (in_array($mod,['ueb','precio','usuario'],true)): ?>
                     <a class="btn btn-outline-info btn-sm" href="<?= base_url($mod.'_editar/'.(int)$row[$pk]) ?>"><i class="fas fa-edit"></i> Editar</a>
                     <form class="d-inline" method="post" action="<?= base_url($mod.'_eliminar/'.(int)$row[$pk]) ?>" onsubmit="return confirm('¿Eliminar definitivamente este registro?')">
                       <?= csrf_field() ?><button class="btn btn-outline-danger btn-sm" type="submit"><i class="fas fa-trash"></i> Eliminar</button>
                     </form>
                   <?php elseif ($mod==='movimiento' && ($row['estado']??'')==='PENDIENTE'): ?>
-                    <?php if (in_array($nivelRol,['90','100'],true)): ?>
+                    <?php if (in_array($nivelRol,['80','90','100'],true)): ?>
                       <a class="btn btn-outline-warning btn-sm" href="<?= base_url('movimiento_pendientes') ?>"><i class="fas fa-clipboard-check"></i> Revisar</a>
                     <?php endif ?>
                     <?php if ($nivelRol==='100'): ?>
