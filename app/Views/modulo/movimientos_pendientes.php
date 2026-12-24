@@ -38,6 +38,7 @@
             <thead>
               <tr>
                 <th>Fecha y hora</th>
+                <th>Combustible</th>
                 <th>Tarjeta</th>
                 <th>Vehículo</th>
                 <th>Tipo</th>
@@ -54,6 +55,7 @@
               <?php foreach ($rows as $fila): ?>
                 <tr>
                   <td><?= esc(date('d/m/Y H:i', strtotime($fila['fecha_hora']))) ?></td>
+                  <td><span class="badge badge-<?= $fila['tipo_combustible'] === 'Diesel' ? 'primary' : 'warning' ?>"><?= esc($fila['tipo_combustible'] === 'Diesel' ? 'Diésel' : 'Gasolina') ?></span></td>
                   <td><strong><?= esc($fila['numero_tarjeta']) ?></strong></td>
                   <td><?= esc($fila['chapa']) ?></td>
                   <td><?= esc($fila['tipo_nombre']) ?></td>
@@ -83,7 +85,7 @@
 
               <?php if (empty($rows)): ?>
                 <tr>
-                  <td colspan="11" class="text-center text-muted py-4">
+                  <td colspan="12" class="text-center text-muted py-4">
                     <i class="fas fa-check-circle fa-2x d-block mb-2 text-success"></i>
                     No existen movimientos pendientes de aprobación.
                   </td>
@@ -93,6 +95,7 @@
             <tfoot>
               <tr>
                 <th>Fecha y hora</th>
+                <th>Combustible</th>
                 <th>Tarjeta</th>
                 <th>Vehículo</th>
                 <th>Tipo</th>

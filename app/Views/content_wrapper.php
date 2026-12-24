@@ -261,7 +261,7 @@ if ($nombreCabecera === '') {
                       <td><small><?= date('d/m H:i', strtotime($m['fecha_hora'])) ?></small></td>
                       <td>
                         <strong><?= esc($m['chapa']) ?></strong><br>
-                        <small class="text-muted"><?= esc($m['tipo_combustible']) ?></small>
+                        <small class="text-muted"><?= esc(($m['tipo_combustible'] ?? '') === 'Diesel' ? 'Diésel' : 'Gasolina') ?></small>
                       </td>
                       <td><small><?= esc($m['tipo']) ?></small></td>
                       <td class="text-right"><?= number_format($m['litros'], 2) ?> L</td>

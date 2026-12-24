@@ -106,6 +106,7 @@ CREATE TABLE `movimiento_combustible` (
   `fecha_hora` datetime NOT NULL,
   `id_tarjeta` int(11) NOT NULL,
   `id_tipo_movimiento` int(11) NOT NULL,
+  `tipo_combustible` enum('Diesel','Gasolina') NOT NULL,
   `id_chofer` int(11) DEFAULT NULL,
   `id_tarjeta_destino` int(11) DEFAULT NULL,
   `litros` decimal(12,2) NOT NULL,

@@ -26,6 +26,7 @@ abstract class ModuloBaseController extends BaseController
         'movimiento' => ['table'=>'movimiento_combustible','pk'=>'id_movimiento','title'=>'Movimientos de combustible','fields'=>[
             'fecha_hora'=>['Fecha y hora','datetime-local',true,30],
             'id_tarjeta'=>['Tarjeta origen','select',true,11,'tarjetas'],
+            'tipo_combustible'=>['Tipo de combustible','select',true,20,['Diesel'=>'Diésel','Gasolina'=>'Gasolina']],
             'id_tipo_movimiento'=>['Tipo de movimiento','select',true,11,'tipos'],
             'id_chofer'=>['Chofer','select',false,11,'choferes'],
             'id_tarjeta_destino'=>['Tarjeta destino (solo transferencias)','select',false,11,'tarjetas'],
@@ -62,6 +63,27 @@ abstract class ModuloBaseController extends BaseController
         ]],
     ];
 
+    /**
+     * Mapa de tarjetas activas y combustible del vehículo asociado.
+     */
+    private function tarjetasInfo(): array
+    {
+        $rows = \Config\Database::connect()->table('tarjeta t')
+            ->select('t.id_tarjeta, v.tipo_combustible, v.chapa')
+            ->join('vehiculo v', 'v.id_vehiculo=t.id_vehiculo')
+            ->where('t.estado', 'ACTIVA')
+            ->get()->getResultArray();
+
+        $info = [];
+        foreach ($rows as $row) {
+            $info[(string) $row['id_tarjeta']] = [
+                'tipo' => $row['tipo_combustible'],
+                'chapa' => $row['chapa'],
+            ];
+        }
+        return $info;
+    }
+
     protected function layout(): array
     {
         $h=['head_data_tables'=>view('head_data_tables')];
@@ -84,7 +106,16 @@ abstract class ModuloBaseController extends BaseController
             'vehiculos' => array_column($db->table('vehiculo')->select("id_vehiculo, CONCAT(chapa,' - ',marca,' ',modelo) AS etiqueta")->where('activo',1)->orderBy('chapa')->get()->getResultArray(),'etiqueta','id_vehiculo'),
             'uebs' => array_column($db->table('ueb')->select('id_ueb,nombre_ueb')->where('activo',1)->orderBy('nombre_ueb')->get()->getResultArray(),'nombre_ueb','id_ueb'),
             'choferes' => array_column($db->table('chofer')->select('id_chofer,nombre_completo')->where('activo',1)->orderBy('nombre_completo')->get()->getResultArray(),'nombre_completo','id_chofer'),
-            'tarjetas' => array_column($db->table('tarjeta')->select('id_tarjeta,numero_tarjeta')->where('estado','ACTIVA')->orderBy('numero_tarjeta')->get()->getResultArray(),'numero_tarjeta','id_tarjeta'),
+            'tarjetas' => array_column(
+                $db->table('tarjeta t')
+                    ->select("t.id_tarjeta, CONCAT(t.numero_tarjeta, ' - ', v.chapa, ' (', IF(v.tipo_combustible='Diesel','Diésel','Gasolina'), ')') AS etiqueta")
+                    ->join('vehiculo v','v.id_vehiculo=t.id_vehiculo')
+                    ->where('t.estado','ACTIVA')
+                    ->orderBy('t.numero_tarjeta')
+                    ->get()->getResultArray(),
+                'etiqueta',
+                'id_tarjeta'
+            ),
             'tipos' => array_column($db->table('tipo_movimiento')->select('id_tipo_movimiento,nombre')->orderBy('nombre')->get()->getResultArray(),'nombre','id_tipo_movimiento'),
             'roles' => array_column($db->table('rol')->select('id_rol,nombre_rol')->orderBy('nivel_permiso','DESC')->get()->getResultArray(),'nombre_rol','id_rol'),
             default => [],
@@ -101,6 +132,7 @@ abstract class ModuloBaseController extends BaseController
                     movimiento_combustible.id_movimiento,
                     movimiento_combustible.fecha_hora,
                     movimiento_combustible.estado,
+                    movimiento_combustible.tipo_combustible,
                     movimiento_combustible.litros,
                     movimiento_combustible.importe,
                     movimiento_combustible.kilometros_recorridos,
@@ -147,7 +179,9 @@ abstract class ModuloBaseController extends BaseController
             $orden=$mod==='viaje'?'vi.id_viaje':$pk;
             $rows=$query->orderBy($orden,'DESC')->get()->getResultArray();
             if ($mod==='tarjeta') foreach($rows as &$r) {
-                $r['vehiculo']=$db->table('vehiculo')->select('chapa')->where('id_vehiculo',$r['id_vehiculo'])->get()->getRow('chapa');
+                $vehiculo=$db->table('vehiculo')->select('chapa,tipo_combustible')->where('id_vehiculo',$r['id_vehiculo'])->get()->getRowArray();
+                $r['vehiculo']=$vehiculo['chapa'] ?? '—';
+                $r['tipo_combustible']=$vehiculo['tipo_combustible'] ?? null;
                 $r['ueb']=$db->table('ueb')->select('nombre_ueb')->where('id_ueb',$r['id_ueb'])->get()->getRow('nombre_ueb');
             }
         }
@@ -160,6 +194,7 @@ abstract class ModuloBaseController extends BaseController
         $c=$this->config($mod); $d=$this->layout();
         $d+=['mod'=>$mod,'titulo'=>$c['title'],'config'=>$c,'registro'=>[],'options'=>[],'modo'=>'crear'];
         foreach($c['fields'] as $f) if(is_string($f[4]??null)) $d['options'][$f[4]]=$this->options($f[4]);
+        if ($mod === 'movimiento') $d['tarjetasInfo'] = $this->tarjetasInfo();
         return view('modulo/formulario',$d);
     }
 
@@ -174,6 +209,7 @@ abstract class ModuloBaseController extends BaseController
         if(!$row) return redirect()->to($mod.'_mostrar')->with('error','El registro no existe.');
         $d=$this->layout(); $d+=['mod'=>$mod,'titulo'=>$c['title'],'config'=>$c,'registro'=>$row,'options'=>[],'modo'=>'editar'];
         foreach($c['fields'] as $f) if(is_string($f[4]??null)) $d['options'][$f[4]]=$this->options($f[4]);
+        if ($mod === 'movimiento') $d['tarjetasInfo'] = $this->tarjetasInfo();
         return view('modulo/formulario',$d);
     }
 
@@ -242,18 +278,57 @@ abstract class ModuloBaseController extends BaseController
         $db=\Config\Database::connect(); $table=$c['table']; $pk=$c['pk'];
         if($mod==='movimiento') {
             if ($id !== null) return redirect()->to('movimiento_mostrar')->with('error','Los movimientos no se editan después de registrarse; registre una operación correctiva autorizada.');
-            $tarjeta=\Config\Database::connect()->table('tarjeta t')->select('v.tipo_combustible')
-                ->join('vehiculo v','v.id_vehiculo=t.id_vehiculo')->where('t.id_tarjeta',$data['id_tarjeta'])->get()->getRowArray();
-            if(!$tarjeta) return redirect()->back()->withInput()->with('errors',['id_tarjeta'=>'La tarjeta seleccionada no existe.']);
+
+            $db = \Config\Database::connect();
+            $tarjeta = $db->table('tarjeta t')
+                ->select('t.estado, v.tipo_combustible, v.chapa')
+                ->join('vehiculo v','v.id_vehiculo=t.id_vehiculo')
+                ->where('t.id_tarjeta',$data['id_tarjeta'])
+                ->get()->getRowArray();
+
+            if (!$tarjeta || $tarjeta['estado'] !== 'ACTIVA') {
+                return redirect()->back()->withInput()->with('errors',['id_tarjeta'=>'La tarjeta origen no existe o no está activa.']);
+            }
+            if (($data['tipo_combustible'] ?? '') !== $tarjeta['tipo_combustible']) {
+                return redirect()->back()->withInput()->with('errors',[
+                    'tipo_combustible'=>'El combustible seleccionado no coincide con el vehículo asociado a la tarjeta origen ('.($tarjeta['tipo_combustible'] === 'Diesel' ? 'Diésel' : 'Gasolina').').'
+                ]);
+            }
+
+            $tipoMovimiento = $db->table('tipo_movimiento')->select('nombre')
+                ->where('id_tipo_movimiento',$data['id_tipo_movimiento'])->get()->getRow('nombre');
+
+            if ($tipoMovimiento === 'Transferencia') {
+                if (empty($data['id_tarjeta_destino'])) {
+                    return redirect()->back()->withInput()->with('errors',['id_tarjeta_destino'=>'Seleccione la tarjeta destino de la transferencia.']);
+                }
+                $destino = $db->table('tarjeta t')
+                    ->select('t.estado, v.tipo_combustible, v.chapa')
+                    ->join('vehiculo v','v.id_vehiculo=t.id_vehiculo')
+                    ->where('t.id_tarjeta',$data['id_tarjeta_destino'])
+                    ->get()->getRowArray();
+
+                if (!$destino || $destino['estado'] !== 'ACTIVA') {
+                    return redirect()->back()->withInput()->with('errors',['id_tarjeta_destino'=>'La tarjeta destino no existe o no está activa.']);
+                }
+                if ($destino['tipo_combustible'] !== $data['tipo_combustible']) {
+                    return redirect()->back()->withInput()->with('errors',[
+                        'id_tarjeta_destino'=>'No se puede transferir combustible entre tarjetas de distinto tipo (Diésel/Gasolina).'
+                    ]);
+                }
+            }
+
             try {
-                $fecha=substr((string)$data['fecha_hora'],0,10);
-                $data['importe']=(new precioCombustibleModel())->calcularImporte((float)$data['litros'],$tarjeta['tipo_combustible'],$fecha);
-                $data['id_usuario_registra']=(int)session('id');
-                $newId=(new movimientoCombustibleModel())->registrar($data);
-                if(!$newId) return redirect()->back()->withInput()->with('error','No se pudo registrar el movimiento.');
-                (new auditoriaModel())->registrar((int)session('id'),'INSERT','movimiento_combustible',['id'=>$newId,'datos'=>$data]);
-                return redirect()->to('movimiento_mostrar')->with('mensaje','Movimiento registrado como PENDIENTE. El saldo no cambia hasta su aprobación.');
-            } catch (\Throwable $e) { return redirect()->back()->withInput()->with('error',$e->getMessage()); }
+                $fecha = substr((string) $data['fecha_hora'], 0, 10);
+                $data['importe'] = (new precioCombustibleModel())->calcularImporte((float) $data['litros'], $data['tipo_combustible'], $fecha);
+                $data['id_usuario_registra'] = (int) session('id');
+                $newId = (new movimientoCombustibleModel())->registrar($data);
+                if (!$newId) return redirect()->back()->withInput()->with('error','No se pudo registrar el movimiento.');
+                (new auditoriaModel())->registrar((int) session('id'),'INSERT','movimiento_combustible',['id'=>$newId,'datos'=>$data]);
+                return redirect()->to('movimiento_mostrar')->with('mensaje','Movimiento registrado como PENDIENTE de aprobación. Combustible: '.($data['tipo_combustible'] === 'Diesel' ? 'Diésel' : 'Gasolina').'. El saldo no cambia hasta su aprobación.');
+            } catch (\Throwable $e) {
+                return redirect()->back()->withInput()->with('error',$e->getMessage());
+            }
         }
         if($mod==='usuario') {
             if(isset($data['contrasena'])) $data['contrasena']=(new usuarioModel())->hashear((string)$data['contrasena']);
@@ -326,8 +401,10 @@ abstract class ModuloBaseController extends BaseController
             return redirect()->to('usuario_mostrar')->with('error','No se puede eliminar: el usuario figura como aprobador en movimientos históricos.');
         if($mod==='precio') {
             $p=$row;
-            $uso=$db->table('movimiento_combustible m')->join('tarjeta t','t.id_tarjeta=m.id_tarjeta')->join('vehiculo v','v.id_vehiculo=t.id_vehiculo')
-                ->where('v.tipo_combustible',$p['tipo_combustible'])->where('m.fecha_hora >=',$p['fecha_vigencia'].' 00:00:00')->countAllResults();
+            $uso=$db->table('movimiento_combustible m')
+                ->where('m.tipo_combustible',$p['tipo_combustible'])
+                ->where('m.fecha_hora >=',$p['fecha_vigencia'].' 00:00:00')
+                ->countAllResults();
             if($uso>0) return redirect()->to('precio_mostrar')->with('error','No se elimina este precio: existen movimientos desde su fecha de vigencia que dependen del histórico tarifario.');
         }
         if($mod==='movimiento') {

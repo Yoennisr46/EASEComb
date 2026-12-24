@@ -61,15 +61,12 @@ class getInicio extends BaseController
 
         // Desglose Diesel vs Gasolina (JOIN tarjeta → vehiculo)
         $consumoPorTipo = $db->table('movimiento_combustible m')
-            ->select('v.tipo_combustible, SUM(m.litros) AS litros')
-            ->join('tarjeta t',          't.id_tarjeta = m.id_tarjeta')
-            ->join('vehiculo v',         'v.id_vehiculo = t.id_vehiculo')
-            ->join('tipo_movimiento tm', 'tm.id_tipo_movimiento = m.id_tipo_movimiento')
+            ->select('m.tipo_combustible, SUM(m.litros) AS litros')->join('tipo_movimiento tm', 'tm.id_tipo_movimiento = m.id_tipo_movimiento')
             ->where('tm.nombre', 'Consumo')
             ->where('m.estado', 'APROBADO')
             ->where('MONTH(m.fecha_hora)', $mesActual)
             ->where('YEAR(m.fecha_hora)',  $annoActual)
-            ->groupBy('v.tipo_combustible')
+            ->groupBy('m.tipo_combustible')
             ->get()->getResultArray();
 
         $litrosDiesel = 0;
@@ -94,7 +91,7 @@ class getInicio extends BaseController
         // ============================================================
         $ultimosMovimientos = $db->table('movimiento_combustible m')
             ->select('m.id_movimiento, m.fecha_hora, m.litros, m.importe, m.estado,
-                      v.chapa, v.tipo_combustible,
+                      v.chapa, m.tipo_combustible,
                       c.nombre_completo AS chofer,
                       tm.nombre AS tipo')
             ->join('tarjeta t',          't.id_tarjeta = m.id_tarjeta')
