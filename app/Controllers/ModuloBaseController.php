@@ -62,7 +62,7 @@ abstract class ModuloBaseController extends BaseController
         ]],
     ];
 
-    private function layout(): array
+    protected function layout(): array
     {
         $h=['head_data_tables'=>view('head_data_tables')];
         $s=['scripts_data_tables'=>view('scripts_data_tables'),'scripts_data_tables_function'=>view('scripts_data_tables_function')];
@@ -97,12 +97,28 @@ abstract class ModuloBaseController extends BaseController
             $rows=(new auditoriaModel())->getRecientes(300);
             $title='Auditoría del sistema'; $pk='id_log'; $actions=false;
         } elseif ($mod==='movimiento') {
-            $rows=(new movimientoCombustibleModel())->select('movimiento_combustible.*, tarjeta.numero_tarjeta, vehiculo.chapa, tipo_movimiento.nombre AS tipo_nombre')
+            $rows=(new movimientoCombustibleModel())->select('
+                    movimiento_combustible.id_movimiento,
+                    movimiento_combustible.fecha_hora,
+                    movimiento_combustible.estado,
+                    movimiento_combustible.litros,
+                    movimiento_combustible.importe,
+                    movimiento_combustible.kilometros_recorridos,
+                    movimiento_combustible.observaciones,
+                    tarjeta.numero_tarjeta,
+                    tarjeta_destino.numero_tarjeta AS tarjeta_destino_numero,
+                    vehiculo.chapa,
+                    tipo_movimiento.nombre AS tipo_nombre,
+                    chofer.nombre_completo AS chofer_nombre
+                ')
                 ->join('tarjeta','tarjeta.id_tarjeta=movimiento_combustible.id_tarjeta')
+                ->join('tarjeta tarjeta_destino','tarjeta_destino.id_tarjeta=movimiento_combustible.id_tarjeta_destino','left')
                 ->join('vehiculo','vehiculo.id_vehiculo=tarjeta.id_vehiculo')
                 ->join('tipo_movimiento','tipo_movimiento.id_tipo_movimiento=movimiento_combustible.id_tipo_movimiento')
-                ->orderBy('fecha_hora','DESC')->findAll();
+                ->join('chofer','chofer.id_chofer=movimiento_combustible.id_chofer','left')
+                ->orderBy('movimiento_combustible.fecha_hora','DESC')->findAll();
             $title='Movimientos de combustible'; $pk='id_movimiento'; $actions=true;
+            $pendientesCount=(new movimientoCombustibleModel())->where('estado','PENDIENTE')->countAllResults();
         } elseif ($mod==='cierre') {
             $rows=(new cierreMensualModel())->select('cierre_mensual.*, ueb.nombre_ueb, usuario.nombre_usuario')
                 ->join('ueb','ueb.id_ueb=cierre_mensual.id_ueb')->join('usuario','usuario.id_usuario=cierre_mensual.id_usuario_cierra')
@@ -115,16 +131,27 @@ abstract class ModuloBaseController extends BaseController
             if ($mod==='usuario') {
                 $query=$db->table('usuario u')->select('u.id_usuario,u.nombre_usuario,u.id_rol,r.nombre_rol,u.id_ueb,ue.nombre_ueb,u.activo')
                     ->join('rol r','r.id_rol=u.id_rol')->join('ueb ue','ue.id_ueb=u.id_ueb','left');
+            } elseif ($mod==='viaje') {
+                $query=$db->table('viaje vi')->select('
+                    vi.id_viaje, v.chapa, c.nombre_completo AS chofer_nombre,
+                    u.nombre_ueb, vi.fecha_salida, vi.fecha_llegada,
+                    vi.origen, vi.destino, vi.kilometros_recorridos,
+                    vi.carga_transportada_t
+                ')
+                    ->join('vehiculo v','v.id_vehiculo=vi.id_vehiculo')
+                    ->join('chofer c','c.id_chofer=vi.id_chofer','left')
+                    ->join('ueb u','u.id_ueb=vi.id_ueb');
             }
             if ($mod==='tarjeta' && $this->request->getGet('estado')) $query->where('estado',$this->request->getGet('estado'));
-            if ($mod==='viaje' && $this->request->getGet('estado')==='abiertos') $query->where('fecha_llegada',null);
-            $rows=$query->orderBy($pk,'DESC')->get()->getResultArray();
+            if ($mod==='viaje' && $this->request->getGet('estado')==='abiertos') $query->where('vi.fecha_llegada',null);
+            $orden=$mod==='viaje'?'vi.id_viaje':$pk;
+            $rows=$query->orderBy($orden,'DESC')->get()->getResultArray();
             if ($mod==='tarjeta') foreach($rows as &$r) {
                 $r['vehiculo']=$db->table('vehiculo')->select('chapa')->where('id_vehiculo',$r['id_vehiculo'])->get()->getRow('chapa');
                 $r['ueb']=$db->table('ueb')->select('nombre_ueb')->where('id_ueb',$r['id_ueb'])->get()->getRow('nombre_ueb');
             }
         }
-        $d=$this->layout(); $d+=['mod'=>$mod,'titulo'=>$title,'rows'=>$rows,'pk'=>$pk,'actions'=>$actions];
+        $d=$this->layout(); $d+=['mod'=>$mod,'titulo'=>$title,'rows'=>$rows,'pk'=>$pk,'actions'=>$actions,'pendientesCount'=>$pendientesCount??0];
         return view('modulo/listado',$d);
     }
 

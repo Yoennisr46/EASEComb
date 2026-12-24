@@ -40,6 +40,15 @@ if ($nombreCabecera === '') {
     </div>
   </section>
 
+  <?php if ((string) session('rol') === '90' && (int) ($movimientosPendientes ?? 0) > 0): ?>
+    <div class="container-fluid mb-2">
+      <div class="alert alert-warning d-flex justify-content-between align-items-center mb-0">
+        <span><i class="fas fa-exclamation-triangle mr-2"></i>Hay <?= (int) $movimientosPendientes ?> movimiento(s) pendiente(s) de aprobación.</span>
+        <a class="btn btn-warning btn-sm" href="<?= base_url('movimiento_pendientes') ?>"><i class="fas fa-clipboard-check mr-1"></i>Revisar ahora</a>
+      </div>
+    </div>
+  <?php endif; ?>
+
   <!-- Main content -->
   <section class="content">
 
@@ -228,7 +237,7 @@ if ($nombreCabecera === '') {
             </div>
           </div>
           <div class="card-body p-0">
-            <table class="table table-sm table-hover mb-0">
+            <table class="table table-bordered table-striped table-hover mb-0">
               <thead class="thead-light">
                 <tr>
                   <th>Fecha</th>
@@ -329,7 +338,7 @@ if ($nombreCabecera === '') {
             </div>
           </div>
           <div class="card-body p-0">
-            <table class="table table-sm table-hover mb-0">
+            <table class="table table-bordered table-striped table-hover mb-0">
               <thead class="thead-light">
                 <tr>
                   <th>Salida</th>
@@ -426,7 +435,7 @@ if ($nombreCabecera === '') {
             <h3 class="card-title"><i class="fas fa-dollar-sign mr-1"></i> Precios Vigentes de Combustible</h3>
           </div>
           <div class="card-body p-0">
-            <table class="table table-sm mb-0">
+            <table class="table table-bordered table-striped table-hover mb-0">
               <thead class="thead-light">
                 <tr>
                   <th>Tipo</th>

@@ -227,6 +227,7 @@ class movimientoCombustibleModel extends Model
         return $this->select('
                 movimiento_combustible.*,
                 t.numero_tarjeta,
+                td.numero_tarjeta AS tarjeta_destino_numero,
                 v.chapa,
                 v.tipo_combustible,
                 tm.nombre AS tipo_nombre,
@@ -234,6 +235,7 @@ class movimientoCombustibleModel extends Model
                 u.nombre_usuario AS registrado_por
             ')
             ->join('tarjeta t',           't.id_tarjeta = movimiento_combustible.id_tarjeta')
+            ->join('tarjeta td',          'td.id_tarjeta = movimiento_combustible.id_tarjeta_destino', 'left')
             ->join('vehiculo v',          'v.id_vehiculo = t.id_vehiculo')
             ->join('tipo_movimiento tm',  'tm.id_tipo_movimiento = movimiento_combustible.id_tipo_movimiento')
             ->join('chofer c',            'c.id_chofer = movimiento_combustible.id_chofer', 'left')
