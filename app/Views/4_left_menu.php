@@ -99,7 +99,7 @@
                 <p>Movimientos</p>
               </a>
             </li>
-            <?php if ((string) session('rol') === '90'): ?>
+            <?php if (in_array((string) session('rol'), ['90', '100'], true)): ?>
             <li class="nav-item">
               <a href="<?= base_url('movimiento_pendientes') ?>" class="nav-link">
                 <i class="nav-icon fas fa-clipboard-check"></i>

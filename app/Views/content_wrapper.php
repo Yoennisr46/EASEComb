@@ -40,7 +40,7 @@ if ($nombreCabecera === '') {
     </div>
   </section>
 
-  <?php if ((string) session('rol') === '90' && (int) ($movimientosPendientes ?? 0) > 0): ?>
+  <?php if (in_array((string) session('rol'), ['90', '100'], true) && (int) ($movimientosPendientes ?? 0) > 0): ?>
     <div class="container-fluid mb-2">
       <div class="alert alert-warning d-flex justify-content-between align-items-center mb-0">
         <span><i class="fas fa-exclamation-triangle mr-2"></i>Hay <?= (int) $movimientosPendientes ?> movimiento(s) pendiente(s) de aprobación.</span>
@@ -237,7 +237,7 @@ if ($nombreCabecera === '') {
             </div>
           </div>
           <div class="card-body p-0">
-            <table class="table table-bordered table-striped table-hover mb-0">
+            <table id="dashboardMovimientos" class="table table-bordered table-striped table-hover mb-0">
               <thead class="thead-light">
                 <tr>
                   <th>Fecha</th>
@@ -338,7 +338,7 @@ if ($nombreCabecera === '') {
             </div>
           </div>
           <div class="card-body p-0">
-            <table class="table table-bordered table-striped table-hover mb-0">
+            <table id="dashboardViajes" class="table table-bordered table-striped table-hover mb-0">
               <thead class="thead-light">
                 <tr>
                   <th>Salida</th>
@@ -435,7 +435,7 @@ if ($nombreCabecera === '') {
             <h3 class="card-title"><i class="fas fa-dollar-sign mr-1"></i> Precios Vigentes de Combustible</h3>
           </div>
           <div class="card-body p-0">
-            <table class="table table-bordered table-striped table-hover mb-0">
+            <table id="dashboardPrecios" class="table table-bordered table-striped table-hover mb-0">
               <thead class="thead-light">
                 <tr>
                   <th>Tipo</th>
@@ -465,11 +465,13 @@ if ($nombreCabecera === '') {
               </tbody>
             </table>
           </div>
-          <div class="card-footer">
-            <a href="<?= base_url('precio_mostrar') ?>" class="btn btn-sm btn-outline-success">
-              <i class="fas fa-plus"></i> Registrar nuevo precio
-            </a>
-          </div>
+          <?php if (in_array((string) session('rol'), ['90', '100'], true)): ?>
+            <div class="card-footer">
+              <a href="<?= base_url('precio_mostrar') ?>" class="btn btn-sm btn-outline-success">
+                <i class="fas fa-plus"></i> Gestionar precios
+              </a>
+            </div>
+          <?php endif; ?>
         </div>
       </div>
 
@@ -525,16 +527,28 @@ if ($nombreCabecera === '') {
           <div class="card-header">
             <h3 class="card-title"><i class="fas fa-bolt mr-1"></i> Acciones Rápidas</h3>
           </div>
-          <div class="card-body text-center">
+          <div class="card-body d-flex flex-wrap justify-content-center text-center">
             <?php
+              $rolActual = (string) session('rol');
               $acciones = [
-                ['icon' => 'gas-pump',  'text' => 'Registrar Movimiento', 'url' => 'movimiento_insertar', 'color' => 'primary'],
-                ['icon' => 'credit-card', 'text' => 'Nueva Tarjeta',       'url' => 'tarjeta_insertar',    'color' => 'success'],
-                ['icon' => 'route',     'text' => 'Nuevo Viaje',           'url' => 'viaje_insertar',      'color' => 'info'],
-                ['icon' => 'calendar-check', 'text' => 'Cerrar Mes',       'url' => 'cierre_nuevo',     'color' => 'warning'],
-                ['icon' => 'file-pdf',  'text' => 'Reporte 0009-08',       'url' => 'reporte_mostrar',     'color' => 'danger'],
+                ['icon' => 'gas-pump', 'text' => 'Registrar movimiento', 'url' => 'movimiento_insertar', 'color' => 'primary'],
+                ['icon' => 'credit-card', 'text' => 'Nueva tarjeta', 'url' => 'tarjeta_insertar', 'color' => 'success'],
+                ['icon' => 'route', 'text' => 'Nuevo viaje', 'url' => 'viaje_insertar', 'color' => 'info'],
+                ['icon' => 'file-pdf', 'text' => 'Reporte 0009-08', 'url' => 'reporte_mostrar', 'color' => 'danger'],
               ];
-              if ((string)session('rol') === '90') $acciones[] = ['icon' => 'calendar-check', 'text' => 'Cerrar Mes', 'url' => 'cierre_nuevo', 'color' => 'warning'];
+              if (in_array($rolActual, ['90', '100'], true)) {
+                  $acciones[] = ['icon' => 'calendar-check', 'text' => 'Cerrar mes', 'url' => 'cierre_nuevo', 'color' => 'warning'];
+                  if ((int) ($movimientosPendientes ?? 0) > 0) {
+                      $acciones[] = ['icon' => 'clipboard-check', 'text' => 'Aprobar movimientos (' . (int) $movimientosPendientes . ')', 'url' => 'movimiento_pendientes', 'color' => 'warning'];
+                  }
+              }
+              if ($rolActual === '100') {
+                  $acciones[] = ['icon' => 'building', 'text' => 'Gestionar UEB', 'url' => 'ueb_mostrar', 'color' => 'secondary'];
+                  $acciones[] = ['icon' => 'tags', 'text' => 'Precios', 'url' => 'precio_mostrar', 'color' => 'success'];
+                  $acciones[] = ['icon' => 'users-cog', 'text' => 'Usuarios', 'url' => 'usuario_mostrar', 'color' => 'info'];
+                  $acciones[] = ['icon' => 'user-shield', 'text' => 'Roles', 'url' => 'rol_mostrar', 'color' => 'dark'];
+                  $acciones[] = ['icon' => 'clipboard-list', 'text' => 'Auditoría', 'url' => 'auditoria_mostrar', 'color' => 'secondary'];
+              }
               foreach ($acciones as $a) : ?>
               <a href="<?= base_url($a['url']) ?>"
                  class="btn btn-app bg-<?= $a['color'] ?> m-2"

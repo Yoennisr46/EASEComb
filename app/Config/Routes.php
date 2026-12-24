@@ -68,9 +68,9 @@ $routes->post('tarjeta_eliminar/(:num)', 'getTarjeta::eliminar/$1', ['filter'=>[
 $routes->get('movimiento_mostrar', 'getMovimiento::mostrar', ['filter'=>'auth']);
 $routes->get('movimiento_insertar', 'getMovimiento::insertar', ['filter'=>'auth:70,80,90,100']);
 $routes->post('movimiento_guardar', 'getMovimiento::guardar', ['filter'=>['auth:70,80,90,100','csrf']]);
-$routes->get('movimiento_pendientes', 'getMovimiento::pendientes', ['filter'=>'auth:90']);
-$routes->post('movimiento_aprobar/(:num)', 'getMovimiento::aprobar/$1', ['filter'=>['auth:90','csrf']]);
-$routes->post('movimiento_rechazar/(:num)', 'getMovimiento::rechazar/$1', ['filter'=>['auth:90','csrf']]);
+$routes->get('movimiento_pendientes', 'getMovimiento::pendientes', ['filter'=>'auth:90,100']);
+$routes->post('movimiento_aprobar/(:num)', 'getMovimiento::aprobar/$1', ['filter'=>['auth:90,100','csrf']]);
+$routes->post('movimiento_rechazar/(:num)', 'getMovimiento::rechazar/$1', ['filter'=>['auth:90,100','csrf']]);
 $routes->post('movimiento_eliminar/(:num)', 'getMovimiento::eliminar/$1', ['filter'=>['auth:100','csrf']]);
 
 // VIAJES
@@ -83,8 +83,8 @@ $routes->post('viaje_eliminar/(:num)', 'getViaje::eliminar/$1', ['filter'=>['aut
 
 // CIERRES Y REPORTES
 $routes->get('cierre_mostrar', 'getCierre::mostrar', ['filter'=>'auth']);
-$routes->get('cierre_nuevo', 'getCierre::nuevo', ['filter'=>'auth:90']);
-$routes->post('cierre_guardar', 'getCierre::guardar', ['filter'=>['auth:90','csrf']]);
+$routes->get('cierre_nuevo', 'getCierre::nuevo', ['filter'=>'auth:90,100']);
+$routes->post('cierre_guardar', 'getCierre::guardar', ['filter'=>['auth:90,100','csrf']]);
 $routes->get('reporte_mostrar', 'getReporte::mostrar', ['filter'=>'auth']);
 $routes->get('reporte_rendimiento', 'getReporte::rendimiento', ['filter'=>'auth']);
 

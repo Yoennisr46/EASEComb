@@ -27,10 +27,10 @@ $nivelRol = (string) session('rol');
         <?php if ($actions && !in_array($mod,['cierre','auditoria'],true)): ?>
           <a class="btn btn-primary" href="<?= base_url($mod.'_insertar') ?>"><i class="fas fa-plus"></i> Nuevo registro</a>
         <?php endif ?>
-        <?php if ($mod==='cierre' && $nivelRol==='90'): ?>
+        <?php if ($mod==='cierre' && in_array($nivelRol,['90','100'],true)): ?>
           <a class="btn btn-primary" href="<?= base_url('cierre_nuevo') ?>"><i class="fas fa-lock"></i> Cerrar periodo</a>
         <?php endif ?>
-        <?php if ($mod==='movimiento' && $nivelRol==='90'): ?>
+        <?php if ($mod==='movimiento' && in_array($nivelRol,['90','100'],true)): ?>
           <a class="btn btn-warning ml-1" href="<?= base_url('movimiento_pendientes') ?>"><i class="fas fa-clipboard-check"></i> Revisar pendientes <span class="badge badge-light ml-1"><?= (int)($pendientesCount??0) ?></span></a>
         <?php endif ?>
       </div>
@@ -77,11 +77,15 @@ $nivelRol = (string) session('rol');
                     <form class="d-inline" method="post" action="<?= base_url($mod.'_eliminar/'.(int)$row[$pk]) ?>" onsubmit="return confirm('¿Eliminar definitivamente este registro?')">
                       <?= csrf_field() ?><button class="btn btn-outline-danger btn-sm" type="submit"><i class="fas fa-trash"></i> Eliminar</button>
                     </form>
-                  <?php elseif ($mod==='movimiento' && ($row['estado']??'')==='PENDIENTE' && $nivelRol==='90'): ?>
-                    <form class="d-inline" method="post" action="<?= base_url('movimiento_aprobar/'.(int)$row[$pk]) ?>"><?= csrf_field() ?><button class="btn btn-success btn-sm" type="submit"><i class="fas fa-check"></i> Aprobar</button></form>
-                    <a class="btn btn-outline-warning btn-sm" href="<?= base_url('movimiento_pendientes') ?>"><i class="fas fa-clipboard-check"></i> Revisar</a>
-                  <?php elseif ($mod==='movimiento' && $nivelRol==='100' && in_array(($row['estado']??''),['PENDIENTE','RECHAZADO'],true)): ?>
-                    <form class="d-inline" method="post" action="<?= base_url('movimiento_eliminar/'.(int)$row[$pk]) ?>" onsubmit="return confirm('¿Eliminar este movimiento?')"><?= csrf_field() ?><button class="btn btn-outline-danger btn-sm" type="submit"><i class="fas fa-trash"></i> Eliminar</button></form>
+                  <?php elseif ($mod==='movimiento' && ($row['estado']??'')==='PENDIENTE'): ?>
+                    <?php if (in_array($nivelRol,['90','100'],true)): ?>
+                      <a class="btn btn-outline-warning btn-sm" href="<?= base_url('movimiento_pendientes') ?>"><i class="fas fa-clipboard-check"></i> Revisar</a>
+                    <?php endif ?>
+                    <?php if ($nivelRol==='100'): ?>
+                      <form class="d-inline" method="post" action="<?= base_url('movimiento_eliminar/'.(int)$row[$pk]) ?>" onsubmit="return confirm('¿Eliminar este movimiento pendiente?')"><?= csrf_field() ?><button class="btn btn-outline-danger btn-sm" type="submit"><i class="fas fa-trash"></i> Eliminar</button></form>
+                    <?php endif ?>
+                  <?php elseif ($mod==='movimiento' && $nivelRol==='100' && ($row['estado']??'')==='RECHAZADO'): ?>
+                    <form class="d-inline" method="post" action="<?= base_url('movimiento_eliminar/'.(int)$row[$pk]) ?>" onsubmit="return confirm('¿Eliminar este movimiento rechazado?')"><?= csrf_field() ?><button class="btn btn-outline-danger btn-sm" type="submit"><i class="fas fa-trash"></i> Eliminar</button></form>
                   <?php elseif ($mod==='cierre'): ?>
                     <a class="btn btn-outline-info btn-sm" href="<?= base_url('reporte_mostrar?mes='.date('n',strtotime($row['periodo'])).'&anio='.date('Y',strtotime($row['periodo']))) ?>"><i class="fas fa-file-alt"></i> Ver reporte</a>
                   <?php else: ?><span class="text-muted">—</span><?php endif ?>

@@ -71,5 +71,24 @@
       "autoWidth": false,
       "responsive": true,
     });
+    // Dashboard: mantener tablas resumidas con diseño responsive uniforme.
+    [
+      '#dashboardMovimientos',
+      '#dashboardViajes',
+      '#dashboardPrecios'
+    ].forEach(function (selector) {
+      if ($(selector).length && !$.fn.DataTable.isDataTable(selector)) {
+        $(selector).DataTable({
+          responsive: true,
+          lengthChange: false,
+          searching: false,
+          paging: false,
+          ordering: false,
+          info: false,
+          autoWidth: false,
+          dom: 't'
+        });
+      }
+    });
   });
 </script>
