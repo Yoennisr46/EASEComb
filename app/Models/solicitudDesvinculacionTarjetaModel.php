@@ -122,6 +122,7 @@ class solicitudDesvinculacionTarjetaModel extends Model
             $viajeAbierto = $db->table('viaje')
                 ->where('id_vehiculo', (int) $solicitud['id_vehiculo'])
                 ->where('fecha_llegada', null)
+                ->where('estado_autorizacion !=', 'RECHAZADO')
                 ->countAllResults();
             if ($viajeAbierto > 0) {
                 throw new \RuntimeException('No se puede aprobar: el vehículo todavía tiene un viaje abierto.');
