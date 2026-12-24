@@ -65,65 +65,121 @@ class viajeModel extends Model
     // ============================================================
 
     /**
-     * Registra un viaje abierto (fecha_llegada = NULL).
-     * Bloquea si el vehículo o el chofer ya tienen un viaje abierto.
-     *
-     * @return int|false ID del viaje insertado.
-     * @throws \RuntimeException si hay conflicto operativo.
+     * Cierra un viaje y registra/descuenta su consumo normado en una transacción.
+     * L/100km se calcula con kilómetros; L/h con las horas transcurridas.
      */
-    public function registrar(array $datos)
+    public function cerrar(int $idViaje, array $datosCierre, int $idUsuario): array
     {
-        // Regla 1: el vehículo no puede estar en dos viajes simultáneos
-        if ($this->vehiculoTieneViajeAbierto((int) $datos['id_vehiculo'])) {
-            throw new \RuntimeException(
-                'El vehículo seleccionado ya tiene un viaje abierto. Debe cerrarlo antes de asignar uno nuevo.'
-            );
+        $db = \Config\Database::connect();
+        $db->transBegin();
+        try {
+            $viaje = $db->query(
+                'SELECT vi.*, v.chapa, v.tipo_combustible, v.norma_consumo, v.unidad_norma
+                 FROM viaje vi INNER JOIN vehiculo v ON v.id_vehiculo = vi.id_vehiculo
+                 WHERE vi.id_viaje = ? FOR UPDATE',
+                [$idViaje]
+            )->getRowArray();
+
+            if (!$viaje) throw new \RuntimeException('El viaje no existe.');
+            if (!empty($viaje['fecha_llegada'])) throw new \RuntimeException('El viaje ya está cerrado.');
+
+            $fechaLlegada = trim((string) ($datosCierre['fecha_llegada'] ?? ''));
+            $salidaTs = strtotime($viaje['fecha_salida']);
+            $llegadaTs = strtotime($fechaLlegada);
+            if ($llegadaTs === false || $salidaTs === false) throw new \RuntimeException('La fecha de llegada no es válida.');
+            if ($llegadaTs < $salidaTs) throw new \RuntimeException('La fecha de llegada no puede ser anterior a la salida.');
+
+            $kilometros = (float) ($datosCierre['kilometros_recorridos'] ?? 0);
+            $carga = (float) ($datosCierre['carga_transportada_t'] ?? 0);
+            if ($kilometros <= 0) throw new \RuntimeException('Los kilómetros recorridos deben ser mayores que cero.');
+            if ($carga < 0) throw new \RuntimeException('La carga transportada no puede ser negativa.');
+
+            $norma = (float) ($viaje['norma_consumo'] ?? 0);
+            $unidad = (string) ($viaje['unidad_norma'] ?? 'L/100km');
+            if ($norma <= 0) throw new \RuntimeException('El vehículo no tiene una norma de consumo válida.');
+            $horas = ($llegadaTs - $salidaTs) / 3600;
+
+            if ($unidad === 'L/100km') $litros = round(($kilometros * $norma) / 100, 2);
+            elseif ($unidad === 'L/h') $litros = round($horas * $norma, 2);
+            else throw new \RuntimeException('La unidad de la norma de consumo del vehículo no es válida.');
+            if ($litros <= 0) throw new \RuntimeException('El consumo calculado es cero. Revise la norma y las fechas del viaje.');
+
+            $tarjeta = $db->query(
+                "SELECT id_tarjeta, estado, saldo_litros, saldo_importe FROM tarjeta
+                 WHERE id_vehiculo = ? AND estado = 'ACTIVA' LIMIT 1 FOR UPDATE",
+                [(int) $viaje['id_vehiculo']]
+            )->getRowArray();
+            if (!$tarjeta) throw new \RuntimeException('El vehículo no tiene una tarjeta activa. No se puede cerrar el viaje.');
+            if ((float) $tarjeta['saldo_litros'] < $litros) {
+                throw new \RuntimeException('Saldo insuficiente en tarjeta ' . $tarjeta['id_tarjeta'] .
+                    ': disponible ' . number_format((float) $tarjeta['saldo_litros'], 2) .
+                    ' L; consumo calculado ' . number_format($litros, 2) . ' L.');
+            }
+
+            $fechaMovimiento = date('Y-m-d H:i:s', $llegadaTs);
+            $importe = (new precioCombustibleModel())->calcularImporte($litros, (string) $viaje['tipo_combustible'], substr($fechaMovimiento, 0, 10));
+            if ((float) $tarjeta['saldo_importe'] < $importe) {
+                throw new \RuntimeException('El saldo monetario de la tarjeta no cubre el importe del consumo (' . number_format($importe, 2) . ' CUP).');
+            }
+
+            $tipoConsumo = $db->table('tipo_movimiento')->select('id_tipo_movimiento')->where('nombre', 'Consumo')->get()->getRow('id_tipo_movimiento');
+            if (!$tipoConsumo) throw new \RuntimeException('No está configurado el tipo de movimiento Consumo.');
+
+            $saldoLitrosNuevo = round((float) $tarjeta['saldo_litros'] - $litros, 2);
+            $saldoImporteNuevo = round((float) $tarjeta['saldo_importe'] - $importe, 2);
+            $okTarjeta = $db->table('tarjeta')->where('id_tarjeta', (int) $tarjeta['id_tarjeta'])
+                ->update(['saldo_litros' => $saldoLitrosNuevo, 'saldo_importe' => $saldoImporteNuevo]);
+            if (!$okTarjeta) throw new \RuntimeException('No se pudo actualizar el saldo de la tarjeta.');
+
+            $observacionesViaje = trim((string) ($viaje['observaciones'] ?? ''));
+            $observacionesCierre = trim((string) ($datosCierre['observaciones'] ?? ''));
+            if ($observacionesCierre !== '') $observacionesViaje = trim($observacionesViaje . "\nCierre: " . $observacionesCierre);
+
+            $okViaje = $db->table('viaje')->where('id_viaje', $idViaje)->where('fecha_llegada', null)->update([
+                'fecha_llegada' => $fechaMovimiento,
+                'kilometros_recorridos' => $kilometros,
+                'carga_transportada_t' => $carga,
+                'observaciones' => $observacionesViaje,
+            ]);
+            if (!$okViaje) throw new \RuntimeException('No se pudo actualizar el cierre del viaje.');
+
+            $okMovimiento = $db->table('movimiento_combustible')->insert([
+                'fecha_hora' => $fechaMovimiento,
+                'id_tarjeta' => (int) $tarjeta['id_tarjeta'],
+                'id_tipo_movimiento' => (int) $tipoConsumo,
+                'tipo_combustible' => $viaje['tipo_combustible'],
+                'id_chofer' => $viaje['id_chofer'] ?: null,
+                'id_viaje' => $idViaje,
+                'litros' => $litros,
+                'importe' => $importe,
+                'kilometros_recorridos' => $kilometros,
+                'numero_viajes' => 1,
+                'carga_transportada_t' => $carga,
+                'estado' => 'APROBADO',
+                'id_usuario_registra' => $idUsuario,
+                'id_usuario_aprueba' => $idUsuario,
+                'fecha_aprobacion' => date('Y-m-d H:i:s'),
+                'observaciones' => 'Consumo automático por cierre del viaje #' . $idViaje . '. Norma aplicada: ' . number_format($norma, 2) . ' ' . $unidad . '.',
+            ]);
+            if (!$okMovimiento) throw new \RuntimeException('No se pudo registrar el movimiento automático de consumo.');
+            $idMovimiento = (int) $db->insertID();
+            if (!$db->transStatus()) throw new \RuntimeException('No se pudo confirmar la transacción del cierre de viaje.');
+
+            $db->transCommit();
+            return [
+                'id_movimiento' => $idMovimiento,
+                'litros' => $litros,
+                'importe' => $importe,
+                'saldo_litros' => $saldoLitrosNuevo,
+                'tipo_combustible' => (string) $viaje['tipo_combustible'],
+                'chapa' => (string) $viaje['chapa'],
+                'unidad_norma' => $unidad,
+                'norma_consumo' => $norma,
+            ];
+        } catch (\Throwable $e) {
+            $db->transRollback();
+            throw $e;
         }
-
-        // Regla 2: el chofer no puede estar en dos viajes simultáneos
-        if (!empty($datos['id_chofer'])
-            && $this->choferTieneViajeAbierto((int) $datos['id_chofer'])) {
-            throw new \RuntimeException(
-                'El chofer seleccionado ya está asignado a otro viaje abierto.'
-            );
-        }
-
-        // Regla 3: el viaje nace ABIERTO
-        $datos['fecha_llegada'] = null;
-
-        return $this->insert($datos);
-    }
-
-    /**
-     * Cierra un viaje: registra llegada, kilómetros y carga definitiva.
-     *
-     * @throws \RuntimeException si el viaje no existe o ya está cerrado.
-     */
-    public function cerrar(int $idViaje, array $datosCierre): bool
-    {
-        $viaje = $this->find($idViaje);
-        if (!$viaje) {
-            throw new \RuntimeException('El viaje no existe.');
-        }
-        if (!empty($viaje['fecha_llegada'])) {
-            throw new \RuntimeException('El viaje ya está cerrado.');
-        }
-
-        $fechaLlegada = $datosCierre['fecha_llegada'] ?? date('Y-m-d H:i:s');
-
-        // Regla temporal: la llegada no puede ser anterior a la salida
-        if (strtotime($fechaLlegada) < strtotime($viaje['fecha_salida'])) {
-            throw new \RuntimeException(
-                'La fecha de llegada no puede ser anterior a la fecha de salida.'
-            );
-        }
-
-        return $this->update($idViaje, [
-            'fecha_llegada'         => $fechaLlegada,
-            'kilometros_recorridos' => (float) ($datosCierre['kilometros_recorridos'] ?? $viaje['kilometros_recorridos']),
-            'carga_transportada_t'  => (float) ($datosCierre['carga_transportada_t']  ?? $viaje['carga_transportada_t']),
-            'observaciones'         => $datosCierre['observaciones'] ?? $viaje['observaciones'],
-        ]);
     }
 
     // ============================================================

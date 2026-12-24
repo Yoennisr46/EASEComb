@@ -41,13 +41,10 @@ abstract class ModuloBaseController extends BaseController
             'id_chofer'=>['Chofer','select',false,11,'choferes'],
             'id_ueb'=>['UEB','select',true,11,'uebs'],
             'fecha_salida'=>['Fecha y hora de salida','datetime-local',true,30],
-            'fecha_llegada'=>['Fecha y hora de llegada','datetime-local',false,30],
             'origen'=>['Origen','text',true,150],
             'destino'=>['Destino','text',true,150],
             'municipio_origen'=>['Municipio de origen','text',false,100],
             'municipio_destino'=>['Municipio de destino','text',false,100],
-            'carga_transportada_t'=>['Carga transportada (t)','number',false,20],
-            'kilometros_recorridos'=>['Kilómetros recorridos','number',false,20],
             'observaciones'=>['Observaciones','textarea',false,1000],
         ]],
         'precio' => ['table'=>'precio_combustible','pk'=>'id_precio','title'=>'Precios de combustible','fields'=>[
@@ -169,11 +166,12 @@ abstract class ModuloBaseController extends BaseController
                     vi.id_viaje, v.chapa, v.tipo_combustible AS vehiculo_tipo_combustible, c.nombre_completo AS chofer_nombre,
                     u.nombre_ueb, vi.fecha_salida, vi.fecha_llegada,
                     vi.origen, vi.destino, vi.kilometros_recorridos,
-                    vi.carga_transportada_t
+                    vi.carga_transportada_t, mc.litros AS litros_consumidos
                 ')
                     ->join('vehiculo v','v.id_vehiculo=vi.id_vehiculo')
                     ->join('chofer c','c.id_chofer=vi.id_chofer','left')
-                    ->join('ueb u','u.id_ueb=vi.id_ueb');
+                    ->join('ueb u','u.id_ueb=vi.id_ueb')
+                    ->join('movimiento_combustible mc','mc.id_viaje=vi.id_viaje AND mc.estado=\'APROBADO\'','left');
             }
             if ($mod==='tarjeta' && $this->request->getGet('estado')) $query->where('estado',$this->request->getGet('estado'));
             if ($mod==='viaje' && $this->request->getGet('estado')==='abiertos') $query->where('vi.fecha_llegada',null);
@@ -206,6 +204,7 @@ abstract class ModuloBaseController extends BaseController
 
     protected function editarModulo(string $mod,int $id)
     {
+        if ($mod === 'viaje') return redirect()->to('viaje_mostrar')->with('error', 'Los viajes no se editan como movimientos comunes; use la acción Cerrar viaje.');
         $c=$this->config($mod); $row=\Config\Database::connect()->table($c['table'])->where($c['pk'],$id)->get()->getRowArray();
         if(!$row) return redirect()->to($mod.'_mostrar')->with('error','El registro no existe.');
         $d=$this->layout(); $d+=['mod'=>$mod,'titulo'=>$c['title'],'config'=>$c,'registro'=>$row,'options'=>[],'modo'=>'editar'];
@@ -216,6 +215,7 @@ abstract class ModuloBaseController extends BaseController
 
     protected function actualizarModulo(string $mod,int $id)
     {
+        if ($mod === 'viaje') return redirect()->to('viaje_mostrar')->with('error', 'Para registrar la llegada y el consumo debe utilizar la acción Cerrar viaje.');
         return $this->persistir($mod,$id);
     }
 
@@ -298,6 +298,14 @@ abstract class ModuloBaseController extends BaseController
 
             $tipoMovimiento = $db->table('tipo_movimiento')->select('nombre')
                 ->where('id_tipo_movimiento',$data['id_tipo_movimiento'])->get()->getRow('nombre');
+
+            if ($tipoMovimiento !== 'Consumo') {
+                $data['id_chofer'] = null;
+                $data['kilometros_recorridos'] = null;
+                $data['numero_viajes'] = 0;
+                $data['carga_transportada_t'] = 0;
+            }
+            if ($tipoMovimiento !== 'Transferencia') $data['id_tarjeta_destino'] = null;
 
             if ($tipoMovimiento === 'Transferencia') {
                 if (empty($data['id_tarjeta_destino'])) {
@@ -384,7 +392,7 @@ abstract class ModuloBaseController extends BaseController
         $checks=[
             'ueb'=>['vehiculo'=>'id_ueb','chofer'=>'id_ueb','tarjeta'=>'id_ueb','usuario'=>'id_ueb','viaje'=>'id_ueb','cierre_mensual'=>'id_ueb'],
             'tarjeta'=>['movimiento_combustible'=>'id_tarjeta'],
-            'viaje'=>[],
+            'viaje'=>['movimiento_combustible'=>'id_viaje'],
             'precio'=>[],
             'usuario'=>['auditoria'=>'id_usuario','movimiento_combustible'=>'id_usuario_registra','cierre_mensual'=>'id_usuario_cierra'],
         ];

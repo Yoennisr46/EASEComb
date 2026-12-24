@@ -20,6 +20,7 @@ class movimientoCombustibleModel extends Model
         'tipo_combustible',
         'id_chofer',
         'id_tarjeta_destino',
+        'id_viaje',
         'litros',
         'importe',
         'kilometros_recorridos',
@@ -44,6 +45,7 @@ class movimientoCombustibleModel extends Model
         'tipo_combustible'      => 'required|in_list[Diesel,Gasolina]',
         'id_chofer'            => 'permit_empty|integer|is_not_unique[chofer.id_chofer]',
         'id_tarjeta_destino'   => 'permit_empty|integer|is_not_unique[tarjeta.id_tarjeta]',
+        'id_viaje'             => 'permit_empty|integer|is_not_unique[viaje.id_viaje]',
         'litros'               => 'required|decimal|greater_than[0]',
         'importe'              => 'required|decimal|greater_than_equal_to[0]',
         'kilometros_recorridos'=> 'permit_empty|decimal|greater_than_equal_to[0]',
@@ -93,6 +95,15 @@ class movimientoCombustibleModel extends Model
         if ($origen['tipo_combustible'] !== $tipoCombustible) {
             throw new \RuntimeException('El tipo de combustible no coincide con el vehículo asociado a la tarjeta origen.');
         }
+
+        if ($tipoMovimiento !== 'Consumo') {
+            $datos['id_chofer'] = null;
+            $datos['kilometros_recorridos'] = null;
+            $datos['numero_viajes'] = 0;
+            $datos['carga_transportada_t'] = 0;
+        }
+        if ($tipoMovimiento !== 'Transferencia') $datos['id_tarjeta_destino'] = null;
+        unset($datos['id_viaje']);
 
         if ($tipoMovimiento === 'Transferencia') {
             if (empty($datos['id_tarjeta_destino'])) {

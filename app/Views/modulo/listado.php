@@ -4,7 +4,7 @@ $columnas = [
     'ueb' => ['nombre_ueb'=>'Unidad empresarial','codigo_reeup'=>'Código REEUP','activo'=>'Estado'],
     'tarjeta' => ['numero_tarjeta'=>'Tarjeta magnética','vehiculo'=>'Vehículo','ueb'=>'UEB','estado'=>'Estado','saldo_litros'=>'Saldo (L)','saldo_importe'=>'Saldo (CUP)'],
     'movimiento' => ['fecha_hora'=>'Fecha y hora','tipo_combustible'=>'Combustible registrado','numero_tarjeta'=>'Tarjeta','chapa'=>'Vehículo','tipo_nombre'=>'Tipo de movimiento','chofer_nombre'=>'Chofer','tarjeta_destino_numero'=>'Tarjeta destino','litros'=>'Litros','importe'=>'Importe (CUP)','estado'=>'Estado'],
-    'viaje' => ['chapa'=>'Vehículo','chofer_nombre'=>'Chofer','nombre_ueb'=>'UEB','fecha_salida'=>'Salida','fecha_llegada'=>'Llegada','origen'=>'Origen','destino'=>'Destino','kilometros_recorridos'=>'Kilómetros','carga_transportada_t'=>'Carga (t)'],
+    'viaje' => ['chapa'=>'Vehículo','chofer_nombre'=>'Chofer','nombre_ueb'=>'UEB','fecha_salida'=>'Salida','fecha_llegada'=>'Llegada','origen'=>'Origen','destino'=>'Destino','kilometros_recorridos'=>'Kilómetros','carga_transportada_t'=>'Carga (t)','litros_consumidos'=>'Consumo (L)'],
     'cierre' => ['periodo'=>'Periodo','nombre_ueb'=>'UEB','fecha_cierre'=>'Fecha de cierre','nombre_usuario'=>'Cerrado por','estado'=>'Estado'],
     'precio' => ['tipo_combustible'=>'Combustible','precio_litro'=>'Precio por litro (CUP)','fecha_vigencia'=>'Vigente desde'],
     'usuario' => ['nombre_usuario'=>'Usuario','nombre_rol'=>'Rol','nombre_ueb'=>'UEB','activo'=>'Estado'],
@@ -67,7 +67,7 @@ $nivelRol = (string) session('rol');
                     <?= esc(date('m/Y',strtotime((string)$valor))) ?>
                   <?php elseif ($campo==='fecha_vigencia' && $valor): ?>
                     <?= esc(date('d/m/Y',strtotime((string)$valor))) ?>
-                  <?php elseif (in_array($campo,['litros','saldo_litros','kilometros_recorridos','carga_transportada_t'],true) && is_numeric($valor)): ?>
+                  <?php elseif (in_array($campo,['litros','saldo_litros','kilometros_recorridos','carga_transportada_t','litros_consumidos'],true) && is_numeric($valor)): ?>
                     <?= number_format((float)$valor,2) ?>
                   <?php elseif (in_array($campo,['importe','saldo_importe','precio_litro'],true) && is_numeric($valor)): ?>
                     <?= number_format((float)$valor,2) ?>
@@ -80,7 +80,18 @@ $nivelRol = (string) session('rol');
               <?php endforeach ?>
               <?php if ($actions): ?>
                 <td class="text-nowrap no-export">
-                  <?php if (in_array($mod,['ueb','tarjeta','viaje','precio','usuario'],true)): ?>
+                  <?php if ($mod==='viaje'): ?>
+                    <?php if (empty($row['fecha_llegada'])): ?>
+                      <a class="btn btn-success btn-sm" href="<?= base_url('viaje_cerrar/'.(int)$row[$pk]) ?>"><i class="fas fa-flag-checkered"></i> Cerrar viaje</a>
+                    <?php else: ?>
+                      <span class="badge badge-success">Cerrado</span>
+                    <?php endif ?>
+                    <?php if (in_array($nivelRol,['90','100'],true)): ?>
+                      <form class="d-inline" method="post" action="<?= base_url('viaje_eliminar/'.(int)$row[$pk]) ?>" onsubmit="return confirm('¿Eliminar este viaje? Los viajes con consumo registrado no pueden eliminarse.')">
+                        <?= csrf_field() ?><button class="btn btn-outline-danger btn-sm" type="submit"><i class="fas fa-trash"></i> Eliminar</button>
+                      </form>
+                    <?php endif ?>
+                  <?php elseif (in_array($mod,['ueb','tarjeta','precio','usuario'],true)): ?>
                     <a class="btn btn-outline-info btn-sm" href="<?= base_url($mod.'_editar/'.(int)$row[$pk]) ?>"><i class="fas fa-edit"></i> Editar</a>
                     <form class="d-inline" method="post" action="<?= base_url($mod.'_eliminar/'.(int)$row[$pk]) ?>" onsubmit="return confirm('¿Eliminar definitivamente este registro?')">
                       <?= csrf_field() ?><button class="btn btn-outline-danger btn-sm" type="submit"><i class="fas fa-trash"></i> Eliminar</button>

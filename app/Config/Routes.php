@@ -77,8 +77,8 @@ $routes->post('movimiento_eliminar/(:num)', 'getMovimiento::eliminar/$1', ['filt
 $routes->get('viaje_mostrar', 'getViaje::mostrar', ['filter'=>'auth']);
 $routes->get('viaje_insertar', 'getViaje::insertar', ['filter'=>'auth:70,80,90,100']);
 $routes->post('viaje_guardar', 'getViaje::guardar', ['filter'=>['auth:70,80,90,100','csrf']]);
-$routes->get('viaje_editar/(:num)', 'getViaje::editar/$1', ['filter'=>'auth:70,80,90,100']);
-$routes->post('viaje_actualizar/(:num)', 'getViaje::actualizar/$1', ['filter'=>['auth:70,80,90,100','csrf']]);
+$routes->get('viaje_cerrar/(:num)', 'getViaje::cerrarFormulario/$1', ['filter'=>'auth:70,80,90,100']);
+$routes->post('viaje_cerrar_guardar/(:num)', 'getViaje::cerrar/$1', ['filter'=>['auth:70,80,90,100','csrf']]);
 $routes->post('viaje_eliminar/(:num)', 'getViaje::eliminar/$1', ['filter'=>['auth:90,100','csrf']]);
 
 // CIERRES Y REPORTES

@@ -109,6 +109,7 @@ CREATE TABLE `movimiento_combustible` (
   `tipo_combustible` enum('Diesel','Gasolina') NOT NULL,
   `id_chofer` int(11) DEFAULT NULL,
   `id_tarjeta_destino` int(11) DEFAULT NULL,
+  `id_viaje` int(11) DEFAULT NULL,
   `litros` decimal(12,2) NOT NULL,
   `importe` decimal(14,2) NOT NULL,
   `kilometros_recorridos` decimal(10,2) DEFAULT NULL,
@@ -348,6 +349,7 @@ ALTER TABLE `movimiento_combustible`
   ADD KEY `fk_mov_tipo` (`id_tipo_movimiento`),
   ADD KEY `fk_mov_chofer` (`id_chofer`),
   ADD KEY `fk_mov_tarjeta_dest` (`id_tarjeta_destino`),
+  ADD UNIQUE KEY `uk_mov_viaje` (`id_viaje`),
   ADD KEY `fk_mov_user_reg` (`id_usuario_registra`),
   ADD KEY `fk_mov_user_apr` (`id_usuario_aprueba`),
   ADD KEY `idx_mov_fecha` (`fecha_hora`),
@@ -524,6 +526,7 @@ ALTER TABLE `movimiento_combustible`
   ADD CONSTRAINT `fk_mov_chofer` FOREIGN KEY (`id_chofer`) REFERENCES `chofer` (`id_chofer`),
   ADD CONSTRAINT `fk_mov_tarjeta` FOREIGN KEY (`id_tarjeta`) REFERENCES `tarjeta` (`id_tarjeta`),
   ADD CONSTRAINT `fk_mov_tarjeta_dest` FOREIGN KEY (`id_tarjeta_destino`) REFERENCES `tarjeta` (`id_tarjeta`),
+  ADD CONSTRAINT `fk_mov_viaje` FOREIGN KEY (`id_viaje`) REFERENCES `viaje` (`id_viaje`),
   ADD CONSTRAINT `fk_mov_tipo` FOREIGN KEY (`id_tipo_movimiento`) REFERENCES `tipo_movimiento` (`id_tipo_movimiento`),
   ADD CONSTRAINT `fk_mov_user_apr` FOREIGN KEY (`id_usuario_aprueba`) REFERENCES `usuario` (`id_usuario`),
   ADD CONSTRAINT `fk_mov_user_reg` FOREIGN KEY (`id_usuario_registra`) REFERENCES `usuario` (`id_usuario`);
