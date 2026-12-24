@@ -120,6 +120,8 @@ class getInicio extends BaseController
         $tarjetasExtraviadas   = $tarjetaModel->where('estado', 'EXTRAVIADA')->countAllResults();
         $vehiculosEstadoMalo   = $vehiculoModel->where('estado_tecnico', 'Malo')->where('activo', 1)->countAllResults();
         $viajesEnCurso         = $viajeModel->where('fecha_llegada', null)->where('estado_autorizacion', 'APROBADO')->countAllResults();
+        $viajesPendientes      = $viajeModel->where('estado_autorizacion', 'PENDIENTE')->countAllResults();
+        $solicitudesDesvinculacionPendientes = $db->table('solicitud_desvinculacion_tarjeta')->where('estado', 'PENDIENTE')->countAllResults();
 
         // ============================================================
         // 4) ÚLTIMOS MOVIMIENTOS (5 más recientes)
@@ -143,7 +145,7 @@ class getInicio extends BaseController
         // ============================================================
         $ultimosViajes = $db->table('viaje vi')
             ->select('vi.id_viaje, vi.fecha_salida, vi.fecha_llegada,
-                      vi.origen, vi.destino, vi.kilometros_recorridos,
+                      vi.origen, vi.destino, vi.kilometros_recorridos, vi.estado_autorizacion,
                       v.chapa, v.tipo_combustible AS vehiculo_tipo_combustible,
                       c.nombre_completo AS chofer')
             ->join('vehiculo v', 'v.id_vehiculo = vi.id_vehiculo')
@@ -234,6 +236,8 @@ class getInicio extends BaseController
             'tarjetasExtraviadas'   => $tarjetasExtraviadas,
             'vehiculosEstadoMalo'   => $vehiculosEstadoMalo,
             'viajesEnCurso'         => $viajesEnCurso,
+            'viajesPendientes'      => $viajesPendientes,
+            'solicitudesDesvinculacionPendientes' => $solicitudesDesvinculacionPendientes,
             // Listas
             'ultimosMovimientos'    => $ultimosMovimientos,
             'ultimosViajes'         => $ultimosViajes,
