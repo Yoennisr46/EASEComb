@@ -105,7 +105,7 @@ class viajeModel extends Model
             $viajeVehiculoAbierto = $db->query(
                 'SELECT id_viaje
                  FROM viaje
-                 WHERE id_vehiculo = ? AND fecha_llegada IS NULL
+                 WHERE id_vehiculo = ? AND fecha_llegada IS NULL AND estado_autorizacion <> 'RECHAZADO'
                  LIMIT 1
                  FOR UPDATE',
                 [$idVehiculo]
@@ -137,7 +137,7 @@ class viajeModel extends Model
                 $viajeChoferAbierto = $db->query(
                     'SELECT id_viaje
                      FROM viaje
-                     WHERE id_chofer = ? AND fecha_llegada IS NULL
+                     WHERE id_chofer = ? AND fecha_llegada IS NULL AND estado_autorizacion <> 'RECHAZADO'
                      LIMIT 1
                      FOR UPDATE',
                     [$idChofer]
