@@ -17,7 +17,7 @@ class getTarjeta extends ModuloBaseController
             return redirect()->to('tarjeta_mostrar')->with('error', 'Solo el Director Técnico puede iniciar una solicitud de desvinculación.');
         }
 
-        $tarjeta = \\Config\\Database::connect()->table('tarjeta t')
+        $tarjeta = \Config\Database::connect()->table('tarjeta t')
             ->select('t.id_tarjeta, t.numero_tarjeta, t.estado, t.id_vehiculo, v.chapa, v.tipo_combustible, u.nombre_ueb')
             ->join('vehiculo v', 'v.id_vehiculo=t.id_vehiculo', 'left')
             ->join('ueb u', 'u.id_ueb=t.id_ueb')
@@ -48,18 +48,18 @@ class getTarjeta extends ModuloBaseController
         }
 
         try {
-            $idSolicitud = (new \\App\\Models\\solicitudDesvinculacionTarjetaModel())->solicitar(
+            $idSolicitud = (new \App\Models\solicitudDesvinculacionTarjetaModel())->solicitar(
                 $id,
                 (int) session('id'),
                 (string) $this->request->getPost('motivo'),
                 (string) $this->request->getPost('detalle')
             );
-            (new \\App\\Models\\auditoriaModel())->registrar(
+            (new \App\Models\auditoriaModel())->registrar(
                 (int) session('id'), 'REQUEST_UNLINK', 'tarjeta',
                 ['id_tarjeta' => $id, 'id_solicitud' => $idSolicitud, 'motivo' => $this->request->getPost('motivo')]
             );
             return redirect()->to('tarjeta_mostrar')->with('mensaje', 'Solicitud enviada al Director para su aprobación.');
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             return redirect()->back()->withInput()->with('error', $e->getMessage());
         }
     }
@@ -72,7 +72,7 @@ class getTarjeta extends ModuloBaseController
         $datos = $this->layout();
         $datos += [
             'titulo' => 'Solicitudes de desvinculación pendientes',
-            'rows' => (new \\App\\Models\\solicitudDesvinculacionTarjetaModel())->getPendientes(),
+            'rows' => (new \App\Models\solicitudDesvinculacionTarjetaModel())->getPendientes(),
         ];
         return view('modulo/tarjetas_desvinculacion_pendientes', $datos);
     }
@@ -83,12 +83,12 @@ class getTarjeta extends ModuloBaseController
             return redirect()->to('inicio')->with('error', 'Solo el Director puede aprobar la desvinculación de una tarjeta.');
         }
         try {
-            (new \\App\\Models\\solicitudDesvinculacionTarjetaModel())->aprobar($id, (int) session('id'));
-            (new \\App\\Models\\auditoriaModel())->registrar(
+            (new \App\Models\solicitudDesvinculacionTarjetaModel())->aprobar($id, (int) session('id'));
+            (new \App\Models\auditoriaModel())->registrar(
                 (int) session('id'), 'APPROVE_UNLINK', 'tarjeta', ['id_solicitud' => $id]
             );
             return redirect()->to('tarjeta_desvinculacion_pendientes')->with('mensaje', 'Tarjeta desvinculada correctamente. Se conservó su historial y saldo.');
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             return redirect()->back()->with('error', $e->getMessage());
         }
     }
@@ -100,12 +100,12 @@ class getTarjeta extends ModuloBaseController
         }
         $motivo = trim((string) $this->request->getPost('motivo'));
         try {
-            (new \\App\\Models\\solicitudDesvinculacionTarjetaModel())->rechazar($id, (int) session('id'), $motivo);
-            (new \\App\\Models\\auditoriaModel())->registrar(
+            (new \App\Models\solicitudDesvinculacionTarjetaModel())->rechazar($id, (int) session('id'), $motivo);
+            (new \App\Models\auditoriaModel())->registrar(
                 (int) session('id'), 'REJECT_UNLINK', 'tarjeta', ['id_solicitud' => $id, 'motivo' => $motivo]
             );
             return redirect()->to('tarjeta_desvinculacion_pendientes')->with('mensaje', 'Solicitud rechazada. La tarjeta conserva su vínculo con el vehículo.');
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             return redirect()->back()->with('error', $e->getMessage());
         }
     }
