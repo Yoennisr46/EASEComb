@@ -7,6 +7,43 @@ class getViaje extends ModuloBaseController
     public function insertar() { return $this->nuevoModulo('viaje'); }
     public function guardar() { return $this->guardarModulo('viaje'); }
 
+    public function aprobar(int $id)
+    {
+        if (!in_array((int) session('rol'), [80, 90, 100], true)) {
+            return redirect()->to('inicio')->with('error', 'No tiene permisos para autorizar viajes.');
+        }
+        try {
+            if (!(new \\App\\Models\\viajeModel())->aprobar($id, (int) session('id'))) {
+                throw new \\RuntimeException('No se pudo aprobar el viaje.');
+            }
+            (new \\App\\Models\\auditoriaModel())->registrar(
+                (int) session('id'), 'APPROVE', 'viaje', ['id' => $id]
+            );
+            return redirect()->to('viaje_mostrar')->with('mensaje', 'Viaje autorizado correctamente.');
+        } catch (\\Throwable $e) {
+            return redirect()->back()->with('error', $e->getMessage());
+        }
+    }
+
+    public function rechazar(int $id)
+    {
+        if (!in_array((int) session('rol'), [80, 90, 100], true)) {
+            return redirect()->to('inicio')->with('error', 'No tiene permisos para rechazar viajes.');
+        }
+        $motivo = trim((string) $this->request->getPost('motivo'));
+        try {
+            if (!(new \\App\\Models\\viajeModel())->rechazar($id, (int) session('id'), $motivo)) {
+                throw new \\RuntimeException('No se pudo rechazar el viaje.');
+            }
+            (new \\App\\Models\\auditoriaModel())->registrar(
+                (int) session('id'), 'REJECT', 'viaje', ['id' => $id, 'motivo' => $motivo]
+            );
+            return redirect()->to('viaje_mostrar')->with('mensaje', 'Viaje rechazado.');
+        } catch (\\Throwable $e) {
+            return redirect()->back()->with('error', $e->getMessage());
+        }
+    }
+
     public function cerrarFormulario(int $id)
     {
         $db = \Config\Database::connect();
@@ -18,6 +55,7 @@ class getViaje extends ModuloBaseController
             ->get()->getRowArray();
 
         if (!$viaje) return redirect()->to('viaje_mostrar')->with('error', 'El viaje no existe.');
+        if (($viaje['estado_autorizacion'] ?? '') !== 'APROBADO') return redirect()->to('viaje_mostrar')->with('error', 'El viaje debe ser autorizado antes de cerrarse.');
         if (!empty($viaje['fecha_llegada'])) return redirect()->to('viaje_mostrar')->with('error', 'Este viaje ya está cerrado.');
 
         $datos = $this->layout();
@@ -65,9 +103,9 @@ class getViaje extends ModuloBaseController
             );
             return redirect()->to('viaje_mostrar')->with(
                 'mensaje',
-                'Viaje cerrado correctamente. Se descontaron ' . number_format($resultado['litros'], 2) .
+                'Viaje cerrado. Se registró un consumo pendiente de aprobación de ' . number_format($resultado['litros'], 2) .
                 ' L de ' . ($resultado['tipo_combustible'] === 'Diesel' ? 'Diésel' : 'Gasolina') .
-                ' por un importe de ' . number_format($resultado['importe'], 2) . ' CUP.'
+                ' por ' . number_format($resultado['importe'], 2) . ' CUP. El saldo no cambia hasta que un autorizador apruebe el movimiento.'
             );
         } catch (\Throwable $e) {
             return redirect()->back()->withInput()->with('error', $e->getMessage());
