@@ -1,0 +1,3 @@
+writable/session/ci_session*
+writable/logs/*.log
+*.mwb.bak

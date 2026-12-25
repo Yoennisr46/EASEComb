@@ -99,12 +99,14 @@
                 <p>Movimientos</p>
               </a>
             </li>
+            <?php if (in_array((string) session('rol'), ['90', '100'], true)): ?>
             <li class="nav-item">
               <a href="<?= base_url('movimiento_pendientes') ?>" class="nav-link">
-                <i class="nav-icon fas fa-angle-right"></i>
+                <i class="nav-icon fas fa-clipboard-check"></i>
                 <p>Pendientes de aprobación</p>
               </a>
             </li>
+            <?php endif; ?>
             <li class="nav-item">
               <a href="<?= base_url('viaje_mostrar') ?>" class="nav-link">
                 <i class="nav-icon fas fa-angle-right"></i>

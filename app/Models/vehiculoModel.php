@@ -86,7 +86,7 @@ class vehiculoModel extends Model
             ->select('v.id_vehiculo, v.chapa, v.tipo_combustible')
             ->where('v.activo', 1)
             ->where('v.id_vehiculo NOT IN (
-                SELECT id_vehiculo FROM tarjeta WHERE estado = "ACTIVA"
+                SELECT id_vehiculo FROM tarjeta WHERE estado = "ACTIVA" AND id_vehiculo IS NOT NULL
             )', null, false)
             ->orderBy('v.chapa', 'ASC')
             ->get()->getResultArray();

@@ -1,68 +1,19 @@
-.form-container{
-  height: max-content;
-  width: 100%;
-  max-width: 400px;
-  border: 2px solid #fff5;
-  border-radius: 10px;
-  color: white;
-  margin: 0 auto;
-  background: rgba(8,20,45,.55);
-  padding: 1.5rem 1rem;
-  align-content: center;
-}
-
-.glass-effect{
-  backdrop-filter : blur(0.8rem);
-  -webkit-backdrop-filter: blur(0.8rem);
-}
-
-.img{
-  border: 2px solid #fff5;
-  border-radius: 100%;
-  background: #fff5;
-}
-
-.link-decoration{
-  color: coral;
-  text-align: center;
-}
-
-.input-style{
-  border-top-right-radius:4px !important;
-  border-bottom-right-radius:4px !important; 
-  color:white !important;
-}
-
-.bg-fixed{
-  background-image: url("../img/login-fondo.jpg");
-  background-repeat:no-repeat;
-  background-attachment: scroll;
-  background-size: cover;
-  background-position: center bottom;
-  background-color: #0b1a33;
-}
-
-.bg-container{
-  height: 100vh;
-  width: 100%;
-  position: relative;
-  display: flex;
-  align-items: center;
-  padding: 2px;
-}
-
-.alignment{
-  text-justify: left;
-}
+/* EASEComb local overrides */
+html,body{min-height:100%;font-family:Arial,sans-serif}
+.content-wrapper{min-height:calc(100vh - 57px)}
+.card{margin-bottom:1rem}
+.form-group label{font-weight:600}
+.table td,.table th{vertical-align:middle}
+.login-page{background:#f4f6f9}
+.login-box{width:360px;max-width:95%}
+.brand-link .brand-image{max-height:34px}
 
 /* Login */
-.bg-container{ min-height: 100vh; height: auto; }
-.login-logo{ max-height:90px; max-width:260px; width:100%; height:auto; object-fit:contain;
-  background:#fff; border-radius:6px; padding:5px; }
-.form-container .form-label{ color:#fff; font-size:.85rem; margin-bottom:.2rem; display:block; text-align:left; }
-.form-container .input-group-text{ background: rgba(255,255,255,.12); border-color:#fff5; color:#fff; cursor:default; }
-.form-container .input-group-text.toggle-pass{ cursor:pointer; }
-.form-container .form-control{ background: rgba(255,255,255,.12); border-color:#fff5; color:#fff; }
-.form-container .form-control:focus{ background: rgba(255,255,255,.2); border-color:#ffc107; box-shadow:0 0 0 .2rem rgba(255,193,7,.25); }
-.form-container .form-control::placeholder{ color:#ffffffa0; }
-.form-container .form-control:-webkit-autofill{ -webkit-text-fill-color:#fff; transition: background-color 9999s ease-in-out 0s; }
+.bg-container{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem;background:linear-gradient(135deg,#123b58,#1b6b63)}
+.bg-fixed{background-attachment:fixed}
+.form-container{width:430px;max-width:100%;padding:2rem;border-radius:1rem}
+.glass-fx{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25);box-shadow:0 12px 40px rgba(0,0,0,.2);backdrop-filter:blur(12px)}
+.input-style{color:#fff!important;border-color:rgba(255,255,255,.45)!important}
+.input-style::placeholder{color:rgba(255,255,255,.75)}
+.margin-top-3{margin-top:.75rem}
+.bg-container label,.bg-container .input-group-text{color:#fff}
