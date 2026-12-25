@@ -28,32 +28,32 @@
           extend: 'copy',
           text: 'Copiar',
           exportOptions: {
-            columns: [0,1,2,3,4,5,6,7,8,9],
+            columns: ':not(.no-export)',
           }
         },
         {
           extend: 'csvHtml5',
           exportOptions: {
-            columns: [0,1,2,3,4,5,6,7,8,9],
+            columns: ':not(.no-export)',
           }
         },
         {
           extend: 'excelHtml5',
           exportOptions: {
-            columns: [0,1,2,3,4,5,6,7,8,9],
+            columns: ':not(.no-export)',
           }
         },
         {
           extend: 'pdfHtml5',
           exportOptions: {
-            columns: [0,1,2,3,4,5,6,7,8,9],
+            columns: ':not(.no-export)',
           }
         },
         {
           extend: 'print',
           text: 'Imprimir',
           exportOptions: {
-            columns: [0,1,2,3,4,5,6,7,8,9],
+            columns: ':not(.no-export)',
           }
         },
         {
@@ -70,6 +70,25 @@
       "info": true,
       "autoWidth": false,
       "responsive": true,
+    });
+    // Dashboard: mantener tablas resumidas con diseño responsive uniforme.
+    [
+      '#dashboardMovimientos',
+      '#dashboardViajes',
+      '#dashboardPrecios'
+    ].forEach(function (selector) {
+      if ($(selector).length && !$.fn.DataTable.isDataTable(selector)) {
+        $(selector).DataTable({
+          responsive: true,
+          lengthChange: false,
+          searching: false,
+          paging: false,
+          ordering: false,
+          info: false,
+          autoWidth: false,
+          dom: 't'
+        });
+      }
     });
   });
 </script>

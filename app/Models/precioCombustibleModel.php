@@ -148,9 +148,7 @@ class precioCombustibleModel extends Model
         $hasta = $siguiente ? $siguiente['fecha_vigencia'] : '9999-12-31';
 
         return $db->table('movimiento_combustible m')
-            ->join('tarjeta t',   't.id_tarjeta = m.id_tarjeta')
-            ->join('vehiculo v',  'v.id_vehiculo = t.id_vehiculo')
-            ->where('v.tipo_combustible', $precio['tipo_combustible'])
+            ->where('m.tipo_combustible', $precio['tipo_combustible'])
             ->where('m.estado', 'APROBADO')
             ->where('m.fecha_hora >=', $desde . ' 00:00:00')
             ->where('m.fecha_hora <',  $hasta . ' 00:00:00')

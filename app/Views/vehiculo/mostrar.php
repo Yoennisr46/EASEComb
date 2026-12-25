@@ -117,7 +117,7 @@
                         <?php
                           $combColor = $fila['tipo_combustible'] === 'Diesel' ? 'primary' : 'warning';
                         ?>
-                        <span class="badge badge-<?= $combColor ?>"><?= esc($fila['tipo_combustible']) ?></span>
+                        <span class="badge badge-<?= $combColor ?>"><?= esc($fila['tipo_combustible'] === 'Diesel' ? 'Diésel' : 'Gasolina') ?></span>
                       </td>
                       <td><?= number_format($fila['norma_consumo'], 2) ?> <?= esc($fila['unidad_norma']) ?></td>
                       <td><?= esc($fila['nombre_ueb'] ?? '—') ?></td>
